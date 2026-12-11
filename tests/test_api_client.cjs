@@ -194,3 +194,68 @@ test('record loading propagates cancellation when a newer view replaces the requ
   controller.abort();
   await assert.rejects(pending,error=>error.code==='CANCELLED');
 });
+
+test('record export returns the original server text without changing floats, Unicode, or formatting', async () => {
+  const original=`{\n  "status": "FEASIBLE", "input": {"rate": 12.0, "householdName": "Bahay ni André — ₱", "escaped": "\\u00f1"},\n  "profile": {"activities": []}, "plan": {"allocationHours": [], "hafi": 1.0, "energy": 0.0, "cost": 0.0},\n  "provenance": {"engineSha256": "abc"}, "comparison": null, "record": ${JSON.stringify(recordMetadata())}\n}\n`;
+  let calls=0;
+  const client=createClient({fetchImpl:async(url,options)=>{
+    calls+=1;
+    assert.equal(url,'/api/records/record%2Fone%3Fx%3D1%26y%3D2/export');
+    assert.equal(options.method,'GET');
+    assert.equal(options.body,undefined);
+    assert.equal(options.headers.Accept,'application/json');
+    assert.equal(options.credentials,'same-origin');
+    return new Response(original,{status:200,headers:{'Content-Type':'application/json'}});
+  }});
+  const downloaded=await client.exportRecord('record/one?x=1&y=2');
+  assert.equal(calls,1);
+  assert.equal(typeof downloaded,'string');
+  assert.equal(downloaded,original);
+  assert.deepEqual(Buffer.from(downloaded,'utf8'),Buffer.from(original,'utf8'));
+  assert.notEqual(JSON.stringify(JSON.parse(downloaded)),original);
+});
+
+test('record export rejects missing metadata and incomplete calculation snapshots', async () => {
+  const malformed=[valid(),{...valid(),record:{...recordMetadata(),resultSha256:'invalid'}},{status:'FEASIBLE',record:recordMetadata()},savedRecord()];
+  for(const body of malformed){
+    const client=createClient({fetchImpl:async()=>json(body)});
+    await assert.rejects(client.exportRecord('record-1'),error=>error.code==='INVALID_RESPONSE');
+  }
+});
+
+test('record export rejects HTML instead of downloading a static-server error', async () => {
+  const client=createClient({fetchImpl:async()=>new Response('<html>Not found</html>',{status:404})});
+  await assert.rejects(client.exportRecord('record-1'),error=>error.code==='INVALID_RESPONSE'&&error.status===404);
+});
+
+test('record export preserves a structured missing-record error', async () => {
+  const fields=[{field:'recordId',message:'This calculation record was not found.'}];
+  const client=createClient({fetchImpl:async()=>json({error:{code:'NOT_FOUND',message:'This calculation record was not found.',fields}},404)});
+  await assert.rejects(client.exportRecord('missing'),error=>error instanceof ApiError&&error.status===404&&error.code==='NOT_FOUND'&&error.fields[0].field==='recordId');
+});
+
+test('record export reports an HTTP failure without structured error details', async () => {
+  const client=createClient({fetchImpl:async()=>json({},500)});
+  await assert.rejects(client.exportRecord('record-1'),error=>error.code==='HTTP_ERROR'&&error.status===500);
+});
+
+test('record export honors the shared timeout', async () => {
+  const client=createClient({timeoutMs:5,fetchImpl:async(_url,{signal})=>new Promise((_resolve,reject)=>signal.addEventListener('abort',()=>reject(new Error('abort'))))});
+  await assert.rejects(client.exportRecord('record-1'),error=>error.code==='TIMEOUT');
+});
+
+test('record export propagates cancellation, including while reading its response body', async () => {
+  for(const readingBody of [false,true]){
+    const controller=new AbortController();
+    const client=createClient({fetchImpl:async(_url,{signal})=>{
+      if(!readingBody)return new Promise((_resolve,reject)=>signal.addEventListener('abort',()=>reject(new Error('abort'))));
+      return new Response(new ReadableStream({start(stream){
+        stream.enqueue(new TextEncoder().encode('{"status":'));
+        signal.addEventListener('abort',()=>stream.error(new Error('abort')),{once:true});
+      }}),{status:200,headers:{'Content-Type':'application/json'}});
+    }});
+    const pending=client.exportRecord('record-1',{signal:controller.signal});
+    controller.abort();
+    await assert.rejects(pending,error=>error.code==='CANCELLED');
+  }
+});

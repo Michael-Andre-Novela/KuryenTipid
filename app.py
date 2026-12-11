@@ -233,6 +233,18 @@ def create_app(testing: bool = False, database_path: str | Path | None = None) -
         # Stored input/result snapshots are returned as recorded; no GA rerun.
         return jsonify(store.get_record(record_id))
 
+    @app.get("/api/records/<record_id>/export")
+    def export_record(record_id):
+        # Export the server representation directly. Browser JSON.stringify
+        # would turn floats such as 12.0 into integers and break reconstruction
+        # of the stored Python-canonical result checksum despite equal values.
+        saved = store.get_record(record_id)
+        response = jsonify({**saved["result"], "record": saved["record"]})
+        response.headers["Content-Disposition"] = (
+            f"attachment; filename=kuryentipid-{saved['record']['kind']}-{saved['record']['id']}.json"
+        )
+        return response
+
     def calculation_references(payload: dict, normalized: dict, *, recalculate: bool):
         household_id = optional_reference(payload.get("savedHouseholdId"), "savedHouseholdId")
         previous_id = optional_reference(payload.get("previousRecordId"), "previousRecordId")

@@ -139,6 +139,35 @@ class PersistenceApiTests(unittest.TestCase):
         self.assertIsNone(reopened["plan"]["allocationHours"])
         self.assertEqual(reopened["plan"]["shortfall"], 15.41)
 
+    def test_export_preserves_reconstructible_checksum_and_never_reruns_ga(self):
+        for budget in (310.46, 210.31):
+            with self.subTest(budget=budget):
+                created = self.calculate(budget=budget, householdName="Bahay ni Ana – demo")
+                with patch("app.planner.calculate", side_effect=AssertionError("Export must not run GA")):
+                    response = self.client.get("/api/records/" + created["record"]["id"] + "/export")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.mimetype, "application/json")
+                self.assertEqual(response.headers["Cache-Control"], "no-store")
+                self.assertIn("attachment; filename=kuryentipid-plan-", response.headers["Content-Disposition"])
+                exported = json.loads(response.get_data(as_text=True))
+                self.assertEqual(exported, created)
+                metadata = exported.pop("record")
+                canonical = json.dumps(exported, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+                self.assertEqual(metadata["resultSha256"], hashlib.sha256(canonical.encode()).hexdigest())
+                # An equivalent value with a different numeric type is not
+                # interchangeable for this documented serialization checksum.
+                self.assertIs(type(exported["input"]["rate"]), float)
+
+    def test_export_reports_missing_or_corrupt_records_without_download_success(self):
+        response = self.client.get("/api/records/missing/export")
+        self.assert_error(response, 404, "NOT_FOUND")
+        self.assertNotIn("Content-Disposition", response.headers)
+        created = self.calculate()
+        with patch.object(self.store, "get_record", side_effect=StorageError("bad checksum")), self.assertLogs(self.app.logger, level="ERROR"):
+            response = self.client.get("/api/records/" + created["record"]["id"] + "/export")
+        self.assert_error(response, 500, "STORAGE_ERROR")
+        self.assertNotIn("Content-Disposition", response.headers)
+
     def test_invalid_and_failed_calculations_do_not_enter_history(self):
         self.assert_error(self.client.post("/api/plan", json={**basic_request(), "rate": 0}), 422, "INVALID_INPUT")
         with patch("app.planner.calculate", side_effect=SolverError("private computation detail")), self.assertLogs(self.app.logger, level="ERROR"):

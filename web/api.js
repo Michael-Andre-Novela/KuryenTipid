@@ -17,7 +17,7 @@
   }
 
   function createClient({fetchImpl = globalThis.fetch.bind(globalThis), timeoutMs = 20000} = {}) {
-    async function request(path, payload, {signal, timeout = timeoutMs, method = payload === undefined ? 'GET' : 'POST'} = {}) {
+    async function request(path, payload, {signal, timeout = timeoutMs, method = payload === undefined ? 'GET' : 'POST', preserveText = false} = {}) {
       const controller = new AbortController();
       let timedOut = false;
       const abort = () => controller.abort();
@@ -33,15 +33,22 @@
           cache: 'no-store',
           credentials: 'same-origin'
         });
-        let body;
-        try { body = await response.json(); }
-        catch (_) { throw new ApiError('The Python API did not return a valid response. Open the app through python app.py.', 'INVALID_RESPONSE', [], response.status); }
+        let body, originalText;
+        try {
+          if (preserveText) {
+            originalText = await response.text();
+            body = JSON.parse(originalText);
+          } else body = await response.json();
+        } catch (error) {
+          if (controller.signal.aborted) throw error;
+          throw new ApiError('The Python API did not return a valid response. Open the app through python app.py.', 'INVALID_RESPONSE', [], response.status);
+        }
         if (!response.ok) {
           const error = body?.error;
           throw new ApiError(error?.message || 'The request could not be completed.', error?.code || 'HTTP_ERROR', Array.isArray(error?.fields) ? error.fields : [], response.status);
         }
         if (!body || typeof body !== 'object' || Array.isArray(body)) throw new ApiError('The server returned an unexpected response.', 'INVALID_RESPONSE');
-        return body;
+        return preserveText ? {body, originalText} : body;
       } catch (error) {
         if (error instanceof ApiError) throw error;
         if (timedOut) throw new ApiError('The request timed out. Your inputs are still here; check the Python app and try again.', 'TIMEOUT');
@@ -165,6 +172,13 @@
         if (!recordMetadata(body.record)) invalidSavedResponse();
         calculatedResult(body.result);
         return body;
+      },
+      async exportRecord(id, options) {
+        const {body, originalText} = await request(`${resourcePath('/api/records', id)}/export`, undefined, {...options, method: 'GET', preserveText: true});
+        if (!recordMetadata(body.record)) invalidSavedResponse();
+        calculatedResult(body);
+        // Keep the server's number spelling and Unicode encoding for checksum audits.
+        return originalText;
       }
     };
   }
