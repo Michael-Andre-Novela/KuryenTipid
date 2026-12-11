@@ -52,7 +52,7 @@ The decoder also provides the essential seed and exact aggregate feasibility dia
 
 ## Evidence and version boundaries
 
-Joo and Choi (2017), Eq. (18), already subtract incurred expense from a consumer's bill target, and their Fig. 3 includes a feasibility/acceptance loop. Consequently, a remaining-budget equation or a feasibility check alone is not our claimed gap. The focused literature register distinguishes inspected full text, inspected abstracts, and unresolved access; an unavailable paper is not evidence that a feature is absent.
+[Joo and Choi (2017)](LITERATURE_AND_GAP.md#1-what-the-closest-studies-already-establish), Eq. (18), already subtract incurred expense from a consumer's bill target, and their Fig. 3 includes a feasibility/acceptance loop. Consequently, a remaining-budget equation or a feasibility check alone is not our claimed gap. The focused literature register distinguishes inspected full text, inspected abstracts, and unresolved access; an unavailable paper is not evidence that a feature is absent.
 
 The existing [V2 formulation](../RESEARCH_MODEL.md), data, experiment outputs, app, and verifier scripts remain the historical computational evidence. The old formulation's scope restrictions describe that archived version; this document explicitly defines the separately versioned V3 extension. Existing V2 results cannot be relabeled as evidence for shared-device allocation or repeated V3 updates. A repository date is not evidence of a submission deadline.
 
