@@ -201,6 +201,8 @@
     if(generate){generate.disabled=!connected||Boolean(state.busy);generate.textContent=state.busy==='plan'?'Calculating…':'Generate GA plan';}
     const note=$('#backend-note');
     if(note)note.textContent=connected?'Runs the preserved Python GA with seed 0.':'Start python app.py and open http://localhost:8000 to calculate.';
+    const recalculate=$('#recalculate-plan');
+    if(recalculate){recalculate.disabled=!connected||Boolean(state.busy);recalculate.textContent=state.busy==='recalculate'?'Recalculating…':'Recalculate remaining usage';}
   }
 
   async function connectBackend() {
@@ -260,7 +262,54 @@
   }
 
   function liveAdaptive() {
-    return `<section class="empty-state">${icon('refresh')}<h2>Your calculated plan is ready for an update.</h2><p>The live recalculation form is the next focused integration commit in Step 4.2. Saved adaptive examples remain available.</p><button type="button" class="button button-secondary" data-action="samples">Return to saved examples</button></section>`;
+    if(!state.live||state.live.status!=='FEASIBLE')return `<section class="empty-state">${icon('refresh')}<h2>A feasible starting plan is needed.</h2><p>Generate an affordable plan in Household setup before comparing continued usage with a recalculation.</p><a class="button button-primary" href="#household">Review household inputs</a></section>`;
+    const d=state.adaptiveDraft,base=state.live;
+    const input=(label,key,unit,step,min)=>`<label class="field"><span>${esc(label)}</span><input type="number" data-adaptive="${key}" value="${d[key]}" min="${min}" ${key==='days'?`max="${base.input.billingDays}"`:''} step="${step}" required><small>${esc(unit)}</small></label>`;
+    return `<form id="adaptive-form" class="panel" novalidate><div class="panel-heading"><div><h2>Update your remaining-cycle conditions</h2><p class="panel-subtitle">Uses your calculated allocation as the previous plan · original seed ${base.plan.seed}</p></div>${pill('Your calculated plan','','refresh')}</div><p class="live-form-note">Enter recorded spending and the days left in this billing cycle. The future rate applies to remaining usage only; it does not reprice money already spent.</p><div class="adaptive-live-grid">${input('Total cycle budget','budget','PHP for the whole cycle','0.01','0')}${input('Already spent','incurred','PHP incurred so far','0.01','0')}${input('Days remaining','days',`Whole days · at most ${base.input.billingDays}`,'1','1')}${input('Future effective rate','rate','PHP/kWh for remaining days','0.0001','0.0001')}</div><div class="form-actions"><button class="button button-primary" type="submit" id="recalculate-plan" ${state.backend!=='online'||state.busy?'disabled':''}>${state.busy==='recalculate'?'Recalculating…':'Recalculate remaining usage'}</button><a href="#plan" class="button button-secondary">View starting plan</a></div><p class="update-hint">Each update is compared with the same starting allocation. Enter actual incurred expense; the app does not infer spending history from the old plan.</p><div id="adaptive-feedback" role="status" aria-live="polite">${errorMarkup()}</div></form><div id="adaptive-output" aria-live="polite">${state.recovery?liveRecoveryResult(state.recovery):adaptiveEmpty()}</div>`;
+  }
+
+  function adaptiveEmpty() {
+    return `<div class="panel-note">${icon('info')}<p>Submit the update to compare projected cycle costs and daily hours. Any prior comparison is cleared when these inputs change.</p></div>`;
+  }
+
+  function markAdaptiveDirty() {
+    requests.invalidate();state.busy=null;state.recovery=null;state.error=null;
+    const feedback=$('#adaptive-feedback');if(feedback)feedback.innerHTML='';
+    const output=$('#adaptive-output');if(output)output.innerHTML=adaptiveEmpty();
+    updateConnectionUI();
+  }
+
+  async function recalculatePlan() {
+    if(state.backend!=='online'||state.busy||state.live?.status!=='FEASIBLE')return;
+    const token=requests.begin();
+    const payload=JSON.parse(JSON.stringify({...state.live.input,...state.adaptiveDraft,previousAllocationHours:state.live.plan.allocationHours,seed:10000}));
+    state.busy='recalculate';state.error=null;state.recovery=null;
+    updateConnectionUI();
+    if($('#adaptive-feedback'))$('#adaptive-feedback').innerHTML='<p class="pending-indicator">Checking essential affordability and recalculating remaining usage…</p>';
+    if($('#adaptive-output'))$('#adaptive-output').innerHTML='';
+    try{
+      const result=await api.recalculate(payload,{signal:token.signal});
+      if(!token.isCurrent())return;
+      state.recovery=result;state.busy=null;render();
+      announce(result.status==='FEASIBLE'?'The remaining-cycle plan is ready.':'The updated conditions cannot cover the stated essential hours.');
+    }catch(error){
+      if(!token.isCurrent())return;
+      state.busy=null;state.error=error;
+      if(['NETWORK_ERROR','TIMEOUT'].includes(error.code))state.backend='offline';
+      render();announce('Recalculation was not accepted. Check the displayed message.');
+    }
+  }
+
+  function liveRecoveryResult(result) {
+    const p=result.profile,current=result.plan,previous=result.comparison,feasible=result.status==='FEASIBLE';
+    const excess=previous.continueCost-current.budget;
+    const shortfallText=current.shortfall>0&&current.shortfall<0.01?'Less than ₱0.01':money(current.shortfall);
+    const settings=`<div class="saved-settings"><div class="setting"><span>Submitted cycle budget</span><strong>${money(current.budget)}</strong></div><div class="setting"><span>Already spent</span><strong>${money(current.incurred)}</strong></div><div class="setting"><span>Days remaining</span><strong>${current.days} days</strong></div><div class="setting"><span>Future effective rate</span><strong>${money(current.rate)}/kWh</strong></div></div>`;
+    const comparison=`<div class="comparison-grid"><section class="comparison-card">${previous.continueWithinBudget?pill('Within budget'):pill('Over budget','pill-amber','alert')}<h3>Continue previous plan</h3><strong class="comparison-amount">${money(previous.continueCost)}</strong><p>Projected total cycle cost, including ${money(current.incurred)} already spent.</p><div class="comparison-row"><span>${previous.continueWithinBudget?'Unspent budget':'Projected overshoot'}</span><strong>${money(Math.abs(excess))}</strong></div><div class="comparison-row"><span>Activity fulfillment</span><strong>${percent(previous.oldHafi)}</strong></div><div class="comparison-row"><span>Daily energy</span><strong>${number(previous.oldEnergy,4)} kWh</strong></div></section><section class="comparison-card ${feasible?'recalculated':'unaffordable'}">${feasible?pill('Within budget'):pill('Essential shortfall','pill-amber','alert')}<h3>${feasible?'Recalculated remaining usage':'No affordable essential plan'}</h3><strong class="comparison-amount">${feasible?money(current.cost):shortfallText}</strong><p>${feasible?'Projected total cycle cost with the newly calculated allocation.':'Additional budget needed to cover the remaining essential hours.'}</p>${feasible?`<div class="comparison-row"><span>Unspent budget</span><strong>${money(current.budget-current.cost)}</strong></div><div class="comparison-row"><span>Activity fulfillment</span><strong>${percent(current.hafi)}</strong></div><div class="comparison-row"><span>Daily energy</span><strong>${number(current.energy,4)} kWh</strong></div>`:`<div class="comparison-row"><span>Essentials-only cycle cost</span><strong>${money(current.minimumCost)}</strong></div><p class="metric-explanation">The essential-budget check found this gap before GA ran. No below-minimum allocation is presented as a solution.</p>`}</section></div>`;
+    const difference=previous.projectedCostDifference;
+    const costNote=!feasible?'':Math.abs(difference)<1e-9?'Both plans have the same projected cost.':`The revised plan's projected cost is ${Math.abs(difference)<0.01?'less than ₱0.01':money(Math.abs(difference))} ${difference>0?'lower':'higher'} than continuing the previous plan.`;
+    const allocations=feasible?`<section class="panel plan-detail"><div class="panel-heading"><div><h2>How the daily hours change</h2><p class="panel-subtitle">The new allocation preserves every stated minimum</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Activity</th><th scope="col" class="number">Minimum</th><th scope="col" class="number">Previous plan</th><th scope="col" class="number">Recalculated</th><th scope="col" class="number">Desired</th></tr></thead><tbody>${p.activities.map((a,i)=>`<tr><td>${esc(a.name)}</td><td class="number">${hours(a.minHours)} h</td><td class="number">${hours(previous.oldAllocationHours[i])} h</td><td class="number">${hours(current.allocationHours[i])} h</td><td class="number">${hours(a.targetHours)} h</td></tr>`).join('')}</tbody></table></div><p class="metric-explanation">${costNote} This is a modeled comparison, not measured savings.</p>${previous.equivalentAllocation?'<p class="metric-explanation">The allocations differ but have the same HAFI and daily energy under this model. They are equivalent in these objective values.</p>':''}${hafiExplanation(p,current)}</section>`:'';
+    return `${liveIntro(result)}${settings}${comparison}<p class="metric-explanation">Essentials-only HAFI baseline: ${percent(p.hafiFloor)}. Each displayed HAFI includes this baseline.</p>${allocations}<div class="panel-note">${icon('info')}<p>The ${money(current.incurred)} already spent is identical in both projections. Only the ${current.days} remaining days use the submitted ${money(current.rate)}/kWh rate.</p></div>${auditDetails(result)}`;
   }
 
   function downloadAudit() {
@@ -277,7 +326,7 @@
     const info = pages[state.page];
     $('#breadcrumb-page').textContent = info[0];
     $('#page-title').textContent = info[1];
-    $('#page-description').textContent = state.mode==='live'&&['overview','plan'].includes(state.page)?'A new calculation from your submitted inputs using the preserved Python GA.':info[2];
+    $('#page-description').textContent = state.mode==='live'&&state.page==='adaptive'?'Compare continuing your previous allocation with a new plan for the remaining days.':state.mode==='live'&&['overview','plan'].includes(state.page)?'A new calculation from your submitted inputs using the preserved Python GA.':info[2];
     $('#page-action').innerHTML = state.page==='overview'?'<a class="button button-primary" href="#plan">'+icon('sliders')+(state.mode==='live'?'View calculated plan':'View saved GA plan')+'</a>':'';
     document.title = `${info[0]} · KuryenTipid`;
     document.querySelectorAll('.navigation a').forEach(link=>{
@@ -311,6 +360,7 @@
   });
   document.addEventListener('input', event=>{
     const input=event.target;
+    if(input.matches('[data-adaptive]')){state.adaptiveDraft[input.dataset.adaptive]=readNumber(input.value);markAdaptiveDirty();return;}
     if(input.matches('[data-field]')){state.draft[input.dataset.field]=readNumber(input.value);markDirty();}
     if(input.matches('[data-activity]')){const a=state.draft.activities[Number(input.dataset.activity)];a[input.dataset.key]=input.dataset.key==='name'?input.value:readNumber(input.value);markDirty();}
   });
@@ -319,7 +369,7 @@
     if(id==='plan-type'){state.planType=event.target.value;render();$('#plan-type').focus();announce(`${planLabels[state.planType]} saved scenario loaded.`);}
     if(id==='overrun'||id==='rate-change'){if(id==='overrun')state.overrun=Number(event.target.value);else state.rateChange=Number(event.target.value);render();$(`#${id}`).focus();announce('Saved adaptive example updated.');}
   });
-  document.addEventListener('submit',event=>{if(event.target.id==='household-form'){event.preventDefault();checkDraft();}});
+  document.addEventListener('submit',event=>{if(event.target.id==='household-form'){event.preventDefault();checkDraft();}if(event.target.id==='adaptive-form'){event.preventDefault();recalculatePlan();}});
   $('#about-button').addEventListener('click',()=>$('#about-dialog').showModal());
   $('#close-dialog').addEventListener('click',()=>$('#about-dialog').close());
   $('#dialog-done').addEventListener('click',()=>$('#about-dialog').close());
