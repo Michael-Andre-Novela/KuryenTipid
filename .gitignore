@@ -7,3 +7,13 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local application data; never commit household information.
+instance/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+
