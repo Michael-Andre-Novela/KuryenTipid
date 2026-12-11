@@ -6,6 +6,21 @@ CSC171 (Algorithms) | Simulation-based computational research | Computational pa
 
 KuryenTipid allocates daily electricity-dependent activity durations under a household's financial cap. It maximizes the Household Activity Fulfillment Index (HAFI), protects specified essential activity minimums, reports essential-budget shortfalls, and recalculates plans when expenditure or the prospective effective rate changes. It is a research prototype, not a utility billing calculator or a smart-home controller.
 
+## Phase 4.4 completed — Version 3 design
+
+The V3 design extends the research to approved appliance alternatives and shared appliance capacities. It specifies a GA that selects activity durations, an exact flow decoder that assigns those durations to appliances, and separate physical-feasibility and essential-budget diagnostics. The live application below still implements Phase 4.3 with the preserved V2 model; the V3 design has not yet been implemented or experimentally evaluated.
+
+| Document | Purpose |
+|---|---|
+| [Scope and feature decisions](docs/v3/SCOPE.md) | Research question, four objectives, core features and implementation boundaries |
+| [Literature and gap register](docs/v3/LITERATURE_AND_GAP.md) | Ten selected studies, inspected evidence, careful comparisons and unresolved access |
+| [Mathematical model](docs/v3/MODEL.md) | Definitions, equations, derivations, exact essential feasibility and representation proof |
+| [Algorithm and data transformations](docs/v3/ALGORITHM.md) | GA encoding, decoder, terminating repair, settings and auditable processing steps |
+| [Experimental protocol](docs/v3/EXPERIMENTAL_PROTOCOL.md) | Matched model comparisons, evolution attribution and repeated financial updates |
+| [Phase 4.4 audit](docs/v3/PHASE4_4_AUDIT.md) | Reviews, design checks, preservation record and focused commit history |
+
+The proposed experiments will distinguish gains from added appliance choices, exact decoding, repair and evolutionary search. Remaining-budget planning already has literature precedent; the design makes no first-of-its-kind or general GA-superiority claim. The next implementation gate is the versioned input model and exact decoder, checked against independently enumerated tiny cases.
+
 ## Run the live application — Phase 4.3
 
 The interface runs the preserved Python GA for submitted household inputs, compares a previous plan with a recalculation after spending or the prospective rate changes, and keeps household settings and calculation history in a local SQLite database.
