@@ -6,21 +6,30 @@ CSC171 (Algorithms) | Simulation-based computational research | Computational pa
 
 KuryenTipid allocates daily electricity-dependent activity durations under a household's financial cap. It maximizes the Household Activity Fulfillment Index (HAFI), protects specified essential activity minimums, reports essential-budget shortfalls, and recalculates plans when expenditure or the prospective effective rate changes. It is a research prototype, not a utility billing calculator or a smart-home controller.
 
-## Interface preview — Phase 4.1
+## Run the live application — Phase 4.2
 
-The interactive interface preview is in [`web/`](web/). Open `web/index.html` in your browser, with all four web files together, or serve it from this repository:
+The interface now runs the preserved Python GA for submitted household inputs and compares a previous plan with a recalculation after spending or the prospective rate changes.
+
+From the repository root, with Python 3.12 or newer:
 
 ```bash
-python -m http.server 8000 --directory web --bind 127.0.0.1
+python -m pip install -r requirements.txt
+python app.py
 ```
 
-Then open http://localhost:8000. This step uses verified saved research results. Navigation, sample selection, draft editing and the essential-budget check work; live GA execution will be connected in Step 4.2. The Python research engine and archived outputs are unchanged. See [interface scope, screenshots and verification](docs/INTERFACE_PREVIEW.md).
+Open **http://localhost:8000** and keep the terminal running. In **Household setup**, review the sample assumptions, edit the inputs, and select **Generate GA plan**. For a feasible plan, **Adaptive recovery** accepts already-incurred expense, days remaining, and a future effective rate. **Download audit JSON** keeps the submitted inputs, allocation or shortfall, checks, engine fingerprint, and run settings.
 
-![KuryenTipid interface preview](docs/interface/overview-desktop.jpg)
+Saved examples and newly calculated results are clearly labeled. Switching between those result views preserves the calculated plan. Editing its household inputs, resetting a profile, or reloading can discard the temporary plan; there is no database persistence in this step. Research notes always describe the archived experiments.
+
+See [local setup and API contract](docs/LIVE_APP.md) for isolated-environment instructions, validation rules, and troubleshooting, and [the Phase 4.2 audit record](docs/PHASE4_2_AUDIT.md) for focused commits and verification. The app is a local demonstration; publishing repository code does not deploy a Python server.
+
+![KuryenTipid live GA overview](docs/interface/live-overview.jpg)
+
+Opening `web/index.html` directly still provides saved examples, with live calculations unavailable. Keep all five web files together. The [Phase 4.1 interface record](docs/INTERFACE_PREVIEW.md) documents the earlier static preview.
 
 ## Reproduce the study
 
-Python 3.12 or newer is recommended. No external packages are required. From the project root:
+Python 3.12 or newer is recommended. The research scripts require no external packages; Flask is needed only for the live application above. From the project root:
 
 ```bash
 python verify_package.py
@@ -63,6 +72,11 @@ The ablation isolates **budget repair during evolution**. Both arms share a repa
 
 ## Repository guide
 
+- `app.py`, `kuryentipid/planner.py`, and `requirements.txt` — local API, validated adapter, and pinned Flask dependency.
+- `web/` — interface with saved examples and live GA calculations.
+- `tests/` — planner/API regression checks and browser-client transport tests.
+- `docs/LIVE_APP.md` — local setup, API contract, and audit fields.
+- `docs/PHASE4_2_AUDIT.md` — application verification and focused commit history.
 - `run_ga_study_v2.py` — corrected, preserved core GA, pilot diagnostics and adaptive experiment.
 - `run_repair_ablation.py` — final paired ablation of budget repair during evolution.
 - `run_benchmark.py` — supplementary GA/SA benchmark, greedy baseline and exact enumeration.

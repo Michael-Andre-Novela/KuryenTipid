@@ -1,10 +1,12 @@
-# Phase 4.1 — Interface preview
+# Phase 4.1 — Interface preview record
 
-**Status:** interface design and interactive saved-result preview complete. This step does not connect a live optimizer. The original Python GA, its settings, and the archived experiments are unchanged.
+**Historical record:** the following describes Phase 4.1 at commit `3caa72cbd14a601335c5d8610ec76d39309e71a4`. The current application includes [Phase 4.2 live calculations](LIVE_APP.md); its setup instructions supersede this record.
+
+**Status at Phase 4.1:** interface design and interactive saved-result preview complete. This step does not connect a live optimizer. The original Python GA, its settings, and the archived experiments are unchanged.
 
 ## Open the preview
 
-Open `web/index.html` in a current desktop browser. Keep the four files in `web/` together. No npm packages, Python server, API key, account, or installation is needed for this step. All visual assets and sample data are local; the page makes no external requests unless you follow a research-source link.
+Open `web/index.html` in a current desktop browser. Keep the four Phase 4.1 files in `web/` together. The current checkout has a fifth file, `api.js`, which must also stay with them. No npm packages, Python server, API key, account, or installation is needed for this step. All visual assets and sample data are local; the page makes no external requests unless you follow a research-source link.
 
 Alternatively, from the repository root:
 
@@ -76,4 +78,4 @@ To regenerate after a deliberate, reviewed fixture change, run `python tools/bui
 
 `web/index.html` provides the page shell and local SVG icons; `web/styles.css` provides responsive styling; `web/app.js` controls navigation, temporary drafts, validation, and saved-result selection; `web/demo-data.js` is the generated fixture.
 
-This preview is deliberately buildless so the interface can be reviewed immediately. **Step 4.2** will connect a Python API to the preserved `run_ga_study_v2.py` engine, validate incoming configurations on the server, and return actual computed plans and shortfall states. Household persistence, a full research dashboard, and hosting remain later work. Stop after this interface commit for review.
+This preview is deliberately buildless so the interface can be reviewed immediately. **Step 4.2** will connect a Python API to the preserved `run_ga_study_v2.py` engine, validate incoming configurations on the server, and return actual computed plans and shortfall states. Household persistence, a full research dashboard, and hosting remain later work. That was the Phase 4.1 review boundary. Phase 4.2 is now documented separately.
