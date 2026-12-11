@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import unittest
+import tempfile
+from pathlib import Path
 from unittest.mock import patch
 
 from app import MAX_REQUEST_BYTES, create_app
@@ -29,7 +31,10 @@ def basic_request() -> dict:
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
-        self.app = create_app(testing=True)
+        self.directory = tempfile.TemporaryDirectory(prefix="kuryentipid-api-test-")
+        self.addCleanup(self.directory.cleanup)
+        self.app = create_app(testing=True, database_path=Path(self.directory.name) / "test.sqlite3")
+        self.addCleanup(self.app.extensions["kuryentipid_store"].close)
         self.client = self.app.test_client()
 
     def assert_error(self, response, status, code):

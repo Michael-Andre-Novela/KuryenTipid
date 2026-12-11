@@ -150,6 +150,28 @@ def _normalize(payload: Any, recalculate: bool) -> dict:
     return normalized
 
 
+def normalize_request(payload: Any, *, recalculate: bool = False) -> dict:
+    """Validate and normalize inputs without running GA or writing any data."""
+    return _normalize(payload, recalculate)
+
+
+def validate_configuration(payload: Any) -> dict:
+    """Validate a saved household's full-cycle starting configuration.
+
+    Saving a configuration does not assert affordability and does not run GA.
+    Remaining-cycle financial conditions belong to calculation records instead.
+    """
+    normalized = normalize_request(payload)
+    errors = []
+    if normalized["incurred"] != 0:
+        errors.append({"field": "configuration.incurred", "message": "A saved starting configuration must use zero incurred expense."})
+    if normalized["days"] != normalized["billingDays"]:
+        errors.append({"field": "configuration.days", "message": "A saved starting configuration must cover the full billing cycle."})
+    if errors:
+        raise InputError(errors)
+    return normalized
+
+
 def _core_profile(request: dict) -> dict:
     return {
         "id": request["householdId"], "name": request["householdName"],
