@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#123e32">
-  <meta name="description" content="KuryenTipid research interface preview: explore saved household energy plans that protect essential activity hours within an electricity budget.">
+  <meta name="description" content="KuryenTipid household energy planner: calculate, save and reopen energy plans within your electricity budget.">
   <title>KuryenTipid · Household energy planner</title>
   <link rel="stylesheet" href="styles.css">
   <script src="demo-data.js" defer></script>
@@ -46,11 +46,12 @@
       <a href="#household" data-page="household"><svg class="icon"><use href="#i-home"/></svg>Household setup</a>
       <a href="#plan" data-page="plan"><svg class="icon"><use href="#i-sliders"/></svg>Budget plan</a>
       <a href="#adaptive" data-page="adaptive"><svg class="icon"><use href="#i-refresh"/></svg>Adaptive recovery</a>
+      <a href="#saved" data-page="saved"><svg class="icon"><use href="#i-clock"/></svg>Saved work</a>
       <a href="#research" data-page="research"><svg class="icon"><use href="#i-chart"/></svg>Research notes</a>
     </nav>
     <div class="sidebar-bottom">
       <div class="sidebar-note"><svg class="icon"><use href="#i-leaf"/></svg><strong>Make room for what matters.</strong><p>Essential hours come first. Plan the rest within your budget.</p></div>
-      <p class="sidebar-foot">CSC171 · Research prototype<br>GA integration · Step 4.2</p>
+      <p class="sidebar-foot">CSC171 · Research prototype<br>Saved households · Step 4.3</p>
     </div>
   </aside>
 
@@ -66,7 +67,7 @@
     </main>
   </div>
 
-  <dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-heading"><h2 id="about-title">Your household energy planner</h2><button class="icon-button" id="close-dialog" type="button" aria-label="Close preview information"><svg class="icon"><use href="#i-close"/></svg></button></div><p>Explore the three synthetic research profiles or use Household setup to enter your own assumptions and generate a plan through the local Python GA.</p><p>Saved examples and newly calculated results have separate labels. Editing inputs clears outdated results. Household data and calculated plans stay in this browser session and are not saved by the server.</p><p>HAFI measures activity-duration fulfillment. Cost projections use a constant effective rate and a repeated daily plan. These are modeled amounts, not measured savings or utility bills.</p><a class="text-link" href="https://github.com/Michael-Andre-Novela/KuryenTipid" target="_blank" rel="noopener noreferrer">Open the research repository</a><button type="button" class="button button-primary dialog-done" id="dialog-done">Got it</button></dialog>
+  <dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-heading"><h2 id="about-title">Your household energy planner</h2><button class="icon-button" id="close-dialog" type="button" aria-label="Close preview information"><svg class="icon"><use href="#i-close"/></svg></button></div><p>Explore the three synthetic research profiles or use Household setup to enter your own assumptions and generate a plan through the local Python GA.</p><p>Saved examples and newly calculated results have separate labels. Editing inputs clears outdated results. Named households and accepted calculations are saved locally by the Python app. Reopen them in Saved work. Unsaved edits remain temporary; updating household settings does not rewrite earlier calculation records.</p><p>HAFI measures activity-duration fulfillment. Cost projections use a constant effective rate and a repeated daily plan. These are modeled amounts, not measured savings or utility bills.</p><a class="text-link" href="https://github.com/Michael-Andre-Novela/KuryenTipid" target="_blank" rel="noopener noreferrer">Open the research repository</a><button type="button" class="button button-primary dialog-done" id="dialog-done">Got it</button></dialog>
   <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
 </body>
 </html>
