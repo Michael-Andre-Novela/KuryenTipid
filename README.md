@@ -6,9 +6,27 @@ CSC171 (Algorithms) | Simulation-based computational research | Computational pa
 
 KuryenTipid allocates daily electricity-dependent activity durations under a household's financial cap. It maximizes the Household Activity Fulfillment Index (HAFI), protects specified essential activity minimums, reports essential-budget shortfalls, and recalculates plans when expenditure or the prospective effective rate changes. It is a research prototype, not a utility billing calculator or a smart-home controller.
 
+## V3 step 1 completed — exact inputs and appliance decoding
+
+The separate `kuryentipid_v3` package now validates versioned household inputs, assigns specified activity durations to approved appliances at minimum energy, and checks essential physical feasibility and financial shortfall. Shared appliances have one combined capacity; results retain exact rational values and independently checked flow/allocation witnesses. The V3 GA and interface integration remain the next stages.
+
+Try the synthetic shared-laptop essential check from the repository root; this command needs only Python's standard library:
+
+```bash
+python -m kuryentipid_v3 examples/v3/shared_laptop.json
+```
+
+For a particular set of activity totals, expressed in **half-hours**:
+
+```bash
+python -m kuryentipid_v3 examples/v3/shared_laptop.json --totals cooling=8 lighting=10 study=8 entertainment=4
+```
+
+This checks and decodes the requested durations; it does not search for the best durations. The JSON identifies physical feasibility separately from affordability and includes normalized inputs, exact results, scenario/source hashes and a rounded display summary. See the [input schema and decoder guide](docs/v3/INPUT_AND_DECODER.md) and [step 1 audit](docs/v3/STEP1_AUDIT.md). The 91 V3 tests include independent direct-method enumeration; they are correctness checks, not GA performance experiments.
+
 ## Phase 4.4 completed — Version 3 design
 
-The V3 design extends the research to approved appliance alternatives and shared appliance capacities. It specifies a GA that selects activity durations, an exact flow decoder that assigns those durations to appliances, and separate physical-feasibility and essential-budget diagnostics. The live application below still implements Phase 4.3 with the preserved V2 model; the V3 design has not yet been implemented or experimentally evaluated.
+The V3 design extends the research to approved appliance alternatives and shared appliance capacities. It specifies a GA that selects activity durations, an exact flow decoder that assigns those durations to appliances, and separate physical-feasibility and essential-budget diagnostics. The input/decoder portion is now implemented as described above. The live application below still implements Phase 4.3 with the preserved V2 model; the V3 GA and research experiment protocol have not yet been executed.
 
 | Document | Purpose |
 |---|---|
@@ -19,7 +37,7 @@ The V3 design extends the research to approved appliance alternatives and shared
 | [Experimental protocol](docs/v3/EXPERIMENTAL_PROTOCOL.md) | Matched model comparisons, evolution attribution and repeated financial updates |
 | [Phase 4.4 audit](docs/v3/PHASE4_4_AUDIT.md) | Reviews, design checks, preservation record and focused commit history |
 
-The proposed experiments will distinguish gains from added appliance choices, exact decoding, repair and evolutionary search. Remaining-budget planning already has literature precedent; the design makes no first-of-its-kind or general GA-superiority claim. The next implementation gate is the versioned input model and exact decoder, checked against independently enumerated tiny cases.
+The proposed experiments will distinguish gains from added appliance choices, exact decoding, repair and evolutionary search. Remaining-budget planning already has literature precedent; the design makes no first-of-its-kind or general GA-superiority claim. The input/decoder correctness gate is complete. The next gate is the separately implemented V3 GA with the specified repair and contribution logs.
 
 ## Run the live application — Phase 4.3
 
@@ -87,10 +105,13 @@ The ablation isolates **budget repair during evolution**. Both arms share a repa
 
 ## Repository guide
 
+- `kuryentipid_v3/` — separate versioned input model, exact flow solver, conditional decoder, verifier and diagnostic CLI; no V3 GA yet.
+- `examples/v3/` — explicitly synthetic shared-device and shared-laptop diagnostic inputs.
+- `docs/v3/INPUT_AND_DECODER.md`, `docs/v3/STEP1_AUDIT.md` — implemented input/decoder usage and correctness/preservation audit.
 - `app.py`, `kuryentipid/planner.py`, and `requirements.txt` — local API, validated adapter, and pinned Flask dependency.
 - `kuryentipid/storage.py` — local SQLite household settings and immutable calculation snapshots.
 - `web/` — interface with research examples, live GA calculations, and Saved work.
-- `tests/` — planner/API/storage regression checks and browser-client transport tests.
+- `tests/` — planner/API/storage regression checks, browser-client transport tests, and separate V3 input/flow/decoder/reference/CLI checks.
 - `docs/LIVE_APP.md` — local setup, calculation API, and audit fields.
 - `docs/SAVED_WORK.md` — database setup, saved-household workflow, and persistence API.
 - `docs/PHASE4_3_AUDIT.md` — persistence integration verification and focused commit history.
