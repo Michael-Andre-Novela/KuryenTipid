@@ -1,0 +1,30 @@
+{
+  "python": "3.13.5",
+  "rate_changes_pct": [
+    -20,
+    -10,
+    0,
+    10,
+    20
+  ],
+  "assumptions": "First 15 days at original rate and planned consumption; round incurred spend to cents; new uniform prospective rate for remaining 15 days only; same moderate budget; no extra expenditure overrun.",
+  "recalc_seed_offset": 10000,
+  "ga_parameters": {
+    "population": 50,
+    "generations": 100,
+    "mutation_probability": 0.18,
+    "elites": 2,
+    "tournament": 3
+  },
+  "input_hashes": {
+    "inputs/households.csv": "b8562bfa3f6cb7bff38c3f9b602d1b4585130d016ab26b2beac44b16c3f73171",
+    "inputs/activity_methods.csv": "ed757b986012dd2fa3756cc8bfee807cff4ca206831f805a2e674fe002b99625",
+    "results/ga_independent_runs.csv": "4b78eafab3a36e633d22407d9fb3d8416cde571456a36840566de23990ac4e3a",
+    "run_ga_study_v2.py": "458d4f7c4e7442b37045760cbc37e0a84adb263c11cab733154b1b3d62213df7",
+    "run_rate_sensitivity.py": "fb25edf8d444c9d173be3e322a105974f0bca6c167d1c550c62adcb6366fb0cf"
+  },
+  "output_hashes": {
+    "rate_runs.csv": "3ca90ffec2de2fa71c165e759a59c80cd125f9a596ac9a04534c50c9a90df8cc",
+    "rate_summary.csv": "82d745bb9d47faba6a4d3d0ff8ca0deb235e8dfc9baee368af03b1409912cfd6"
+  }
+}

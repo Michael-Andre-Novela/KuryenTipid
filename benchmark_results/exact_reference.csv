@@ -1,0 +1,16 @@
+scenario_id,household,bounded_allocations,feasible_allocations,optimal_allocations,exact_hafi,exact_kwh_day,exact_hafi_fraction,exact_kwh_fraction,exact_allocation_half_hours,greedy_hafi,greedy_kwh_day,greedy_optimal,greedy_allocation_half_hours
+H01_full_desired,H01,315,315,1,1.0,1.055,1,211/200,"[16, 10, 6]",1.0,1.055,True,"[16, 10, 6]"
+H01_moderate_constraint,H01,315,186,1,0.833333333333,0.855,5/6,171/200,"[8, 10, 6]",0.833333333333,0.855,True,"[8, 10, 6]"
+H01_tight_constraint,H01,315,27,1,0.555555555556,0.68,5/9,17/25,"[8, 10, 1]",0.555555555556,0.68,True,"[8, 10, 1]"
+H01_adaptive_midcycle,H01,315,84,1,0.6875,0.775,11/16,31/40,"[9, 10, 3]",0.666666666667,0.75,False,"[8, 10, 3]"
+H01_essential_shortfall,H01,315,0,0,,,,,,,,,
+H02_full_desired,H02,2835,2835,1,1.0,2.335,1,467/200,"[16, 16, 10, 6]",1.0,2.335,True,"[16, 16, 10, 6]"
+H02_moderate_constraint,H02,2835,1702,6,0.828125,2.0325,53/64,813/400,"[8, 13, 10, 6]",0.828125,2.0325,True,"[8, 13, 10, 6]"
+H02_tight_constraint,H02,2835,118,1,0.6,1.7855,3/5,3571/2000,"[8, 8, 9, 3]",0.583333333333,1.755,False,"[8, 8, 10, 2]"
+H02_adaptive_midcycle,H02,2835,617,1,0.75,1.895,3/4,379/200,"[8, 8, 10, 6]",0.75,1.895,True,"[8, 8, 10, 6]"
+H02_essential_shortfall,H02,2835,0,0,,,,,,,,,
+H03_full_desired,H03,6237,6237,1,1.0,3.265,1,653/200,"[14, 20, 14, 8]",1.0,3.265,True,"[14, 20, 14, 8]"
+H03_moderate_constraint,H03,6237,3762,1,0.803571428571,2.855,45/56,571/200,"[10, 10, 14, 8]",0.803571428571,2.855,True,"[10, 10, 14, 8]"
+H03_tight_constraint,H03,6237,246,1,0.566964285714,2.5125,127/224,201/80,"[9, 10, 14, 1]",0.544642857143,2.475,False,"[6, 10, 14, 2]"
+H03_adaptive_midcycle,H03,6237,1361,1,0.674107142857,2.665,151/224,533/200,"[8, 10, 14, 5]",0.669642857143,2.655,False,"[6, 10, 14, 6]"
+H03_essential_shortfall,H03,6237,0,0,,,,,,,,,
