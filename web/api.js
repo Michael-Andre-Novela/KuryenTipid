@@ -17,7 +17,7 @@
   }
 
   function createClient({fetchImpl = globalThis.fetch.bind(globalThis), timeoutMs = 20000} = {}) {
-    async function request(path, payload, {signal, timeout = timeoutMs} = {}) {
+    async function request(path, payload, {signal, timeout = timeoutMs, method = payload === undefined ? 'GET' : 'POST'} = {}) {
       const controller = new AbortController();
       let timedOut = false;
       const abort = () => controller.abort();
@@ -26,8 +26,8 @@
       const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeout);
       try {
         const response = await fetchImpl(path, {
-          method: payload === undefined ? 'GET' : 'POST',
-          headers: payload === undefined ? {Accept: 'application/json'} : {Accept: 'application/json', 'Content-Type': 'application/json'},
+          method,
+          headers: method === 'GET' ? {Accept: 'application/json'} : {Accept: 'application/json', 'Content-Type': 'application/json'},
           body: payload === undefined ? undefined : JSON.stringify(payload),
           signal: controller.signal,
           cache: 'no-store',
@@ -38,14 +38,14 @@
         catch (_) { throw new ApiError('The Python API did not return a valid response. Open the app through python app.py.', 'INVALID_RESPONSE', [], response.status); }
         if (!response.ok) {
           const error = body?.error;
-          throw new ApiError(error?.message || 'The calculation could not be completed.', error?.code || 'HTTP_ERROR', Array.isArray(error?.fields) ? error.fields : [], response.status);
+          throw new ApiError(error?.message || 'The request could not be completed.', error?.code || 'HTTP_ERROR', Array.isArray(error?.fields) ? error.fields : [], response.status);
         }
         if (!body || typeof body !== 'object' || Array.isArray(body)) throw new ApiError('The server returned an unexpected response.', 'INVALID_RESPONSE');
         return body;
       } catch (error) {
         if (error instanceof ApiError) throw error;
-        if (timedOut) throw new ApiError('The calculation timed out. Your inputs are still here; check the Python app and try again.', 'TIMEOUT');
-        if (signal?.aborted) throw new ApiError('This request was cancelled because the inputs changed.', 'CANCELLED');
+        if (timedOut) throw new ApiError('The request timed out. Your inputs are still here; check the Python app and try again.', 'TIMEOUT');
+        if (signal?.aborted) throw new ApiError('This request was cancelled because a newer action replaced it.', 'CANCELLED');
         throw new ApiError('Could not reach the Python app. Keep python app.py running and try again.', 'NETWORK_ERROR');
       } finally {
         clearTimeout(timer);
@@ -53,9 +53,13 @@
       }
     }
 
-    async function calculate(path, payload, options) {
-      const result = await request(path, payload, options);
-      if (!['FEASIBLE', 'ESSENTIAL_SHORTFALL'].includes(result.status) || !result.input || !result.profile || !result.plan || !result.provenance || !Array.isArray(result.profile.activities)) {
+    const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+    const text = value => typeof value === 'string' && value.length > 0;
+    const nullableText = value => value === null || text(value);
+    const positiveInteger = value => Number.isInteger(value) && value > 0;
+
+    function calculatedResult(result) {
+      if (!object(result) || !['FEASIBLE', 'ESSENTIAL_SHORTFALL'].includes(result.status) || !object(result.input) || !object(result.profile) || !object(result.plan) || !object(result.provenance) || !Array.isArray(result.profile.activities)) {
         throw new ApiError('The server result is incomplete. No plan has been displayed.', 'INVALID_RESPONSE');
       }
       if (result.status === 'FEASIBLE' && (!Array.isArray(result.plan.allocationHours) || ![result.plan.hafi, result.plan.energy, result.plan.cost].every(Number.isFinite))) {
@@ -67,6 +71,70 @@
       return result;
     }
 
+    async function calculate(path, payload, options) {
+      return calculatedResult(await request(path, payload, {...options, method: 'POST'}));
+    }
+
+    function invalidSavedResponse() {
+      throw new ApiError('The saved-work response is incomplete. No saved work has been opened.', 'INVALID_RESPONSE');
+    }
+
+    function householdSummary(item) {
+      return object(item) && text(item.id) && text(item.name) && positiveInteger(item.version)
+        && text(item.createdAt) && text(item.updatedAt) && Number.isFinite(item.budget)
+        && Number.isFinite(item.rate) && positiveInteger(item.activityCount);
+    }
+
+    function household(item) {
+      const config = item?.configuration;
+      if (!object(item) || !text(item.id) || !text(item.name) || !positiveInteger(item.version)
+          || !text(item.createdAt) || !text(item.updatedAt) || !object(config)
+          || !['budget', 'incurred', 'rate', 'fixedEnergy'].every(key => Number.isFinite(config[key]))
+          || !positiveInteger(config.days) || !positiveInteger(config.billingDays)
+          || !Number.isInteger(config.seed) || !text(config.householdId) || !text(config.householdName)
+          || !Array.isArray(config.activities) || config.activities.length === 0
+          || !config.activities.every(activity => object(activity) && text(activity.id) && text(activity.name)
+            && ['watts', 'minHours', 'targetHours', 'maxHours'].every(key => Number.isFinite(activity[key])))) {
+        invalidSavedResponse();
+      }
+      return item;
+    }
+
+    function recordMetadata(item) {
+      return object(item) && text(item.id) && ['plan', 'recalculate'].includes(item.kind)
+        && text(item.createdAt) && nullableText(item.savedHouseholdId) && nullableText(item.householdName)
+        && (item.householdVersion === null || positiveInteger(item.householdVersion))
+        && nullableText(item.previousRecordId) && typeof item.resultSha256 === 'string'
+        && /^[a-f0-9]{64}$/.test(item.resultSha256);
+    }
+
+    function recordSummary(item) {
+      return recordMetadata(item) && ['FEASIBLE', 'ESSENTIAL_SHORTFALL'].includes(item.status)
+        && ['budget', 'shortfall', 'incurred', 'rate'].every(key => Number.isFinite(item[key]))
+        && positiveInteger(item.days) && Number.isInteger(item.seed) && positiveInteger(item.activityCount)
+        && (item.status === 'FEASIBLE' ? Number.isFinite(item.cost) && Number.isFinite(item.hafi) : item.cost === null && item.hafi === null);
+    }
+
+    function collection(body, validItem) {
+      if (!Array.isArray(body.items) || !Number.isInteger(body.total) || body.total < 0
+          || !positiveInteger(body.limit) || body.limit > 100 || !Number.isInteger(body.offset) || body.offset < 0
+          || body.items.length > body.limit || body.items.length > body.total || !body.items.every(validItem)) {
+        invalidSavedResponse();
+      }
+      return body;
+    }
+
+    function resourcePath(collectionPath, id) {
+      if (!text(id)) throw new ApiError('Choose a saved item before opening it.', 'INVALID_INPUT');
+      return `${collectionPath}/${encodeURIComponent(id)}`;
+    }
+
+    function collectionPath(path, {limit = 50, offset = 0, householdId} = {}) {
+      const query = new URLSearchParams({limit: String(limit), offset: String(offset)});
+      if (householdId !== undefined && householdId !== null && householdId !== '') query.set('household_id', String(householdId));
+      return `${path}?${query}`;
+    }
+
     return {
       async health(options = {}) {
         const body = await request('/api/health', undefined, {...options, timeout: 4000});
@@ -76,7 +144,28 @@
         return body;
       },
       plan: (payload, options) => calculate('/api/plan', payload, options),
-      recalculate: (payload, options) => calculate('/api/recalculate', payload, options)
+      recalculate: (payload, options) => calculate('/api/recalculate', payload, options),
+      async listHouseholds(pagination = {}, options = {}) {
+        return collection(await request(collectionPath('/api/households', pagination), undefined, {...options, method: 'GET'}), householdSummary);
+      },
+      async getHousehold(id, options) {
+        return household(await request(resourcePath('/api/households', id), undefined, {...options, method: 'GET'}));
+      },
+      async saveHousehold(payload, options) {
+        return household(await request('/api/households', payload, {...options, method: 'POST'}));
+      },
+      async updateHousehold(id, payload, options) {
+        return household(await request(resourcePath('/api/households', id), payload, {...options, method: 'PUT'}));
+      },
+      async listRecords(pagination = {}, options = {}) {
+        return collection(await request(collectionPath('/api/records', pagination), undefined, {...options, method: 'GET'}), recordSummary);
+      },
+      async getRecord(id, options) {
+        const body = await request(resourcePath('/api/records', id), undefined, {...options, method: 'GET'});
+        if (!recordMetadata(body.record)) invalidSavedResponse();
+        calculatedResult(body.result);
+        return body;
+      }
     };
   }
 
