@@ -1,10 +1,10 @@
-/* Phase 4.1: UI and archived examples only. No solver is implemented here. */
+/* Phase 4.2: saved examples and live requests to the unchanged Python GA. */
 (() => {
   'use strict';
   const data = window.KURYENTIPID_DEMO;
   const container = document.getElementById('page-content');
   if (!data || data.schemaVersion !== 1) {
-    container.textContent = 'The saved research data could not load. Keep index.html, styles.css, app.js and demo-data.js in the same folder.';
+    container.textContent = 'The saved research data could not load. Keep index.html, styles.css, api.js, app.js and demo-data.js in the same folder.';
     return;
   }
   const REPO = 'https://github.com/Michael-Andre-Novela/KuryenTipid';
@@ -17,7 +17,9 @@
     research: ['Research notes', 'A clear view of the evidence.', 'The model, assumptions, and archived experiments behind this interface.']
   };
   const planLabels = {full_desired: 'All desired hours affordable', moderate_constraint: 'Moderate budget', tight_constraint: 'Tight budget', essential_shortfall: 'Essential shortfall'};
-  const state = {profileId: 'H01', page: 'overview', planType: 'moderate_constraint', overrun: 10, rateChange: 0, draft: null, dirty: false};
+  const state = {profileId: 'H01', page: 'overview', planType: 'moderate_constraint', overrun: 10, rateChange: 0, draft: null, dirty: false, mode:'samples', backend:'checking', busy:null, live:null, recovery:null, adaptiveDraft:null, error:null};
+  const api = window.KuryenTipidApi.createClient();
+  const requests = window.KuryenTipidApi.createRequestGate();
   const $ = (selector) => document.querySelector(selector);
   const esc = (value) => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -33,6 +35,10 @@
   const announce = text => { $('#announcer').textContent = text; };
 
   function resetDraft(type = 'moderate_constraint') {
+    requests.invalidate();
+    state.busy = null;
+    state.live = state.recovery = state.adaptiveDraft = state.error = null;
+    state.mode = 'samples';
     const p = profile();
     state.draftScenario = type;
     state.draft = {budget: plan(type).budget, rate: p.rate, days: p.days, fixedEnergy: p.fixedEnergy, activities: p.activities.map(a => ({...a}))};
@@ -48,7 +54,8 @@
   }
 
   function activityChart(p, current, title = 'Your daily activity plan') {
-    return `<section class="panel"><div class="panel-heading"><div><h2>${esc(title)}</h2><p class="panel-subtitle">Saved allocation · ${planLabels[current.type] || 'Recalculated remaining usage'}</p></div><a class="small-link" href="#household" data-load-plan="${current.type || 'moderate_constraint'}">View inputs</a></div>
+    const origin = current.type==='live' ? `Calculated with Python GA · seed ${current.seed}` : `Saved allocation · ${planLabels[current.type]}`;
+    return `<section class="panel"><div class="panel-heading"><div><h2>${esc(title)}</h2><p class="panel-subtitle">${origin}</p></div><a class="small-link" href="#household" ${current.type==='live'?'':`data-load-plan="${current.type}"`}>View inputs</a></div>
       <div class="legend"><span><i></i>Allocated hours</span><span><i class="target"></i>Desired hours</span><span><i class="minimum"></i>Required minimum</span></div>
       ${p.activities.map((a,i) => `<div class="activity-row"><div class="activity-symbol ${esc(a.id)}">${icon(activityIcon(a.id))}</div><div><div class="activity-info"><strong>${esc(a.name)}</strong><span><strong>${hours(current.allocationHours[i])} h</strong> / ${hours(a.targetHours)} h desired</span></div><div class="activity-track" role="img" aria-label="${esc(a.name)}: ${hours(current.allocationHours[i])} allocated, ${hours(a.minHours)} minimum, ${hours(a.targetHours)} desired hours per day"><div class="activity-fill" style="width:${current.allocationHours[i]/a.targetHours*100}%"></div>${a.minHours>0?`<span class="minimum-marker" style="left:${a.minHours/a.targetHours*100}%"></span>`:''}</div><div class="activity-meta"><span>${a.minHours>0?`${hours(a.minHours)} h minimum met`:'No required minimum'}</span><span>${number(a.watts,0)} W · ${number(current.allocationHours[i]/a.targetHours*100,0)}% of target</span></div></div></div>`).join('')}
       <div class="panel-note">${icon('clock')}<p>These are hours per day, repeated across the period. The plan does not assign clock times.</p></div>
@@ -59,8 +66,8 @@
     const fixedCost = p.fixedEnergy * current.days * current.rate;
     const adjustableCost = current.cost - current.incurred - fixedCost;
     const unused = current.budget - current.cost;
-    const fixedAngle = fixedCost/current.budget*360;
-    const usedAngle = current.cost/current.budget*360;
+    const fixedAngle = current.budget>0 ? fixedCost/current.budget*360 : 0;
+    const usedAngle = current.budget>0 ? current.cost/current.budget*360 : 0;
     return `<section class="panel budget-panel"><div class="panel-heading"><div><h2>Where the budget goes</h2><p class="panel-subtitle">${number(current.energy,3)} kWh per day · ${money(current.rate)}/kWh</p></div></div>
       <div class="budget-ring" style="background:conic-gradient(var(--green) 0deg ${fixedAngle}deg,#a4c96c ${fixedAngle}deg ${usedAngle}deg,#e8eeea ${usedAngle}deg 360deg)" role="img" aria-label="Fixed load ${money(fixedCost)}, adjustable activities ${money(adjustableCost)}, unspent budget ${money(unused)}"><div class="ring-label"><small>Projected cost</small><strong>${money(current.cost)}</strong><span>within ${money(current.budget)}</span></div></div>
       <div class="budget-breakdown"><div class="cost-row"><span><i></i>Fixed load</span><strong>${money(fixedCost)}</strong></div><div class="cost-row"><span><i class="adjustable"></i>Activities</span><strong>${money(adjustableCost)}</strong></div><div class="cost-row"><span><i class="unspent"></i>Unspent</span><strong>${money(unused)}</strong></div><div class="cost-row total"><span>Cycle budget</span><strong>${money(current.budget)}</strong></div></div><p class="budget-foot">Fixed load: ${number(p.fixedEnergy,2)} kWh/day. Included in cost; excluded from HAFI.</p></section>`;
@@ -68,10 +75,11 @@
 
   function hafiExplanation(p, current) {
     const normalized = p.hafiFloor < 1 ? (current.hafi-p.hafiFloor)/(1-p.hafiFloor) : null;
-    return `<details class="details"><summary>How should I read the HAFI score?</summary><p>HAFI is the average of each activity's allocated hours divided by its desired hours. Every activity has equal weight. The required minimum hours already account for ${percent(p.hafiFloor)}; the saved plan reaches ${percent(current.hafi)}.</p>${normalized!==null?`<p>Normalized progress above the essentials-only baseline is ${percent(normalized)}. This is a rescaling of HAFI, not a different optimization objective.</p>`:''}<p>Equal weighting can favor completing a shorter activity before adding more hours to another. Required minimums remain protected. HAFI measures duration fulfillment, not comfort, satisfaction, or electricity savings.</p></details>`;
+    return `<details class="details"><summary>How should I read the HAFI score?</summary><p>HAFI is the average of each activity's allocated hours divided by its desired hours. Every activity has equal weight. The required minimum hours already account for ${percent(p.hafiFloor)}; this plan reaches ${percent(current.hafi)}.</p>${normalized!==null?`<p>Normalized progress above the essentials-only baseline is ${percent(normalized)}. This is a rescaling of HAFI, not a different optimization objective.</p>`:''}<p>Equal weighting can favor completing a shorter activity before adding more hours to another. Required minimums remain protected. HAFI measures duration fulfillment, not comfort, satisfaction, or electricity savings.</p></details>`;
   }
 
   function overview() {
+    if(state.mode==='live') return liveOverview();
     const p = profile(), current = plan('moderate_constraint');
     return `${stats(p,current)}<div class="overview-grid">${activityChart(p,current)}${budgetPanel(p,current)}</div>
       <section class="focus-banner">${icon('refresh')}<div><h3>Spending changed halfway through the month?</h3><p>See how a new plan can fit the remaining budget, including a change in electricity rate.</p></div><a class="button button-secondary" href="#adaptive">Explore recovery</a></section>
@@ -80,10 +88,11 @@
 
   function shortfallCard(current, p) {
     const minimumCost = current.incurred + current.days * current.rate * p.energyMin;
-    return `<section class="shortfall-card">${icon('alert')}<div><h2>The budget cannot cover the required minimums.</h2><p>Even the essentials-only allocation exceeds this budget. The system reports the gap and keeps your required hours intact.</p><div class="shortfall-amount">${money(current.shortfall)}<small>Additional budget needed under these assumptions</small></div><p class="no-margin">Minimum projected cycle cost: <strong>${money(minimumCost)}</strong> · Budget: <strong>${money(current.budget)}</strong>. No GA plan was generated for this case.</p></div></section>`;
+    return `<section class="shortfall-card">${icon('alert')}<div><h2>The budget cannot cover the required minimums.</h2><p>Even the essentials-only allocation exceeds this budget. The system reports the gap and keeps your required hours intact.</p><div class="shortfall-amount">${current.shortfall>0&&current.shortfall<0.01?'Less than ₱0.01':money(current.shortfall)}<small>Additional budget needed under these assumptions</small></div><p class="no-margin">Minimum projected cycle cost: <strong>${money(minimumCost)}</strong> · Budget: <strong>${money(current.budget)}</strong>. No GA plan was generated for this case.</p></div></section>`;
   }
 
   function budgetPlan() {
+    if(state.mode==='live') return livePlanView();
     const p = profile(), current = plan();
     const choices = `<div class="scenario-bar"><label class="field" for="plan-type"><span>Saved budget scenario</span><select id="plan-type">${Object.entries(planLabels).map(([key,value])=>`<option value="${key}" ${key===state.planType?'selected':''}>${value}</option>`).join('')}</select></label><p>Choose an archived scenario. Each has its own tested budget; this control does not launch a new optimization.</p></div>`;
     if (current.status !== 'FEASIBLE') return `${choices}${shortfallCard(current,p)}<section class="panel"><h2>What happens next in the finished app?</h2><p class="metric-explanation">You can review the budget or edit your stated activity needs. Essential requirements are never silently reduced to make a plan appear affordable.</p><a class="button button-secondary" href="#household" data-load-plan="${current.type}">Review household inputs</a></section><p class="source-line">${sourceLink('results/scenarios.csv','Source: archived analytical feasibility checks')}</p>`;
@@ -92,7 +101,7 @@
   }
 
   function draftLocked() {
-    return `<section class="empty-state">${icon('sliders')}<h2>Your edited household needs a new calculation.</h2><p>Saved results are hidden because your inputs changed. The next development step will connect this draft to the Python GA. You can still check whether your essential usage fits the budget.</p><div class="form-actions"><a href="#household" class="button button-primary">Return to household setup</a><button type="button" class="button button-secondary" data-action="reset">Reset to saved sample</button></div></section>`;
+    return `<section class="empty-state">${icon('sliders')}<h2>Your edited household needs a new calculation.</h2><p>Saved results are hidden because your inputs changed. Generate a new plan from Household setup. Saved examples remain hidden until you reset; outdated calculations are never shown for edited inputs.</p><div class="form-actions"><a href="#household" class="button button-primary">Return to household setup</a><button type="button" class="button button-secondary" data-action="reset">Reset to saved sample</button></div></section>`;
   }
 
   function field(label, key, unit, step='0.01', min='0') {
@@ -101,21 +110,27 @@
 
   function household() {
     const d = state.draft;
-    return `<div id="draft-status">${draftStatus()}</div><div class="form-columns"><form id="household-form" class="panel" novalidate><div class="panel-heading"><div><h2>Household essentials</h2><p class="panel-subtitle">Starting example: ${planLabels[state.draftScenario]}. Drafts last only until this page reloads.</p></div></div><div class="form-grid">${field('Billing-cycle budget','budget','PHP for this whole cycle')}${field('Effective electricity rate','rate','PHP/kWh · applied uniformly','0.0001','0.0001')}${field('Billing-cycle days','days','Whole days for this fresh plan','1','1')}${field('Fixed daily energy','fixedEnergy','kWh/day · include only loads outside the activities below','0.001')}</div><hr class="section-divider"><div class="section-heading"><div><h2>Everyday activities</h2><p class="panel-subtitle">Daily durations in hours · minimum ≤ desired ≤ availability</p></div><button type="button" class="button button-secondary" data-action="add">${icon('plus')}Add activity</button></div><div class="table-wrap"><table class="data-table edit-table"><thead><tr><th scope="col">Activity</th><th scope="col">Average watts</th><th scope="col">Minimum h</th><th scope="col">Desired h</th><th scope="col">Available h</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead><tbody>${d.activities.map((a,i)=>`<tr><td><input class="activity-name-input" type="text" maxlength="60" data-activity="${i}" data-key="name" value="${esc(a.name)}" aria-label="Activity ${i+1} name" required></td>${[['watts','Average watts','any','0.001'],['minHours','Minimum hours','0.5','0'],['targetHours','Desired hours','0.5','0.5'],['maxHours','Available hours','any','0.5']].map(([key,label,step,min])=>`<td><input type="number" data-activity="${i}" data-key="${key}" value="${a[key]}" min="${min}" ${key!=='watts'?'max="24"':''} step="${step}" aria-label="${esc(a.name)} ${label}" required></td>`).join('')}<td><button class="delete-activity" type="button" data-action="remove" data-index="${i}" aria-label="Remove ${esc(a.name)}">${icon('close')}</button></td></tr>`).join('')}</tbody></table></div><p class="metric-explanation">Minimum and desired hours must use 30-minute increments. Average watts are assumptions unless you have measured values. The fixed load must not repeat consumption already listed as an activity.</p><div class="form-actions"><button class="button button-primary" type="submit">${icon('shield')}Check essential budget</button><button type="button" class="button button-secondary" data-action="reset">Reset sample</button></div><div id="validation-result" role="status" aria-live="polite"></div><div class="section-divider"></div><div class="form-actions"><button type="button" class="button button-secondary" disabled aria-describedby="backend-note">Generate GA plan</button><small id="backend-note">Available after the GA backend is connected in Step 4.2.</small></div></form><aside class="info-card"><h3>${icon('leaf')}A useful starting point</h3><p>The sample profiles are synthetic. Replace their assumptions with your household's information when the working app is connected.</p><ul class="checklist"><li>${icon('check')}Minimum: hours you require each day.</li><li>${icon('check')}Desired: hours you would like if affordable.</li><li>${icon('check')}Available: the maximum time this method can be used.</li><li>${icon('check')}Fixed load: daily energy outside adjustable activities.</li></ul><p>Each activity has equal weight. Required hours are user-defined, not a medical or comfort standard.</p><p>Choosing another sample discards this temporary draft.</p></aside></div>`;
+    return `<div id="draft-status">${draftStatus()}</div><div class="form-columns"><form id="household-form" class="panel" novalidate><div class="panel-heading"><div><h2>Household essentials</h2><p class="panel-subtitle">Starting example: ${planLabels[state.draftScenario]}. Drafts last only until this page reloads.</p></div></div><div class="form-grid">${field('Billing-cycle budget','budget','PHP for this whole cycle')}${field('Effective electricity rate','rate','PHP/kWh · applied uniformly','0.0001','0.0001')}${field('Billing-cycle days','days','Whole days for this fresh plan','1','1')}${field('Fixed daily energy','fixedEnergy','kWh/day · include only loads outside the activities below','0.001')}</div><hr class="section-divider"><div class="section-heading"><div><h2>Everyday activities</h2><p class="panel-subtitle">Daily durations in hours · minimum ≤ desired ≤ availability</p></div><button type="button" class="button button-secondary" data-action="add">${icon('plus')}Add activity</button></div><div class="table-wrap"><table class="data-table edit-table"><thead><tr><th scope="col">Activity</th><th scope="col">Average watts</th><th scope="col">Minimum h</th><th scope="col">Desired h</th><th scope="col">Available h</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead><tbody>${d.activities.map((a,i)=>`<tr><td><input class="activity-name-input" type="text" maxlength="60" data-activity="${i}" data-key="name" value="${esc(a.name)}" aria-label="Activity ${i+1} name" required></td>${[['watts','Average watts','any','0.001'],['minHours','Minimum hours','0.5','0'],['targetHours','Desired hours','0.5','0.5'],['maxHours','Available hours','any','0.5']].map(([key,label,step,min])=>`<td><input type="number" data-activity="${i}" data-key="${key}" value="${a[key]}" min="${min}" ${key!=='watts'?'max="24"':''} step="${step}" aria-label="${esc(a.name)} ${label}" required></td>`).join('')}<td><button class="delete-activity" type="button" data-action="remove" data-index="${i}" aria-label="Remove ${esc(a.name)}">${icon('close')}</button></td></tr>`).join('')}</tbody></table></div><p class="metric-explanation">Minimum and desired hours must use 30-minute increments. Average watts are assumptions unless you have measured values. The fixed load must not repeat consumption already listed as an activity.</p><div class="form-actions"><button class="button button-primary" type="submit">${icon('shield')}Check essential budget</button><button type="button" class="button button-secondary" data-action="reset">Reset sample</button></div><div id="validation-result" role="status" aria-live="polite"></div><div class="section-divider"></div><div class="form-actions"><button type="button" id="generate-plan" data-action="generate" class="button button-primary" ${state.backend!=='online'||state.busy?'disabled':''} aria-describedby="backend-note">${state.busy==='plan'?'Calculating…':'Generate GA plan'}</button><small id="backend-note">${state.backend==='online'?'Runs the preserved Python GA with seed 0.':'Start python app.py and open http://localhost:8000 to calculate.'}</small></div><div id="live-feedback" role="status" aria-live="polite">${errorMarkup()}</div></form><aside class="info-card"><h3>${icon('leaf')}A useful starting point</h3><p>The sample profiles are synthetic. You can replace these assumptions with your household's information before generating a plan.</p><ul class="checklist"><li>${icon('check')}Minimum: hours you require each day.</li><li>${icon('check')}Desired: hours you would like if affordable.</li><li>${icon('check')}Available: the maximum time this method can be used.</li><li>${icon('check')}Fixed load: daily energy outside adjustable activities.</li></ul><p>Each activity has equal weight. Required hours are user-defined, not a medical or comfort standard.</p><p>Choosing another sample discards this temporary draft.</p></aside></div>`;
   }
 
   function draftStatus() {
-    return state.dirty ? `<div class="draft-badge">${icon('info')}Edited configuration · saved results hidden until you reset. No GA has run.</div>` : '';
+    return state.dirty ? `<div class="draft-badge">${icon('info')}Edited configuration · generate a new plan to see results for these inputs.</div>` : '';
   }
 
   function readNumber(value) { return value.trim()==='' ? NaN : Number(value); }
 
   function markDirty() {
+    requests.invalidate();
+    state.busy = null;
+    state.live = state.recovery = state.adaptiveDraft = state.error = null;
     state.dirty = true;
     const status = $('#draft-status');
     if(status) status.innerHTML = draftStatus();
     const result = $('#validation-result');
     if(result) result.innerHTML = '';
+    const feedback = $('#live-feedback');
+    if(feedback) feedback.innerHTML = '';
+    updateConnectionUI();
   }
 
   function checkDraft() {
@@ -145,6 +160,7 @@
   }
 
   function adaptive() {
+    if(state.mode==='live') return liveAdaptive();
     const p = profile();
     const current = p.adaptations.find(a=>a.overrunPercent===state.overrun&&a.rateChangePercent===state.rateChange);
     const feasible = current.status==='FEASIBLE';
@@ -161,16 +177,108 @@
 
   function research() {
     const p = profile();
-    return `<section class="panel research-overview"><h2>Keep the research claims precise.</h2><p>These screens use three illustrative household profiles and archived simulation results. They demonstrate activity allocation within the study's model; they do not establish measured household savings.</p><ul class="research-list"><li><strong>Objective:</strong> maximize average normalized activity duration (HAFI), then prefer lower energy when HAFI ties.</li><li><strong>Protection:</strong> preserve entered minimum hours and report when the budget cannot afford them.</li><li><strong>Adaptation:</strong> recalculate with incurred spending, days remaining, and a prospective effective rate.</li></ul></section><div class="research-grid"><section class="research-card">${icon('chart')}<h2>Activity fulfillment & distribution</h2><p>For the ${esc(p.name.toLowerCase())} moderate scenario, GA HAFI is <strong>${percent(p.comparison.hafi)}</strong>; proportional rationing reaches <strong>${percent(p.comparison.baselineHafi)}</strong>. The proportional policy has a higher minimum discretionary fulfillment ratio in this comparison.</p><a class="text-link" href="${SOURCE}docs/PHASE1_GAP_VALIDATION.md" target="_blank" rel="noopener noreferrer">Read the comparison and trade-off</a></section><section class="research-card">${icon('shield')}<h2>Repair is part of the method</h2><p>Repair keeps candidate allocations within essential and financial constraints. The ablation isolates repair during evolution, while both arms share repaired initialization.</p><a class="text-link" href="${SOURCE}docs/FINAL_RESULTS.md" target="_blank" rel="noopener noreferrer">Read the GA contribution and ablation</a></section><section class="research-card">${icon('refresh')}<h2>Changing financial conditions</h2><p>Separate and combined spending and rate shocks test whether a revised plan stays affordable, or correctly reports an essential-budget shortfall.</p><a class="text-link" href="${SOURCE}docs/PHASE1_GAP_VALIDATION.md" target="_blank" rel="noopener noreferrer">Read the adaptive experiments</a></section><section class="research-card">${icon('info')}<h2>Assumptions stay visible</h2><p>Wattages, fixed loads, durations and the PHP 12/kWh starting rate are synthetic scenario inputs. The pilot uses one method per activity and a repeated daily plan.</p><a class="text-link" href="${SOURCE}docs/SOURCES_AND_ASSUMPTIONS.md" target="_blank" rel="noopener noreferrer">Read the sources and limitations</a></section></div><section class="panel plan-detail"><h2>What is connected in this step?</h2><p class="metric-explanation">Navigation, saved profile and scenario selection, household editing, and the essential-budget check are functional. GA execution, saving household records, and a full analytics dashboard are later steps.</p><p class="source-line">Data pinned to research commit ${`<a href="${REPO}/commit/${data.sourceCommit}" target="_blank" rel="noopener noreferrer">${data.sourceCommit.slice(0,7)}</a>`}. Fixture generated from repository CSV/JSONL files; source hashes are included in demo-data.js.</p></section>`;
+    return `<section class="panel research-overview"><h2>Keep the research claims precise.</h2><p>These screens use three illustrative household profiles and archived simulation results. They demonstrate activity allocation within the study's model; they do not establish measured household savings.</p><ul class="research-list"><li><strong>Objective:</strong> maximize average normalized activity duration (HAFI), then prefer lower energy when HAFI ties.</li><li><strong>Protection:</strong> preserve entered minimum hours and report when the budget cannot afford them.</li><li><strong>Adaptation:</strong> recalculate with incurred spending, days remaining, and a prospective effective rate.</li></ul></section><div class="research-grid"><section class="research-card">${icon('chart')}<h2>Activity fulfillment & distribution</h2><p>For the ${esc(p.name.toLowerCase())} moderate scenario, GA HAFI is <strong>${percent(p.comparison.hafi)}</strong>; proportional rationing reaches <strong>${percent(p.comparison.baselineHafi)}</strong>. The proportional policy has a higher minimum discretionary fulfillment ratio in this comparison.</p><a class="text-link" href="${SOURCE}docs/PHASE1_GAP_VALIDATION.md" target="_blank" rel="noopener noreferrer">Read the comparison and trade-off</a></section><section class="research-card">${icon('shield')}<h2>Repair is part of the method</h2><p>Repair keeps candidate allocations within essential and financial constraints. The ablation isolates repair during evolution, while both arms share repaired initialization.</p><a class="text-link" href="${SOURCE}docs/FINAL_RESULTS.md" target="_blank" rel="noopener noreferrer">Read the GA contribution and ablation</a></section><section class="research-card">${icon('refresh')}<h2>Changing financial conditions</h2><p>Separate and combined spending and rate shocks test whether a revised plan stays affordable, or correctly reports an essential-budget shortfall.</p><a class="text-link" href="${SOURCE}docs/PHASE1_GAP_VALIDATION.md" target="_blank" rel="noopener noreferrer">Read the adaptive experiments</a></section><section class="research-card">${icon('info')}<h2>Assumptions stay visible</h2><p>Wattages, fixed loads, durations and the PHP 12/kWh starting rate are synthetic scenario inputs. The pilot uses one method per activity and a repeated daily plan.</p><a class="text-link" href="${SOURCE}docs/SOURCES_AND_ASSUMPTIONS.md" target="_blank" rel="noopener noreferrer">Read the sources and limitations</a></section></div><section class="panel plan-detail"><h2>What is connected in this step?</h2><p class="metric-explanation">Navigation, saved profile and scenario selection, household editing, and the essential-budget check are functional. When the Python API is connected, Household setup generates new GA plans. Household persistence and a full analytics dashboard remain later steps.</p><p class="source-line">Data pinned to research commit ${`<a href="${REPO}/commit/${data.sourceCommit}" target="_blank" rel="noopener noreferrer">${data.sourceCommit.slice(0,7)}</a>`}. Fixture generated from repository CSV/JSONL files; source hashes are included in demo-data.js.</p></section>`;
+  }
+
+  function errorMarkup() {
+    if(!state.error) return '';
+    const labels={budget:'Cycle budget',incurred:'Already spent',days:'Days',billingDays:'Billing-cycle days',rate:'Electricity rate',fixedEnergy:'Fixed daily energy',activities:'Activities',watts:'Average watts',minHours:'Minimum hours',targetHours:'Desired hours',maxHours:'Available hours',name:'Activity name',seed:'GA seed'};
+    function fieldName(field) {
+      const match=/^activities\[(\d+)\](?:\.(\w+))?$/.exec(field);
+      if(match) return `${state.draft.activities[Number(match[1])]?.name||'Activity'}${match[2]?` · ${labels[match[2]]||match[2]}`:''}`;
+      return labels[field]||field;
+    }
+    return `<div class="validation-result error"><h3>${state.error.fields?.length?'Please check these inputs.':esc(state.error.message)}</h3>${state.error.fields?.length?`<ul>${state.error.fields.map(f=>`<li><strong>${esc(fieldName(f.field))}:</strong> ${esc(f.message)}</li>`).join('')}</ul>`:''}<p>Your inputs have been kept. No new plan was accepted.</p></div>`;
+  }
+
+  function updateConnectionUI() {
+    const connected=state.backend==='online';
+    const current=state.mode==='live'&&state.live&&!state.dirty;
+    $('.preview-pill').textContent=connected?'Python GA connected':state.backend==='checking'?'Checking API…':'Saved examples only';
+    $('#mode-notice').innerHTML=icon('info')+`<p>${current?'<strong>New calculation.</strong> Results below came from the Python GA using the submitted inputs.':state.dirty?'<strong>Household draft.</strong> Generate a new plan for the edited inputs.':'<strong>Saved research examples.</strong> These archived results use synthetic household assumptions.'} ${connected?'Calculations are temporary and are not saved on the server.':'For live calculations, run python app.py and open http://localhost:8000.'}</p>`;
+    $('#run-mode-bar').innerHTML=`<div class="run-mode-bar"><div class="mode-options" role="group" aria-label="Result source"><button type="button" data-action="samples" aria-pressed="${state.mode==='samples'}">Saved examples</button><button type="button" data-action="live" aria-pressed="${state.mode==='live'}" ${state.live?'':'disabled'}>My calculated plan</button></div>${connected?'<a href="#household" class="button button-quiet">Edit household inputs</a>':'<button type="button" class="button button-quiet" data-action="retry">Retry connection</button>'}</div>`;
+    const generate=$('#generate-plan');
+    if(generate){generate.disabled=!connected||Boolean(state.busy);generate.textContent=state.busy==='plan'?'Calculating…':'Generate GA plan';}
+    const note=$('#backend-note');
+    if(note)note.textContent=connected?'Runs the preserved Python GA with seed 0.':'Start python app.py and open http://localhost:8000 to calculate.';
+  }
+
+  async function connectBackend() {
+    if(window.location.protocol==='file:'){state.backend='offline';updateConnectionUI();return;}
+    state.backend='checking';updateConnectionUI();
+    try{await api.health();state.backend='online';}
+    catch(_){state.backend='offline';}
+    updateConnectionUI();
+  }
+
+  async function generatePlan() {
+    if(state.backend!=='online'||state.busy)return;
+    const token=requests.begin();
+    const p=profile();
+    // Copy input state: later edits cannot mutate the submitted request.
+    const payload=JSON.parse(JSON.stringify({...state.draft,householdId:p.id,householdName:p.name,billingDays:state.draft.days,incurred:0,seed:0}));
+    state.busy='plan';state.error=null;state.live=state.recovery=null;
+    updateConnectionUI();
+    if($('#live-feedback'))$('#live-feedback').innerHTML='<p class="metric-explanation">Running the Genetic Algorithm and checking the returned plan…</p>';
+    try{
+      const result=await api.plan(payload,{signal:token.signal});
+      if(!token.isCurrent())return;
+      state.live=result;state.dirty=false;state.mode='live';
+      state.adaptiveDraft={budget:result.input.budget,incurred:0,days:result.input.billingDays,rate:result.input.rate};
+      state.busy=null;state.page='plan';render();
+      if(window.location.hash!=='#plan')window.location.hash='plan';
+      announce(result.status==='FEASIBLE'?'A new GA plan has been calculated.':'The essential-budget check found a shortfall.');
+    }catch(error){
+      if(!token.isCurrent())return;
+      state.busy=null;state.error=error;
+      if(['NETWORK_ERROR','TIMEOUT'].includes(error.code))state.backend='offline';
+      render();announce('Calculation was not accepted. Check the displayed message.');
+    }
+  }
+
+  function liveIntro(result) {
+    return `<div class="calculated-banner"><div>${pill('New calculation','','bolt')}<strong>Computed from your submitted household inputs</strong><p>Seed ${result.plan.seed} · ${result.provenance.gaSettings.population} candidates · ${result.provenance.gaSettings.generations} generations${result.status==='ESSENTIAL_SHORTFALL'?' configured; GA skipped after the essential precheck':''}</p></div><button class="button button-secondary" type="button" data-action="download">Download audit JSON</button></div>`;
+  }
+
+  function auditDetails(result) {
+    const v=result.provenance;
+    return `<details class="details"><summary>Calculation and audit details</summary><p>Engine: <code>${esc(v.engineFile)}</code> · Python ${esc(v.pythonVersion)} · seed ${result.plan.seed}. Request time: ${number(v.elapsedMs,1)} ms, including validation and the repair-only diagnostic.</p><p>Engine SHA-256: <code class="hash-text">${esc(v.engineSha256)}</code></p><p>Input SHA-256: <code class="hash-text">${esc(v.requestSha256)}</code></p><p>The download contains normalized inputs, the allocation or shortfall, checks, and provenance. A feasible result is a GA solution; no global-optimality claim is made for custom inputs. Currency is rounded on screen; the audit record keeps the calculated values.</p></details>`;
+  }
+
+  function liveOverview() {
+    if(!state.live)return draftLocked();
+    const result=state.live,p=result.profile,current=result.plan;
+    if(result.status!=='FEASIBLE')return liveIntro(result)+shortfallCard(current,p)+auditDetails(result);
+    return `${liveIntro(result)}${stats(p,current)}<div class="overview-grid">${activityChart(p,current,'Calculated daily activity plan')}${budgetPanel(p,current)}</div><section class="focus-banner">${icon('refresh')}<div><h3>Update your remaining-cycle plan</h3><p>Use this calculated allocation as the previous plan when spending or the future rate changes.</p></div><a class="button button-secondary" href="#adaptive">Update remaining usage</a></section>${hafiExplanation(p,current)}${auditDetails(result)}`;
+  }
+
+  function livePlanView() {
+    if(!state.live)return draftLocked();
+    const result=state.live,p=result.profile,current=result.plan;
+    if(result.status!=='FEASIBLE')return `${liveIntro(result)}${shortfallCard(current,p)}<a class="button button-secondary" href="#household">Review household inputs</a>${auditDetails(result)}`;
+    return `${liveIntro(result)}${stats(p,current)}${activityChart(p,current,'Calculated daily activity plan')}<section class="panel plan-detail"><div class="panel-heading"><div><h2>Recorded diagnostics from this run</h2><p class="panel-subtitle">Actual GA output · initialization and repair remain part of the method</p></div></div><div class="diagnostic-grid"><div class="diagnostic">Initial population best<strong>${percent(current.initialHafi)}</strong><small>Before evolution</small></div><div class="diagnostic">Repair-only reference<strong>${percent(current.repairOnlyHafi)}</strong><small>Desired vector after repair</small></div><div class="diagnostic">Final HAFI<strong>${percent(current.hafi)}</strong><small>First reached in generation ${current.firstGeneration}</small></div></div>${hafiExplanation(p,current)}${auditDetails(result)}</section><section class="focus-banner">${icon('refresh')}<div><h3>Use this plan as your starting point.</h3><p>Enter actual incurred expense, remaining days, and a prospective rate in Adaptive recovery.</p></div><a class="button button-secondary" href="#adaptive">Update remaining usage</a></section>`;
+  }
+
+  function liveAdaptive() {
+    return `<section class="empty-state">${icon('refresh')}<h2>Your calculated plan is ready for an update.</h2><p>The live recalculation form is the next focused integration commit in Step 4.2. Saved adaptive examples remain available.</p><button type="button" class="button button-secondary" data-action="samples">Return to saved examples</button></section>`;
+  }
+
+  function downloadAudit() {
+    const result=state.page==='adaptive'&&state.recovery?state.recovery:state.live;
+    if(!result)return;
+    const blob=new Blob([JSON.stringify(result,null,2)+'\n'],{type:'application/json'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=`kuryentipid-${state.page==='adaptive'?'recalculation':'plan'}-${result.provenance.requestSha256.slice(0,10)}.json`;
+    link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
 
   function render() {
-    const p = profile();
+    const p = state.mode==='live'&&state.live ? state.live.profile : profile();
     const info = pages[state.page];
     $('#breadcrumb-page').textContent = info[0];
     $('#page-title').textContent = info[1];
-    $('#page-description').textContent = info[2];
-    $('#page-action').innerHTML = state.page==='overview'?'<a class="button button-primary" href="#plan">'+icon('sliders')+'View saved GA plan</a>':'';
+    $('#page-description').textContent = state.mode==='live'&&['overview','plan'].includes(state.page)?'A new calculation from your submitted inputs using the preserved Python GA.':info[2];
+    $('#page-action').innerHTML = state.page==='overview'?'<a class="button button-primary" href="#plan">'+icon('sliders')+(state.mode==='live'?'View calculated plan':'View saved GA plan')+'</a>':'';
     document.title = `${info[0]} · KuryenTipid`;
     document.querySelectorAll('.navigation a').forEach(link=>{
       if(link.dataset.page===state.page)link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
@@ -179,6 +287,7 @@
     $('#sample-id').textContent = `${p.id} · ${p.activities.length} activities`;
     const builders = {overview, household, plan:budgetPlan, adaptive, research};
     container.innerHTML = state.dirty&&['overview','plan','adaptive'].includes(state.page)?draftLocked():builders[state.page]();
+    updateConnectionUI();
   }
 
   document.addEventListener('click', event=>{
@@ -189,6 +298,11 @@
     if(sample){state.profileId=sample.dataset.profile;resetDraft();render();$(`[data-profile="${state.profileId}"]`).focus();announce(`${profile().name} sample loaded. Temporary edits reset.`);return;}
     const action = event.target.closest('[data-action]');
     if(!action)return;
+    if(action.dataset.action==='generate'){generatePlan();return;}
+    if(action.dataset.action==='retry'){connectBackend();return;}
+    if(action.dataset.action==='samples'){resetDraft();render();return;}
+    if(action.dataset.action==='live'){state.mode='live';render();return;}
+    if(action.dataset.action==='download'){downloadAudit();return;}
     if(action.dataset.action==='reset'){resetDraft();render();announce('Saved sample restored.');return;}
     if(action.dataset.action==='add'){
       state.draft.activities.push({id:`custom_${Date.now()}`,name:'New activity',device:'custom',watts:50,minHours:0,targetHours:1,maxHours:4});markDirty();render();const fields=document.querySelectorAll('.activity-name-input');fields[fields.length-1].focus();announce('Activity added to the draft.');return;
@@ -211,5 +325,5 @@
   $('#dialog-done').addEventListener('click',()=>$('#about-dialog').close());
   function navigate() {const name=window.location.hash.slice(1);state.page=Object.hasOwn(pages,name)?name:'overview';render();}
   window.addEventListener('hashchange',()=>{navigate();$('#main-content').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});});
-  resetDraft();navigate();
+  resetDraft();navigate();connectBackend();
 })();

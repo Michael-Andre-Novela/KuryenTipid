@@ -8,6 +8,7 @@
   <title>KuryenTipid · Household energy planner</title>
   <link rel="stylesheet" href="styles.css">
   <script src="demo-data.js" defer></script>
+  <script src="api.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -49,7 +50,7 @@
     </nav>
     <div class="sidebar-bottom">
       <div class="sidebar-note"><svg class="icon"><use href="#i-leaf"/></svg><strong>Make room for what matters.</strong><p>Essential hours come first. Plan the rest within your budget.</p></div>
-      <p class="sidebar-foot">CSC171 · Research prototype<br>Interface preview · Step 4.1</p>
+      <p class="sidebar-foot">CSC171 · Research prototype<br>GA integration · Step 4.2</p>
     </div>
   </aside>
 
@@ -58,13 +59,14 @@
     <main id="main-content" tabindex="-1">
       <div class="page-heading"><div><p class="eyebrow">LESS GUESSWORK. MORE EVERYDAY LIVING.</p><h1 id="page-title">Your household, within budget.</h1><p id="page-description" class="page-description"></p></div><div id="page-action"></div></div>
       <section class="profile-switcher" aria-label="Choose a synthetic research profile"><div class="profile-label"><svg class="icon"><use href="#i-home"/></svg><span>Research household<small>Synthetic sample profiles</small></span></div><div id="profile-options" class="profile-options" role="group" aria-label="Household profiles"></div><span class="sample-id" id="sample-id"></span></section>
-      <div class="preview-notice"><svg class="icon"><use href="#i-info"/></svg><p><strong>Saved research results.</strong> This preview explores archived runs. New GA calculations will be connected in the next step.</p></div>
+      <div class="preview-notice" id="mode-notice"><svg class="icon"><use href="#i-info"/></svg><p><strong>Saved research results.</strong> Checking the local Python API for live calculations.</p></div>
+      <div id="run-mode-bar"></div>
       <div id="page-content"></div>
       <footer class="page-footer"><span>KuryenTipid <span class="footer-separator">/</span> Designed around everyday activities</span><span>Synthetic data · Estimates in PHP</span></footer>
     </main>
   </div>
 
-  <dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-heading"><h2 id="about-title">A preview of your energy planner</h2><button class="icon-button" id="close-dialog" type="button" aria-label="Close preview information"><svg class="icon"><use href="#i-close"/></svg></button></div><p>Explore the interface using the three synthetic profiles and saved results from the KuryenTipid study.</p><p>You can switch profiles, review archived plans, try saved financial shocks, and check an edited household's essential budget. Editing a household does not run the Genetic Algorithm.</p><p>HAFI measures activity-duration fulfillment. Cost projections use a constant effective rate and a repeated daily plan. These are modeled amounts, not measured savings or utility bills.</p><a class="text-link" href="https://github.com/Michael-Andre-Novela/KuryenTipid" target="_blank" rel="noopener noreferrer">Open the research repository</a><button type="button" class="button button-primary dialog-done" id="dialog-done">Got it</button></dialog>
+  <dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-heading"><h2 id="about-title">Your household energy planner</h2><button class="icon-button" id="close-dialog" type="button" aria-label="Close preview information"><svg class="icon"><use href="#i-close"/></svg></button></div><p>Explore the three synthetic research profiles or use Household setup to enter your own assumptions and generate a plan through the local Python GA.</p><p>Saved examples and newly calculated results have separate labels. Editing inputs clears outdated results. Household data and calculated plans stay in this browser session and are not saved by the server.</p><p>HAFI measures activity-duration fulfillment. Cost projections use a constant effective rate and a repeated daily plan. These are modeled amounts, not measured savings or utility bills.</p><a class="text-link" href="https://github.com/Michael-Andre-Novela/KuryenTipid" target="_blank" rel="noopener noreferrer">Open the research repository</a><button type="button" class="button button-primary dialog-done" id="dialog-done">Got it</button></dialog>
   <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
 </body>
 </html>
