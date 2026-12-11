@@ -143,7 +143,7 @@ This is our deduction from the stated model, not a result claimed by an energy-m
 
 ## 8. Sequential state and rate changes
 
-At the start of day `s` of an `N`-day cycle, let `D_s=N-s`. Recalculation uses only observed incurred cost `C_a,s`, current prospective rate `R_s`, current capacities and current requirements. Apply the selected plan to the next simulated day; record actual or explicitly simulated energy `E_s,actual` and any disjoint expense adjustment `b_s`. Update
+Let `s` be the number of completed days, starting at zero, in an `N`-day cycle. At the next planning checkpoint, `D_s=N-s`; planning applies for `s=0,...,N-1`, and `s=N` is the completed-cycle state. Recalculation uses only observed incurred cost `C_a,s`, current prospective rate `R_s`, current capacities and current requirements. Apply the selected plan to the next simulated day; record actual or explicitly simulated energy `E_s,actual` and any disjoint expense adjustment `b_s`. Update
 
 $$
 C_{a,s+1}=C_{a,s}+R_{s,\mathrm{actual}}E_{s,\mathrm{actual}}+b_s.
