@@ -1,6 +1,6 @@
 # Supplementary experiment findings
 
-The frozen Version 2 and ablation files remain unchanged. This note records the subsequent experiments; the full supplementary scripts and raw trial CSVs are not yet synchronized to this repository.
+The frozen Version 2 and ablation files remain unchanged. This note records the subsequent experiments; the full supplementary scripts and raw trial CSVs are now synchronized to this repository. See BENCHMARK.md and RATE_SENSITIVITY.md. Phase 1 additional evidence is documented in PHASE1_GAP_VALIDATION.md.
 
 ## Comparative benchmark
 
