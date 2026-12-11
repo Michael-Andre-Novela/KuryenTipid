@@ -1,0 +1,30 @@
+{
+  "schema_version": "kuryentipid.v3.input/1",
+  "scenario_id": "h02-shared-laptop-diagnostic",
+  "provenance": "Synthetic H02 binding-capacity example from docs/v3/EXPERIMENTAL_PROTOCOL.md. Archived budget, minimums, targets, fixed energy and watts are scenario assumptions; laptop entertainment approval and six-hour shared capacity are declared V3 assumptions. Not measured household data or a GA result.",
+  "budget_php": "732.38",
+  "incurred_php": "0",
+  "remaining_days": 30,
+  "rate_php_per_kwh": "12",
+  "fixed_energy_kwh_day": "1.2",
+  "committed_energy_kwh_day": "0",
+  "activities": [
+    {"activity_id": "study", "essential_hours": "4", "desired_hours": "8"},
+    {"activity_id": "cooling", "essential_hours": "4", "desired_hours": "8"},
+    {"activity_id": "lighting", "essential_hours": "3", "desired_hours": "5"},
+    {"activity_id": "entertainment", "essential_hours": "0", "desired_hours": "3"}
+  ],
+  "appliances": [
+    {"appliance_id": "laptop", "quantity": 1, "available_hours_per_unit": "6", "reserved_device_hours": "0", "physical_unit_ids": ["laptop-1"]},
+    {"appliance_id": "fan", "quantity": 1, "available_hours_per_unit": "12", "reserved_device_hours": "0", "physical_unit_ids": ["fan-1"]},
+    {"appliance_id": "led", "quantity": 1, "available_hours_per_unit": "8", "reserved_device_hours": "0", "physical_unit_ids": ["led-1"]},
+    {"appliance_id": "tv", "quantity": 1, "available_hours_per_unit": "5", "reserved_device_hours": "0", "physical_unit_ids": ["tv-1"]}
+  ],
+  "methods": [
+    {"method_id": "study_laptop", "activity_id": "study", "appliance_id": "laptop", "approved": true, "max_hours_day": "10", "average_watts": "55"},
+    {"method_id": "cooling_fan", "activity_id": "cooling", "appliance_id": "fan", "approved": true, "max_hours_day": "12", "average_watts": "55"},
+    {"method_id": "lighting_led", "activity_id": "lighting", "appliance_id": "led", "approved": true, "max_hours_day": "8", "average_watts": "9"},
+    {"method_id": "entertainment_tv", "activity_id": "entertainment", "appliance_id": "tv", "approved": true, "max_hours_day": "5", "average_watts": "70"},
+    {"method_id": "entertainment_laptop", "activity_id": "entertainment", "appliance_id": "laptop", "approved": true, "max_hours_day": "3", "average_watts": "55"}
+  ]
+}

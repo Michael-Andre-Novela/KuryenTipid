@@ -1,0 +1,25 @@
+{
+  "schema_version": "kuryentipid.v3.input/1",
+  "scenario_id": "shared-device-toy",
+  "provenance": "Synthetic hand-check fixture from docs/v3/MODEL.md; arbitrary resources and watts, not measured household data or a GA result.",
+  "budget_php": "54.00",
+  "incurred_php": "0",
+  "remaining_days": 30,
+  "rate_php_per_kwh": "12",
+  "fixed_energy_kwh_day": "0",
+  "committed_energy_kwh_day": "0",
+  "activities": [
+    {"activity_id": "a", "essential_hours": "0.5", "desired_hours": "1"},
+    {"activity_id": "b", "essential_hours": "0.5", "desired_hours": "1"}
+  ],
+  "appliances": [
+    {"appliance_id": "cheap", "quantity": 1, "available_hours_per_unit": "1", "reserved_device_hours": "0", "physical_unit_ids": ["cheap-1"]},
+    {"appliance_id": "alternative", "quantity": 1, "available_hours_per_unit": "1", "reserved_device_hours": "0", "physical_unit_ids": ["alternative-1"]}
+  ],
+  "methods": [
+    {"method_id": "a-cheap", "activity_id": "a", "appliance_id": "cheap", "approved": true, "max_hours_day": "1", "average_watts": "60"},
+    {"method_id": "a-alternative", "activity_id": "a", "appliance_id": "alternative", "approved": true, "max_hours_day": "1", "average_watts": "120"},
+    {"method_id": "b-cheap", "activity_id": "b", "appliance_id": "cheap", "approved": true, "max_hours_day": "1", "average_watts": "60"},
+    {"method_id": "b-alternative", "activity_id": "b", "appliance_id": "alternative", "approved": true, "max_hours_day": "1", "average_watts": "180"}
+  ]
+}
