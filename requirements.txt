@@ -1,0 +1,2 @@
+# Only the application transport needs Flask; archived research scripts remain stdlib-only.
+Flask==3.1.3
