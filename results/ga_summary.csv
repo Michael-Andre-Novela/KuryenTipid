@@ -1,0 +1,16 @@
+scenario_id,status,shortfall_php,hafi_floor,mean_hafi,min_hafi,max_hafi,runs,mean_hafi_gain_over_floor,mean_init_best_hafi,min_init_best_hafi,repair_only_hafi,runs_init_equals_final,median_first_gen_at_final,max_first_gen_at_final,distinct_allocations,distinct_daily_kwh,all_essential_protected,all_within_budget
+H01_full_desired,FEASIBLE,0,0.36667,1.0,1.0,1.0,30,1.0,0.94694,0.86944,1.0,5,1.0,4,1,1,True,True
+H01_moderate_constraint,FEASIBLE,0,0.36667,0.83333,0.83333,0.83333,30,0.73684,0.82319,0.79861,0.83333,21,0.0,1,1,1,True,True
+H01_tight_constraint,FEASIBLE,0,0.36667,0.55556,0.55556,0.55556,30,0.29825,0.55556,0.55556,0.55556,30,0.0,0,1,1,True,True
+H01_adaptive_midcycle,FEASIBLE,0,0.36667,0.6875,0.6875,0.6875,30,0.50658,0.68264,0.66667,0.66667,23,0.0,2,1,1,True,True
+H01_essential_shortfall,ESSENTIAL_SHORTFALL,15.41,0.36667,,,,0,,,,,,,,,,,
+H02_full_desired,FEASIBLE,0,0.4,1.0,1.0,1.0,30,1.0,0.92278,0.85417,1.0,1,3.0,5,1,1,True,True
+H02_moderate_constraint,FEASIBLE,0,0.4,0.82812,0.82812,0.82812,30,0.71354,0.81889,0.77604,0.82812,21,0.0,2,4,1,True,True
+H02_tight_constraint,FEASIBLE,0,0.4,0.6,0.6,0.6,30,0.33333,0.6,0.6,0.58333,30,0.0,0,1,1,True,True
+H02_adaptive_midcycle,FEASIBLE,0,0.4,0.75,0.75,0.75,30,0.58333,0.7408,0.69896,0.75,21,0.0,2,1,1,True,True
+H02_essential_shortfall,ESSENTIAL_SHORTFALL,24.05,0.4,,,,0,,,,,,,,,,,
+H03_full_desired,FEASIBLE,0,0.375,1.0,1.0,1.0,30,1.0,0.91039,0.82679,1.0,1,4.0,7,1,1,True,True
+H03_moderate_constraint,FEASIBLE,0,0.375,0.80357,0.80357,0.80357,30,0.68571,0.78955,0.77143,0.80357,7,1.0,3,1,1,True,True
+H03_tight_constraint,FEASIBLE,0,0.375,0.56696,0.56696,0.56696,30,0.30714,0.56295,0.55804,0.54464,12,1.5,37,1,1,True,True
+H03_adaptive_midcycle,FEASIBLE,0,0.375,0.67411,0.67411,0.67411,30,0.47857,0.67098,0.66518,0.66964,13,1.0,21,1,1,True,True
+H03_essential_shortfall,ESSENTIAL_SHORTFALL,32.76,0.375,,,,0,,,,,,,,,,,

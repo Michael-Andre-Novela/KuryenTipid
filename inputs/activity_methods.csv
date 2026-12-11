@@ -1,0 +1,13 @@
+household_id,activity_id,method_id,assumed_avg_watts,essential_min_hours_day,desired_hours_day,max_method_hours_day,device_id,assumption_note
+H01,cooling,fan_50w,50,4,8,12,fan,Illustrative average operating wattage
+H01,lighting,led_9w,9,3,5,8,led,Lighting only when needed
+H01,entertainment,tv_70w,70,0,3,5,tv,Optional activity
+H02,study,laptop_55w,55,4,8,10,laptop,Average draw is an assumption; charger nameplate is not average draw
+H02,cooling,fan_55w,55,4,8,12,fan,Illustrative
+H02,lighting,led_9w,9,3,5,8,led,Illustrative
+H02,entertainment,tv_70w,70,0,3,5,tv,Optional
+H03,study_work,laptop_55w,55,3,7,10,laptop,Illustrative
+H03,cooling,fan_60w,60,5,10,14,fan,Illustrative
+H03,lighting,led_10w,10,4,7,10,led,Illustrative
+H03,entertainment,tv_90w,90,0,4,6,tv,Optional
+H03,laundry,washing_cycle,,0,0,0,washer,Excluded from daily duration GA: weekly cycle energy requires separate modeling

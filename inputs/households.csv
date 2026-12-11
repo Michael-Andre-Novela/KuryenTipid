@@ -1,0 +1,4 @@
+household_id,profile,billing_days,assumed_effective_php_per_kwh,fixed_energy_kwh_per_day,notes
+H01,Basic household,30,12,0.4,Illustrative low-appliance household; cooking primarily non-electric
+H02,Student household,30,12,1.2,Includes refrigerator average-load estimate; internet fixed
+H03,Family household,30,12,1.85,Includes refrigerator and other fixed household loads

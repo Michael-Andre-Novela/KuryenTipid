@@ -1,0 +1,63 @@
+{
+  "project": "KuryenTipid v2",
+  "scope_note": "Implemented pilot uses one electrical method per activity (one gene per activity). The general formulation allows household-accepted alternative methods; method substitution is not tested here. Inputs are synthetic assumptions, not observed data.",
+  "python_version": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "implementation": "CPython",
+  "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+  "script_sha256": "458d4f7c4e7442b37045760cbc37e0a84adb263c11cab733154b1b3d62213df7",
+  "input_sha256": {
+    "activity_methods.csv": "ed757b986012dd2fa3756cc8bfee807cff4ca206831f805a2e674fe002b99625",
+    "households.csv": "b8562bfa3f6cb7bff38c3f9b602d1b4585130d016ab26b2beac44b16c3f73171"
+  },
+  "ga_parameters": {
+    "population": 50,
+    "generations": 100,
+    "tournament": 3,
+    "elites": 2,
+    "mutation_probability": 0.18,
+    "mutation_steps": [
+      -2,
+      -1,
+      1,
+      2
+    ],
+    "crossover": "uniform",
+    "fitness": "lexicographic (HAFI, -energy), both rounded to 12 decimals",
+    "seeds": [
+      0,
+      29
+    ],
+    "midcycle_recalc_seed_offset": 10000
+  },
+  "midcycle_design": {
+    "initial_plan": "moderate-budget GA allocation, same seed",
+    "elapsed_days": 15,
+    "remaining_days": 15,
+    "overrun_fractions": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2
+    ],
+    "note": "overrun = actual spend / planned spend - 1 over the elapsed days; exogenous scenario parameter"
+  },
+  "budget_factors": {
+    "full_desired": 1.1,
+    "moderate_constraint": 0.55,
+    "tight_constraint": 0.18,
+    "adaptive_midcycle": 0.35,
+    "essential_shortfall": -0.1
+  },
+  "output_sha256": {
+    "comparison_with_original_pilot.csv": "12086ff70215e2723ca60dab4220c9edd6e6d47f4e8a16f81b4e6a8021204713",
+    "ga_independent_runs.csv": "4b78eafab3a36e633d22407d9fb3d8416cde571456a36840566de23990ac4e3a",
+    "ga_summary.csv": "e82199239e8c9baf4397b37910aa0099ca44a767eb36deb055c4256c148f8dc5",
+    "midcycle_runs.csv": "0a1361aeb647ee72d51d4f152e8452b6bba51472c1940f5f5449a43c7f7a916c",
+    "midcycle_summary.csv": "6f149537936ed7f7eded9118e104111f54cd62fdbe5a9fa1cdd0f4ceb5667c94",
+    "scenarios.csv": "ae15065c43e032e7c456d3e8a6715de07c788d417d81c5f5ca9efe8cd1651b6b",
+    "validation_log.csv": "2b0f1991112a973dab1c77cbaa1b29229ac03d31c693e2d7e039ef3e0792cb2d"
+  },
+  "all_checks_passed": true,
+  "generated_utc": "2026-12-11T07:00:50+00:00 (only non-deterministic field)"
+}

@@ -1,0 +1,16 @@
+scenario_id,scenario_definition_identical,v2_runs,seeds_identical_final_hafi,seeds_identical_allocation,original_mean_hafi,v2_mean_hafi
+H01_full_desired,True,30,30,30,1.0,1.0
+H01_moderate_constraint,True,30,30,30,0.83333,0.83333
+H01_tight_constraint,True,30,30,30,0.55556,0.55556
+H01_adaptive_midcycle,True,30,30,30,0.6875,0.6875
+H01_essential_shortfall,True,0,0,0,,
+H02_full_desired,True,30,30,30,1.0,1.0
+H02_moderate_constraint,True,30,30,30,0.82812,0.82812
+H02_tight_constraint,True,30,30,30,0.6,0.6
+H02_adaptive_midcycle,True,30,30,30,0.75,0.75
+H02_essential_shortfall,True,0,0,0,,
+H03_full_desired,True,30,30,30,1.0,1.0
+H03_moderate_constraint,True,30,30,30,0.80357,0.80357
+H03_tight_constraint,True,30,30,30,0.56696,0.56696
+H03_adaptive_midcycle,True,30,30,30,0.67411,0.67411
+H03_essential_shortfall,True,0,0,0,,

@@ -1,0 +1,21 @@
+check,result,detail
+validator_selftest,PASS,8 invalid activity rows and 8 invalid scenarios rejected
+input_validation,PASS,"H01: 3 activities validated (0<=L<=T<=H, half-hour grid, watts>0); rate=12.0>0; billing_days=30; excluded cycle loads=none"
+input_validation,PASS,"H02: 4 activities validated (0<=L<=T<=H, half-hour grid, watts>0); rate=12.0>0; billing_days=30; excluded cycle loads=none"
+input_validation,PASS,"H03: 4 activities validated (0<=L<=T<=H, half-hour grid, watts>0); rate=12.0>0; billing_days=30; excluded cycle loads=['laundry']"
+scenario_validation,PASS,"15 pilot scenarios validated (days integer in range, rate>0, budget/incurred>=0)"
+pilot_run_count,PASS,"360 rows, 360 unique scenario-seed pairs, expected 360"
+pilot_values_recomputed,PASS,"HAFI, kWh, projected cost and floor recomputed independently; mismatches=0"
+pilot_bounds_availability,PASS,L<=A<=T and A<=H; violations=0
+pilot_budget,PASS,projected cost <= budget; violations=0
+pilot_essential_protection,PASS,computed from allocations; violations or flag mismatches=0
+pilot_floor_init_final_order,PASS,floor <= initial-population best <= final HAFI; violations=0
+pilot_final_vs_repair_only,PASS,"final HAFI >= repair-only HAFI in all rows (rows below=0); heuristic, not guaranteed"
+pilot_shortfall_not_run,PASS,"no GA rows for shortfall scenarios ['H01_essential_shortfall', 'H02_essential_shortfall', 'H03_essential_shortfall']"
+pilot_shortfall_formula,PASS,Cmin - B recomputed for 15 scenarios; mismatches=0
+midcycle_initial_plan_valid,PASS,450 rows; invalid initial plans=0
+midcycle_continue_cost,PASS,continue-plan cost recomputed; mismatches=0
+midcycle_status_rule,PASS,feasible/shortfall status recomputed; mismatches=0
+midcycle_recalc_valid,PASS,recalculated plans within bounds/budget with matching values; failures=0
+midcycle_essential_protection,PASS,recalculated plans below an essential minimum=0
+midcycle_zero_overrun_control,PASS,0% overrun: continuing the plan stays within budget; failures=0

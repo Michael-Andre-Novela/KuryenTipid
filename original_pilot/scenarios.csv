@@ -1,0 +1,16 @@
+scenario_id,household,type,budget_php,incurred_php,remaining_days,rate_php_per_kwh,allowance_kwh_day,essential_kwh_day,desired_kwh_day,shortfall_php,status
+H01_full_desired,H01,full_desired,395.21,0,30,12.0,1.09781,0.627,1.055,0,FEASIBLE
+H01_moderate_constraint,H01,moderate_constraint,310.46,0,30,12.0,0.86239,0.627,1.055,0,FEASIBLE
+H01_tight_constraint,H01,tight_constraint,253.45,0,30,12.0,0.70403,0.627,1.055,0,FEASIBLE
+H01_adaptive_midcycle,H01,adaptive_midcycle,310.46,170.64,15,12.0,0.77678,0.627,1.055,0,FEASIBLE
+H01_essential_shortfall,H01,essential_shortfall,210.31,0,30,12.0,0.58419,0.627,1.055,15.41,ESSENTIAL_SHORTFALL
+H02_full_desired,H02,full_desired,864.65,0,30,12.0,2.40181,1.667,2.335,0,FEASIBLE
+H02_moderate_constraint,H02,moderate_constraint,732.38,0,30,12.0,2.03439,1.667,2.335,0,FEASIBLE
+H02_tight_constraint,H02,tight_constraint,643.41,0,30,12.0,1.78725,1.667,2.335,0,FEASIBLE
+H02_adaptive_midcycle,H02,adaptive_midcycle,732.38,390.24,15,12.0,1.90078,1.667,2.335,0,FEASIBLE
+H02_essential_shortfall,H02,essential_shortfall,576.07,0,30,12.0,1.60019,1.667,2.335,24.05,ESSENTIAL_SHORTFALL
+H03_full_desired,H03,full_desired,1208.16,0,30,12.0,3.356,2.355,3.265,0,FEASIBLE
+H03_moderate_constraint,H03,moderate_constraint,1027.98,0,30,12.0,2.8555,2.355,3.265,0,FEASIBLE
+H03_tight_constraint,H03,tight_constraint,906.77,0,30,12.0,2.51881,2.355,3.265,0,FEASIBLE
+H03_adaptive_midcycle,H03,adaptive_midcycle,1027.98,546.75,15,12.0,2.6735,2.355,3.265,0,FEASIBLE
+H03_essential_shortfall,H03,essential_shortfall,815.04,0,30,12.0,2.264,2.355,3.265,32.76,ESSENTIAL_SHORTFALL

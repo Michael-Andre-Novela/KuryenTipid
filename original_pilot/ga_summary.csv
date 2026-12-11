@@ -1,0 +1,16 @@
+scenario_id,status,shortfall_php,mean_hafi,min_hafi,max_hafi,runs
+H01_full_desired,FEASIBLE,0,1.0,1.0,1.0,30
+H01_moderate_constraint,FEASIBLE,0,0.83333,0.83333,0.83333,30
+H01_tight_constraint,FEASIBLE,0,0.55556,0.55556,0.55556,30
+H01_adaptive_midcycle,FEASIBLE,0,0.6875,0.6875,0.6875,30
+H01_essential_shortfall,ESSENTIAL_SHORTFALL,15.41,,,,0
+H02_full_desired,FEASIBLE,0,1.0,1.0,1.0,30
+H02_moderate_constraint,FEASIBLE,0,0.82812,0.82812,0.82812,30
+H02_tight_constraint,FEASIBLE,0,0.6,0.6,0.6,30
+H02_adaptive_midcycle,FEASIBLE,0,0.75,0.75,0.75,30
+H02_essential_shortfall,ESSENTIAL_SHORTFALL,24.05,,,,0
+H03_full_desired,FEASIBLE,0,1.0,1.0,1.0,30
+H03_moderate_constraint,FEASIBLE,0,0.80357,0.80357,0.80357,30
+H03_tight_constraint,FEASIBLE,0,0.56696,0.56696,0.56696,30
+H03_adaptive_midcycle,FEASIBLE,0,0.67411,0.67411,0.67411,30
+H03_essential_shortfall,ESSENTIAL_SHORTFALL,32.76,,,,0
