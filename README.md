@@ -6,6 +6,18 @@ CSC171 (Algorithms) | Simulation-based computational research | Computational pa
 
 KuryenTipid allocates daily electricity-dependent activity durations under a household's financial cap. It maximizes the Household Activity Fulfillment Index (HAFI), protects specified essential activity minimums, reports essential-budget shortfalls, and recalculates plans when expenditure or the prospective effective rate changes. It is a research prototype, not a utility billing calculator or a smart-home controller.
 
+## Interface preview — Phase 4.1
+
+The interactive interface preview is in [`web/`](web/). Open `web/index.html` in your browser, with all four web files together, or serve it from this repository:
+
+```bash
+python -m http.server 8000 --directory web --bind 127.0.0.1
+```
+
+Then open http://localhost:8000. This step uses verified saved research results. Navigation, sample selection, draft editing and the essential-budget check work; live GA execution will be connected in Step 4.2. The Python research engine and archived outputs are unchanged. See [interface scope, screenshots and verification](docs/INTERFACE_PREVIEW.md).
+
+![KuryenTipid interface preview](docs/interface/overview-desktop.jpg)
+
 ## Reproduce the study
 
 Python 3.12 or newer is recommended. No external packages are required. From the project root:
