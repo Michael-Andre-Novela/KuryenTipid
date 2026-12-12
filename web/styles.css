@@ -24,3 +24,97 @@
 .v3-planner input[type="checkbox"] { width: 20px; min-height: 20px; accent-color: var(--green); }
 .v3-planner #configuration > section > h2 { margin-bottom: 14px; }
 .v3-planner #configuration .panel-subtitle { margin-bottom: 14px; }
+
+:root { --track: #e8eeea; }
+.theme-toggle { min-height: 32px; padding: 5px 10px; font-size: .75rem; }
+.activity-category { border-bottom: 1px solid var(--line); }
+.activity-category:last-of-type { border-bottom: 0; }
+.activity-category > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 10px;
+  row-gap: 5px;
+  align-items: center;
+  padding: 13px 3px;
+  cursor: pointer;
+  list-style: none;
+}
+.activity-category > summary::-webkit-details-marker { display: none; }
+.activity-category > summary:hover { background: var(--canvas); }
+.activity-category .activity-row { border: 0; }
+.activity-category .activity-symbol { grid-row: span 2; align-self: start; }
+.activity-category .activity-info { margin: 0; }
+.activity-progress { grid-column: 2 / -1; }
+.activity-track, .activity-fill { display: block; }
+.activity-track, .legend i.target, .cost-row i.unspent { background: var(--track); }
+.activity-chevron {
+  width: 8px;
+  height: 8px;
+  margin: 0 5px 4px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+}
+.activity-category[open] .activity-chevron { transform: rotate(225deg); margin-bottom: 0; }
+.activity-appliances { padding: 0 3px 12px; font-size: .82rem; color: var(--muted); }
+.activity-appliances ul { list-style: none; padding: 0; margin: 0; }
+.activity-appliances li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--canvas);
+}
+.activity-appliances li + li { margin-top: 4px; }
+.activity-appliances strong { color: var(--ink); }
+.activity-appliances p { margin: 0; padding: 0 9px; }
+.activity-category > .v3-activity-heading { grid-template-columns: 1fr auto auto; }
+.v3-activity-heading > span { color: var(--muted); }
+.v3-planner #result .panel-subtitle { margin-top: 12px; }
+.edit-table { min-width: 860px; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #edf4ef;
+  --muted: #b6c8be;
+  --green: #8dd9b3;
+  --green-dark: #102e25;
+  --pale: #203a30;
+  --canvas: #121d19;
+  --line: #385046;
+  --white: #1c2a24;
+  --track: #41564b;
+  --amber: #ffd394;
+  --amber-bg: #3b2c20;
+  --red: #ffb5aa;
+  --red-bg: #3d2927;
+  --shadow: 0 3px 12px #0003;
+}
+[data-theme="dark"] :is(.topbar, .icon-button, .button-secondary, .profile-switcher, .stat-card, .panel, .empty-state, .scenario-bar, .setting, .comparison-card, .research-card, input, select, dialog, .budget-ring::before, .focus-banner > .icon),
+[data-theme="dark"] :is(.profile-option, .mode-options button)[aria-pressed="true"] {
+  background-color: var(--white);
+}
+[data-theme="dark"] :is(.icon-button, .button-secondary):hover,
+[data-theme="dark"] .theme-toggle[aria-pressed="true"],
+[data-theme="dark"] :is(.preview-pill, .panel-note, .focus-banner, .data-table th, .info-card, .comparison-card.recalculated, .diagnostic, .mode-options, .calculated-banner, .activity-symbol) {
+  background-color: var(--pale);
+  border-color: var(--line);
+}
+[data-theme="dark"] :is(.panel-note, .focus-banner p, .preview-notice strong, .info-card p, .checklist, .page-footer, .preview-pill) {
+  color: var(--muted);
+}
+[data-theme="dark"] :is(.validation-result, .comparison-row, .stored-record, input, select) { border-color: var(--line); }
+[data-theme="dark"] .button-primary { background: #2b7458; }
+[data-theme="dark"] .button-primary:hover { background: #256349; }
+[data-theme="dark"] .activity-symbol { color: var(--green); }
+[data-theme="dark"] :is(.legend i.minimum, .minimum-marker) { background: var(--ink); }
+[data-theme="dark"] :is(.shortfall-card, .comparison-card.unaffordable) { background: var(--amber-bg); border-color: var(--line); }
+[data-theme="dark"] :is(.shortfall-card h2, .shortfall-card p) { color: var(--amber); }
+[data-theme="dark"] .validation-result.error { color: var(--red); }
+[data-theme="dark"] input:invalid:not(:focus) { border-color: var(--red); }
+
+@media (max-width: 420px) {
+  .topbar-actions .preview-pill { display: none; }
+}

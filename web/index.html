@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#123e32">
   <meta name="description" content="KuryenTipid household energy planner: calculate, save and reopen energy plans within your electricity budget.">
   <title>KuryenTipid · Household energy planner</title>
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
   <script src="demo-data.js" defer></script>
   <script src="api.js" defer></script>
@@ -57,7 +58,7 @@
   </aside>
 
   <div class="workspace">
-    <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumb-page">Overview</strong></div><div class="topbar-actions"><span class="preview-pill">Interface preview</span><button type="button" class="icon-button" id="about-button" aria-label="About this preview"><svg class="icon"><use href="#i-info"/></svg></button></div></header>
+    <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumb-page">Overview</strong></div><div class="topbar-actions"><button class="button button-secondary theme-toggle" type="button" id="theme-toggle" aria-pressed="false" hidden>Dark mode</button><span class="preview-pill">Interface preview</span><button type="button" class="icon-button" id="about-button" aria-label="About this preview"><svg class="icon"><use href="#i-info"/></svg></button></div></header>
     <main id="main-content" tabindex="-1">
       <div class="page-heading"><div><p class="eyebrow">LESS GUESSWORK. MORE EVERYDAY LIVING.</p><h1 id="page-title">Your household, within budget.</h1><p id="page-description" class="page-description"></p></div><div id="page-action"></div></div>
       <section class="profile-switcher" aria-label="Choose a synthetic research profile"><div class="profile-label"><svg class="icon"><use href="#i-home"/></svg><span>Research household<small>Synthetic sample profiles</small></span></div><div id="profile-options" class="profile-options" role="group" aria-label="Household profiles"></div><span class="sample-id" id="sample-id"></span></section>

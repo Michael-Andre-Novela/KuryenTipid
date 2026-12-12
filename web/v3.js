@@ -128,13 +128,33 @@ function renderPlan(record) {
     if (summary.completed_cost_php != null) section.append(node("p", `Final cost ${money(summary.completed_cost_php)}`));
   } else {
     section.append(node("p", `${money(summary.projected_cost_php)} projected · ${(100 * summary.hafi).toFixed(2)}% activity fulfillment · ${Number(summary.total_energy_kwh_day)} kWh/day`));
-    const list = node("ul");
     for (const activity of summary.activity_hours_day) {
-      const allocations = summary.positive_method_allocations.filter(m => m.activity_id === activity.activity_id);
-      const split = allocations.map(m => `${Number(m.hours_day)} h on ${applianceLabel(m.appliance_id, record.input)}`).join(" + ");
-      list.append(node("li", `${name(activity.activity_id)} · ${Number(activity.hours_day)} h/day${split ? ` (${split})` : ""}`));
+      const category = node("details", null, "activity-category");
+      const heading = node("summary", null, "v3-activity-heading");
+      heading.append(
+        node("strong", name(activity.activity_id)),
+        node("span", `${Number(activity.hours_day)} h/day`),
+        node("span", null, "activity-chevron"),
+      );
+      heading.lastChild.setAttribute("aria-hidden", "true");
+      category.append(heading);
+      const appliances = node("div", null, "activity-appliances");
+      const hoursByAppliance = new Map();
+      for (const method of summary.positive_method_allocations) {
+        if (method.activity_id !== activity.activity_id) continue;
+        const id = method.appliance_id;
+        hoursByAppliance.set(id, (hoursByAppliance.get(id) || 0) + Number(method.hours_day));
+      }
+      const list = node("ul");
+      for (const [id, allocatedHours] of hoursByAppliance) {
+        const row = node("li");
+        row.append(node("strong", applianceLabel(id, record.input)), node("span", `${allocatedHours} h/day`));
+        list.append(row);
+      }
+      appliances.append(list.childElementCount ? list : node("p", "No appliance hours allocated."));
+      category.append(appliances);
+      section.append(category);
     }
-    section.append(list);
     section.append(node("p", `Fixed daily consumption: ${record.input.fixed_energy_kwh_day} kWh/day`, "panel-subtitle"));
   }
   const original = records.find(item => item.id === record.previousId);
