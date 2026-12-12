@@ -99,5 +99,19 @@
     section.append(fixedCategory(record));
   }
 
+  const dashboard = document.getElementById("v3-latest-plan");
+  if (dashboard) {
+    let record;
+    try {
+      [record] = readRecords();
+    } catch {
+      dashboard.replaceChildren(node("h2", "Saved plans are unavailable in this browser."));
+    }
+    if (record) {
+      dashboard.replaceChildren(node("h2", "Latest saved plan"));
+      appendPlan(dashboard, record);
+    }
+  }
+
   window.KuryenTipidV3Results = {storageKey, readRecords, applianceLabel, fixedAppliances, appendPlan};
 })();

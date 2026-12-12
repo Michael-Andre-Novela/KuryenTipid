@@ -125,8 +125,10 @@
   border: 0;
 }
 .fixed-cost-details .activity-chevron { margin-right: 1px; }
-#page-action:has(.button + .button) {
+.v3-navigation {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 8px 18px;
 }
+.v3-navigation a[aria-current="page"] { color: var(--ink); }

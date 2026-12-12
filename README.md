@@ -8,7 +8,7 @@ KuryenTipid allocates daily electricity-dependent activity durations under a hou
 
 ## V3 appliance planner
 
-Start the local web application with `python app.py` after installing `requirements.txt`. Open `http://127.0.0.1:8000/v3` or choose **V3 appliance planner** in the navigation. Edit appliances, daily activity needs and approved appliance choices. Each choice refers to one activity ID and one appliance ID.
+Start the local web application with `python app.py` after installing `requirements.txt`. Open `http://127.0.0.1:8000` for the V3 dashboard and select **Appliance planner** to calculate a plan. The dashboard shows the latest plan saved in the current browser. Edit appliances, daily activity needs and approved appliance choices. Each choice refers to one activity ID and one appliance ID.
 
 To reproduce the [Step 4 catalog demonstration](docs/v3/STEP4_RESULTS.md#six-appliance-example), calculate the loaded six-appliance example, select **Enter the example’s day 20 expense shock**, and calculate again. The first plan uses four fan hours and half an AC hour at a projected PHP 593.10. The revised plan keeps four fan hours and removes AC use at a projected PHP 630.20 after both expenses. The history saves inputs and results in the current browser and lets you reopen each plan.
 
@@ -66,7 +66,7 @@ The V3 design extends the research to approved appliance alternatives and shared
 
 The core study separates the effect of new appliance choices from search performance under a shared decoder and repair rule. Remaining-budget planning already has literature precedent; the design makes no first-of-its-kind or general GA-superiority claim. The next research step is the sequential financial experiment.
 
-## Run the live application — Phase 4.3
+## Run the archived V2 interface — Phase 4.3
 
 The interface runs the preserved Python GA for submitted household inputs, compares a previous plan with a recalculation after spending or the prospective rate changes, and keeps household settings and calculation history in a local SQLite database.
 
@@ -77,7 +77,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open **http://localhost:8000** and keep the terminal running. In **Household setup**, review the sample assumptions, edit the inputs, and optionally name and save the household. Select **Generate GA plan** to calculate and record a new result. For a feasible plan, **Adaptive recovery** accepts already-incurred expense, days remaining, and a future effective rate. **Saved work** reopens household settings and calculation history after a refresh or restart. **Download audit JSON** exports the original inputs, allocation or shortfall, checks, engine fingerprint, run settings, and saved-record metadata.
+Open **http://localhost:8000/legacy** and keep the terminal running. In **Household setup**, review the sample assumptions, edit the inputs, and optionally name and save the household. Select **Generate GA plan** to calculate and record a new result. For a feasible plan, **Adaptive recovery** accepts already-incurred expense, days remaining, and a future effective rate. **Saved work** reopens household settings and calculation history after a refresh or restart. **Download audit JSON** exports the original inputs, allocation or shortfall, checks, engine fingerprint, run settings, and saved-record metadata.
 
 Research examples, current calculations, and stored records are clearly identified. Household updates are version-checked; changing current settings does not rewrite an earlier calculation. Editing inputs clears the current result view, while recorded results remain available in **Saved work**. Unsaved form edits are still temporary. Research notes always describe the archived experiments.
 
@@ -85,7 +85,7 @@ The default database is `instance/kuryentipid.sqlite3`; `.gitignore` excludes lo
 
 ![KuryenTipid saved households and calculation history](docs/interface/saved-work.jpg)
 
-Opening `web/index.html` directly still provides saved examples, with live calculations unavailable. Keep all five web files together. The [Phase 4.1 interface record](docs/INTERFACE_PREVIEW.md) documents the earlier static preview.
+Opening `web/index.html` directly still provides saved examples, with live calculations unavailable. Keep the web files together. The [Phase 4.1 interface record](docs/INTERFACE_PREVIEW.md) documents the earlier static preview.
 
 ## Reproduce the study
 

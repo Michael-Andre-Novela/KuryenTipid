@@ -10,7 +10,13 @@
   <script src="/v3.js" defer></script>
 </head>
 <body class="v3-planner">
-  <header class="topbar"><a class="text-link" href="/?planner=v3#overview">Back to dashboard</a><button class="button button-secondary theme-toggle" type="button" id="theme-toggle" aria-pressed="false" hidden>Dark mode</button></header>
+  <header class="topbar">
+    <nav class="v3-navigation" aria-label="Main navigation">
+      <a class="text-link" href="/">Overview</a>
+      <a class="text-link" href="/v3" aria-current="page">Appliance planner</a>
+    </nav>
+    <button class="button button-secondary theme-toggle" type="button" id="theme-toggle" aria-pressed="false" hidden>Dark mode</button>
+  </header>
   <main>
     <div class="page-heading">
       <div><h1>V3 appliance planner</h1>

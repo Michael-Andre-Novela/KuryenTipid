@@ -136,7 +136,7 @@
 
   function household() {
     const d = state.draft;
-    return `<div id="draft-status">${draftStatus()}</div>${householdSavePanel()}<div class="form-columns"><form id="household-form" class="panel" novalidate><div class="panel-heading"><div><h2>Household essentials</h2><p class="panel-subtitle">${state.draftOrigin?esc(state.draftOrigin):`Starting example: ${planLabels[state.draftScenario]}`}. Save a named household to reopen these settings later.</p></div></div><div class="form-grid">${field('Billing-cycle budget','budget','PHP for this whole cycle')}${field('Effective electricity rate','rate','PHP/kWh · applied uniformly','0.0001','0.0001')}${field('Billing-cycle days','days','Whole days for this fresh plan','1','1')}${field('Fixed daily energy','fixedEnergy','kWh/day · include only loads outside the activities below','0.001')}</div><hr class="section-divider"><div class="section-heading"><div><h2>Everyday activities</h2><p class="panel-subtitle">Daily durations in hours · minimum ≤ desired ≤ availability</p></div><button type="button" class="button button-secondary" data-action="add">${icon('plus')}Add activity</button></div><div class="table-wrap"><table class="data-table edit-table"><thead><tr><th scope="col">Activity</th><th scope="col">Appliance</th><th scope="col">Average watts</th><th scope="col">Minimum h</th><th scope="col">Desired h</th><th scope="col">Available h</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead><tbody>${d.activities.map((a,i)=>`<tr><td><input class="activity-name-input" type="text" maxlength="60" data-activity="${i}" data-key="name" value="${esc(a.name)}" aria-label="Activity ${i+1} name" required></td><td><input class="activity-name-input" type="text" maxlength="60" data-activity="${i}" data-key="device" value="${esc(a.device === 'custom' ? '' : a.device || '')}" aria-label="Appliance for activity ${i+1}"></td>${[['watts','Average watts','any','0.001'],['minHours','Minimum hours','0.5','0'],['targetHours','Desired hours','0.5','0.5'],['maxHours','Available hours','any','0.5']].map(([key,label,step,min])=>`<td><input type="number" data-activity="${i}" data-key="${key}" value="${a[key]}" min="${min}" ${key!=='watts'?'max="24"':''} step="${step}" aria-label="${esc(a.name)} ${label}" required></td>`).join('')}<td><button class="delete-activity" type="button" data-action="remove" data-index="${i}" aria-label="Remove ${esc(a.name)}">${icon('close')}</button></td></tr>`).join('')}</tbody></table></div><p class="metric-explanation">Minimum and desired hours must use 30-minute increments. Average watts are assumptions unless you have measured values. The fixed load must not repeat consumption already listed as an activity.</p><div class="form-actions"><button class="button button-primary" type="submit">${icon('shield')}Check essential budget</button><button type="button" class="button button-secondary" data-action="reset">Reset sample</button></div><div id="validation-result" role="status" aria-live="polite"></div><div class="section-divider"></div><div class="form-actions"><button type="button" id="generate-plan" data-action="generate" class="button button-primary" ${state.backend!=='online'||state.busy?'disabled':''} aria-describedby="backend-note">${state.busy==='plan'?'Calculating…':'Generate GA plan'}</button><small id="backend-note">${state.backend==='online'?'Runs the preserved Python GA with seed 0.':'Start python app.py and open http://localhost:8000 to calculate.'}</small></div><div id="live-feedback" role="status" aria-live="polite">${errorMarkup()}</div></form><aside class="info-card"><h3>${icon('leaf')}A useful starting point</h3><p>The sample profiles are synthetic. You can replace these assumptions with your household's information before generating a plan.</p><ul class="checklist"><li>${icon('check')}Minimum: hours you require each day.</li><li>${icon('check')}Desired: hours you would like if affordable.</li><li>${icon('check')}Available: the maximum time this method can be used.</li><li>${icon('check')}Fixed load: daily energy outside adjustable activities.</li></ul><p>Each activity has equal weight. Required hours are user-defined, not a medical or comfort standard.</p><p>Choosing another sample discards this temporary draft.</p></aside></div>`;
+    return `<div id="draft-status">${draftStatus()}</div>${householdSavePanel()}<div class="form-columns"><form id="household-form" class="panel" novalidate><div class="panel-heading"><div><h2>Household essentials</h2><p class="panel-subtitle">${state.draftOrigin?esc(state.draftOrigin):`Starting example: ${planLabels[state.draftScenario]}`}. Save a named household to reopen these settings later.</p></div></div><div class="form-grid">${field('Billing-cycle budget','budget','PHP for this whole cycle')}${field('Effective electricity rate','rate','PHP/kWh · applied uniformly','0.0001','0.0001')}${field('Billing-cycle days','days','Whole days for this fresh plan','1','1')}${field('Fixed daily energy','fixedEnergy','kWh/day · include only loads outside the activities below','0.001')}</div><hr class="section-divider"><div class="section-heading"><div><h2>Everyday activities</h2><p class="panel-subtitle">Daily durations in hours · minimum ≤ desired ≤ availability</p></div><button type="button" class="button button-secondary" data-action="add">${icon('plus')}Add activity</button></div><div class="table-wrap"><table class="data-table edit-table"><thead><tr><th scope="col">Activity</th><th scope="col">Appliance</th><th scope="col">Average watts</th><th scope="col">Minimum h</th><th scope="col">Desired h</th><th scope="col">Available h</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead><tbody>${d.activities.map((a,i)=>`<tr><td><input class="activity-name-input" type="text" maxlength="60" data-activity="${i}" data-key="name" value="${esc(a.name)}" aria-label="Activity ${i+1} name" required></td><td><input class="activity-name-input" type="text" maxlength="60" data-activity="${i}" data-key="device" value="${esc(a.device === 'custom' ? '' : a.device || '')}" aria-label="Appliance for activity ${i+1}"></td>${[['watts','Average watts','any','0.001'],['minHours','Minimum hours','0.5','0'],['targetHours','Desired hours','0.5','0.5'],['maxHours','Available hours','any','0.5']].map(([key,label,step,min])=>`<td><input type="number" data-activity="${i}" data-key="${key}" value="${a[key]}" min="${min}" ${key!=='watts'?'max="24"':''} step="${step}" aria-label="${esc(a.name)} ${label}" required></td>`).join('')}<td><button class="delete-activity" type="button" data-action="remove" data-index="${i}" aria-label="Remove ${esc(a.name)}">${icon('close')}</button></td></tr>`).join('')}</tbody></table></div><p class="metric-explanation">Minimum and desired hours must use 30-minute increments. Average watts are assumptions unless you have measured values. The fixed load must not repeat consumption already listed as an activity.</p><div class="form-actions"><button class="button button-primary" type="submit">${icon('shield')}Check essential budget</button><button type="button" class="button button-secondary" data-action="reset">Reset sample</button></div><div id="validation-result" role="status" aria-live="polite"></div><div class="section-divider"></div><div class="form-actions"><button type="button" id="generate-plan" data-action="generate" class="button button-primary" ${state.backend!=='online'||state.busy?'disabled':''} aria-describedby="backend-note">${state.busy==='plan'?'Calculating…':'Generate GA plan'}</button><small id="backend-note">${state.backend==='online'?'Runs the preserved Python GA with seed 0.':'Start python app.py and open http://localhost:8000/legacy to calculate.'}</small></div><div id="live-feedback" role="status" aria-live="polite">${errorMarkup()}</div></form><aside class="info-card"><h3>${icon('leaf')}A useful starting point</h3><p>The sample profiles are synthetic. You can replace these assumptions with your household's information before generating a plan.</p><ul class="checklist"><li>${icon('check')}Minimum: hours you require each day.</li><li>${icon('check')}Desired: hours you would like if affordable.</li><li>${icon('check')}Available: the maximum time this method can be used.</li><li>${icon('check')}Fixed load: daily energy outside adjustable activities.</li></ul><p>Each activity has equal weight. Required hours are user-defined, not a medical or comfort standard.</p><p>Choosing another sample discards this temporary draft.</p></aside></div>`;
   }
 
   function draftStatus() {
@@ -239,16 +239,13 @@
     if(state.page==='research')notice='<strong>Archived research evidence.</strong> This page describes the saved experiments and synthetic profiles, independently of your calculated plan.';
     if(state.page==='saved')notice='<strong>Saved on this computer.</strong> Household settings can be updated. Earlier calculation records keep their original inputs and results.';
     $('#result-footnote').textContent=state.page==='saved'?'Saved locally · Model estimates in PHP':state.page==='household'?'Planning inputs · PHP':state.mode==='live'&&state.page!=='research'?'Model estimates · PHP':'Synthetic data · Estimates in PHP';
-    $('#mode-notice').innerHTML=icon('info')+`<p>${notice} ${connected?(state.persistence?'Accepted calculations are saved locally. Unsaved edits are temporary.':'This server does not provide saved-work storage.'):'For live calculations, run python app.py and open http://localhost:8000.'}</p>`;
-    const v3Dashboard = state.page === 'overview' && new URLSearchParams(window.location.search).get('planner') === 'v3';
-    $('#mode-notice').hidden = v3Dashboard;
-    if (v3Dashboard) $('#result-footnote').textContent = 'Saved in this browser · Model estimates in PHP';
-    $('#run-mode-bar').hidden = v3Dashboard || ['research','saved'].includes(state.page);
+    $('#mode-notice').innerHTML=icon('info')+`<p>${notice} ${connected?(state.persistence?'Accepted calculations are saved locally. Unsaved edits are temporary.':'This server does not provide saved-work storage.'):'For live calculations, run python app.py and open http://localhost:8000/legacy.'}</p>`;
+    $('#run-mode-bar').hidden=['research','saved'].includes(state.page);
     $('#run-mode-bar').innerHTML=`<div class="run-mode-bar"><div class="mode-options" role="group" aria-label="Result source"><button type="button" data-action="samples" aria-pressed="${state.mode==='samples'&&!state.dirty}">${state.dirty?'Reset to saved examples':'Saved examples'}</button><button type="button" data-action="live" aria-pressed="${Boolean(current)}" ${state.live?'':'disabled'}>My calculated plan</button></div>${connected?'<a href="#household" class="button button-quiet">Edit household inputs</a>':'<button type="button" class="button button-quiet" data-action="retry">Retry connection</button>'}</div>`;
     const generate=$('#generate-plan');
     if(generate){generate.disabled=!connected||Boolean(state.busy)||state.saveBusy;generate.textContent=state.busy==='plan'?'Calculating…':'Generate GA plan';}
     const note=$('#backend-note');
-    if(note)note.textContent=connected?'Runs the preserved Python GA with seed 0.':'Start python app.py and open http://localhost:8000 to calculate.';
+    if(note)note.textContent=connected?'Runs the preserved Python GA with seed 0.':'Start python app.py and open http://localhost:8000/legacy to calculate.';
     const recalculate=$('#recalculate-plan');
     if(recalculate){recalculate.disabled=!connected||Boolean(state.busy);recalculate.textContent=state.busy==='recalculate'?'Recalculating…':'Recalculate remaining usage';}
     const save=$('#save-household'),copy=$('#save-household-copy');
@@ -530,50 +527,22 @@
     }
   }
 
-  function renderV3Dashboard() {
-    const section = document.createElement('section');
-    section.className = 'panel';
-    let record;
-    const results = window.KuryenTipidV3Results;
-    try {
-      record = results.readRecords()[0];
-    } catch {
-      // A browser with storage disabled can still open the V3 planner.
-    }
-    if (record) {
-      section.innerHTML = '<h2>Latest V3 calculation</h2>';
-      results.appendPlan(section, record);
-    } else {
-      section.innerHTML = '<h2>No V3 plan saved yet</h2><p>Calculate a plan in the V3 appliance planner, then return here to see the appliances under each category.</p>';
-    }
-    container.replaceChildren(section);
-  }
-
   function render() {
     const p = state.page!=='research'&&state.mode==='live'&&state.live ? state.live.profile : profile();
     const info = pages[state.page];
-    const v3Dashboard = state.page === 'overview' && new URLSearchParams(window.location.search).get('planner') === 'v3';
     $('#breadcrumb-page').textContent = info[0];
     $('#page-title').textContent = info[1];
     $('#page-description').textContent = state.mode==='live'&&state.page==='adaptive'?'Compare continuing your previous allocation with a new plan for the remaining days.':state.mode==='live'&&['overview','plan'].includes(state.page)?(state.liveRestored?'An original calculation reopened from local history without rerunning GA.':'A new calculation from your submitted inputs using the preserved Python GA.'):info[2];
     $('#page-action').innerHTML = state.page==='overview'?'<a class="button button-primary" href="#plan">'+icon('sliders')+(state.mode==='live'?'View calculated plan':'View saved GA plan')+'</a>':'';
-    if (v3Dashboard) {
-      $('#page-title').textContent = 'V3 plan overview';
-      $('#page-description').textContent = 'Select an activity or Fixed load to see its appliances.';
-      $('#page-action').innerHTML = '<a class="button button-primary" href="/v3">Open V3 planner</a> <a class="button button-secondary" href="/#overview">Standard overview</a>';
-    } else if (state.page === 'overview' && window.location.protocol !== 'file:') {
-      $('#page-action').insertAdjacentHTML('beforeend', ' <a class="button button-secondary" href="/?planner=v3#overview">View V3 dashboard</a>');
-    }
-    document.title = `${v3Dashboard ? 'V3 plan overview' : info[0]} · KuryenTipid`;
+    document.title = `${info[0]} · KuryenTipid`;
     document.querySelectorAll('.navigation a').forEach(link=>{
       if(link.dataset.page===state.page)link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
     });
     $('#profile-options').innerHTML = data.profiles.map(item=>`<button type="button" class="profile-option" data-profile="${item.id}" aria-pressed="${item.id===state.profileId}">${esc(item.name.replace(' household',''))}</button>`).join('');
     $('#sample-id').textContent = `${p.id} · ${state.page==='household'?state.draft.activities.length:p.activities.length} activities`;
     const builders = {overview, household, plan:budgetPlan, adaptive, research, saved:savedWork};
-    $('.profile-switcher').hidden = state.page === 'saved' || v3Dashboard;
-    if (v3Dashboard) renderV3Dashboard();
-    else container.innerHTML = state.dirty&&['overview','plan','adaptive'].includes(state.page)?draftLocked():builders[state.page]();
+    $('.profile-switcher').hidden = state.page === 'saved';
+    container.innerHTML = state.dirty&&['overview','plan','adaptive'].includes(state.page)?draftLocked():builders[state.page]();
     updateConnectionUI();
     if(state.page==='saved'&&!state.savedLoaded&&!state.savedLoading&&!state.savedError&&state.backend==='online'&&state.persistence)loadSavedWork();
   }

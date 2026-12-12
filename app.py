@@ -315,6 +315,10 @@ def create_app(testing: bool = False, database_path: str | Path | None = None) -
 
     @app.get("/")
     def index():
+        return send_from_directory(WEB_ROOT, "v3-dashboard.html", max_age=0)
+
+    @app.get("/legacy")
+    def legacy_index():
         return send_from_directory(WEB_ROOT, "index.html", max_age=0)
 
     def static_asset(asset: str):
