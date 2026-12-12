@@ -1,0 +1,15 @@
+{
+  "files": {
+    "manifest.json": {
+      "bytes": 4090,
+      "sha256": "5da1b1aca8eacdbc6dc40bfea69f823a081d540d88beab9de106a7c8d11ae8ac"
+    },
+    "references.jsonl": {
+      "bytes": 42284,
+      "sha256": "c15ac033e57e1da856404a7ea10e15869f51ac2cda0271186388b8e06d6f362c"
+    }
+  },
+  "input_manifest_sha256": "5ae89ed2136922743e33f7d6ce0822640728e8fb677bcecd4367097f5e86c26a",
+  "schema_version": "kuryentipid.v3.artifacts/1",
+  "source_commit": "1bbf03d05443dde73bba120ad8dc9a2c9693edcc"
+}
