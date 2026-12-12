@@ -6,6 +6,14 @@ CSC171 (Algorithms) | Simulation-based computational research | Computational pa
 
 KuryenTipid allocates daily electricity-dependent activity durations under a household's financial cap. It maximizes the Household Activity Fulfillment Index (HAFI), protects specified essential activity minimums, reports essential-budget shortfalls, and recalculates plans when expenditure or the prospective effective rate changes. It is a research prototype, not a utility billing calculator or a smart-home controller.
 
+## V3 step 3 completed — core household experiments
+
+[Read the household results and GA analysis](docs/v3/STEP3_RESULTS.md) · [Summary tables](v3_results/core/overview.json) · [Verification](v3_results/core/verification.json)
+
+All **1,620 executions** produced feasible plans. The GA improved on its initial population in 93 of 810 runs and reached the exact objective in **790 of 810**. The paired no-evolution control reached it in all 810. The GA used fewer decoder calls and less time on average. The extended appliance model raised attainable HAFI in eight of 15 cases and reduced energy at equal HAFI in two more.
+
+The public run directory contains H01 and H02. The 12 compressed H03 files and full audit manifest are in the separate `KuryenTipid_V3_H03_Records.zip` supplement. See the [verification instructions](docs/v3/STEP3_RESULTS.md#verify-the-published-records) for a fresh run or for checking the original records. Sequential financial experiments and V3 web integration remain pending.
+
 ## V3 step 2 completed — GA, repair and contribution records
 
 The separate V3 engine now runs the prescribed GA over activity durations, with exact appliance decoding, terminating repair, and full contribution/work logs. A matched random-search control uses the same initialization, decoder, repair and 4,800-proposal budget. Both commands below print complete audit JSON; they need only Python's standard library:
@@ -15,9 +23,9 @@ python -m kuryentipid_v3.search_cli examples/v3/shared_laptop.json --seed 0 --ar
 python -m kuryentipid_v3.search_cli examples/v3/shared_laptop.json --seed 0 --arm random > random_seed0.json
 ```
 
-All **152 V3 tests pass**. In the single paired shared-laptop implementation check, both arms improve initial HAFI from 82.8125% to 84.375%, with a projected PHP 730.80 expense against the supplied PHP 732.38 budget. GA first reaches that fitness at generation 13; the control reaches it at generation 71. This is one seed on a synthetic example, not the declared research matrix or evidence of general superiority. The final allocation uses the laptop for four study hours and two entertainment hours, plus one entertainment hour on the television.
+The Step 2 audit recorded **152 passing V3 tests**. In the single paired shared-laptop implementation check, both arms improve initial HAFI from 82.8125% to 84.375%, with a projected PHP 730.80 expense against the supplied PHP 732.38 budget. GA first reaches that fitness at generation 13; the control reaches it at generation 71. This is one seed on a synthetic example, not the declared research matrix or evidence of general superiority. The final allocation uses the laptop for four study hours and two entertainment hours, plus one entertainment hour on the television.
 
-See the [GA/repair guide](docs/v3/GA_AND_REPAIR.md), [step 2 audit](docs/v3/STEP2_AUDIT.md), and [machine-readable paired check](docs/v3/STEP2_SMOKE.json). The V3 research experiments and web integration remain later steps; the live application below continues to use V2.
+See the [GA/repair guide](docs/v3/GA_AND_REPAIR.md), [step 2 audit](docs/v3/STEP2_AUDIT.md), and [machine-readable paired check](docs/v3/STEP2_SMOKE.json). The live application below continues to use V2.
 
 ## V3 step 1 completed — exact inputs and appliance decoding
 
@@ -35,11 +43,11 @@ For a particular set of activity totals, expressed in **half-hours**:
 python -m kuryentipid_v3 examples/v3/shared_laptop.json --totals cooling=8 lighting=10 study=8 entertainment=4
 ```
 
-This checks and decodes the requested durations; it does not search for the best durations. The JSON identifies physical feasibility separately from affordability and includes normalized inputs, exact results, scenario/source hashes and a rounded display summary. See the [input schema and decoder guide](docs/v3/INPUT_AND_DECODER.md) and [step 1 audit](docs/v3/STEP1_AUDIT.md). The 91 V3 tests include independent direct-method enumeration; they are correctness checks, not GA performance experiments.
+This checks and decodes the requested durations; it does not search for the best durations. The JSON identifies physical feasibility separately from affordability and includes normalized inputs, exact results, scenario/source hashes and a rounded display summary. See the [input schema and decoder guide](docs/v3/INPUT_AND_DECODER.md) and [step 1 audit](docs/v3/STEP1_AUDIT.md). The 91 Step 1 tests include independent direct-method enumeration; they are correctness checks, not GA performance experiments.
 
 ## Phase 4.4 completed — Version 3 design
 
-The V3 design extends the research to approved appliance alternatives and shared appliance capacities. It specifies a GA that selects activity durations, an exact flow decoder that assigns those durations to appliances, and separate physical-feasibility and essential-budget diagnostics. The input/decoder and GA/repair portions are now implemented and checked as described above. The live application below still implements Phase 4.3 with the preserved V2 model; the declared V3 household research experiments have not yet been executed.
+The V3 design extends the research to approved appliance alternatives and shared appliance capacities. It specifies a GA that selects activity durations, an exact flow decoder that assigns those durations to appliances, and separate physical-feasibility and essential-budget diagnostics. The input/decoder and GA/repair portions are now implemented and checked as described above. The live application below still implements Phase 4.3 with the preserved V2 model.
 
 | Document | Purpose |
 |---|---|
@@ -50,7 +58,7 @@ The V3 design extends the research to approved appliance alternatives and shared
 | [Experimental protocol](docs/v3/EXPERIMENTAL_PROTOCOL.md) | Matched model comparisons, evolution attribution and repeated financial updates |
 | [Phase 4.4 audit](docs/v3/PHASE4_4_AUDIT.md) | Reviews, design checks, preservation record and focused commit history |
 
-The proposed experiments will distinguish gains from added appliance choices, exact decoding, repair and evolutionary search. Remaining-budget planning already has literature precedent; the design makes no first-of-its-kind or general GA-superiority claim. The input/decoder and GA correctness checks are complete. The next gate is freezing and validating the declared scenario manifest, then executing the matched research comparisons.
+The core study separates the effect of new appliance choices from search performance under a shared decoder and repair rule. Remaining-budget planning already has literature precedent; the design makes no first-of-its-kind or general GA-superiority claim. The next research step is the sequential financial experiment.
 
 ## Run the live application — Phase 4.3
 
@@ -119,6 +127,7 @@ The ablation isolates **budget repair during evolution**. Both arms share a repa
 ## Repository guide
 
 - `kuryentipid_v3/` — separate versioned inputs, exact decoder, verifier, GA, repair, matched random control and audit CLIs.
+- `experiments/v3/`, `inputs/v3/`, `v3_results/core/` — frozen scenarios, experiment runner, summaries and evidence for Step 3.
 - `examples/v3/` — explicitly synthetic shared-device and shared-laptop diagnostic inputs.
 - `docs/v3/INPUT_AND_DECODER.md`, `docs/v3/STEP1_AUDIT.md` — implemented input/decoder usage and correctness/preservation audit.
 - `docs/v3/GA_AND_REPAIR.md`, `docs/v3/STEP2_AUDIT.md`, `docs/v3/STEP2_SMOKE.json` — GA/repair usage, correctness audit and one paired implementation check.
