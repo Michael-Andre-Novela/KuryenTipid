@@ -2,69 +2,50 @@
 
 **An Adaptive Genetic Algorithm-Based Approach to Household Energy Optimization Under Financial Constraints**
 
-CSC171 (Algorithms) | Simulation-based computational research | Computational package with supplementary benchmark, rate sensitivity and Phase 1 gap-validation experiments, December 12, 2026
+CSC171 (Algorithms) | Computational study with synthetic households | Research package and local web app
 
-KuryenTipid allocates daily electricity-dependent activity durations under a household's financial cap. It maximizes the Household Activity Fulfillment Index (HAFI), protects specified essential activity minimums, reports essential-budget shortfalls, and recalculates plans when expenditure or the prospective effective rate changes. It is a research prototype, not a utility billing calculator or a smart-home controller.
+KuryenTipid allocates daily electricity-dependent activity durations within a household budget. It maximizes the Household Activity Fulfillment Index (HAFI), protects declared essential minimums, diagnoses shortfalls, and can recalculate a plan as spending or the future electricity rate changes. Household inputs and catalog ratings in the experiments are synthetic assumptions.
 
-## V3 appliance planner
+## Current V3 app
 
-Start the local web application with `python app.py` after installing `requirements.txt`. Open `http://127.0.0.1:8000` for the V3 dashboard and select **Household setup** to calculate a plan. The dashboard shows the latest plan saved in the current browser. Edit appliances, daily activity needs and approved appliance choices. Each choice refers to one activity ID and one appliance ID.
-
-To reproduce the [Step 4 catalog demonstration](docs/v3/STEP4_RESULTS.md#six-appliance-example), calculate the loaded six-appliance example, then open **Adaptive recovery**, select **Enter the example’s day 20 expense shock**, and recalculate. The first plan uses four fan hours and half an AC hour at a projected PHP 593.10. The revised plan keeps four fan hours and removes AC use at a projected PHP 630.20 after both expenses. **Saved work** lets you reopen inputs and results saved in the current browser. The V3 interface lives in `web/v3/`.
-
-## V3 step 3 completed — core household experiments
-
-[Read the household results and GA analysis](docs/v3/STEP3_RESULTS.md) · [Summary tables](v3_results/core/overview.json) · [Verification](v3_results/core/verification.json)
-
-All **1,620 executions** produced feasible plans. The GA improved on its initial population in 93 of 810 runs and reached the exact objective in **790 of 810**. The paired no-evolution control reached it in all 810. The GA used fewer decoder calls and less time on average. The extended appliance model raised attainable HAFI in eight of 15 cases and reduced energy at equal HAFI in two more.
-
-All 27 scenario archives and their [file hashes](v3_results/core/artifact_manifest.json) are included. See the [verification instructions](docs/v3/STEP3_RESULTS.md#verify-the-published-records) for a fresh run or for checking the original records. Sequential financial experiments and the V3 appliance planner are now documented below and in the linked experiment records.
-
-## V3 step 2 completed — GA, repair and contribution records
-
-The separate V3 engine now runs the prescribed GA over activity durations, with exact appliance decoding, terminating repair, and full contribution/work logs. A matched random-search control uses the same initialization, decoder, repair and 4,800-proposal budget. Both commands below print complete audit JSON; they need only Python's standard library:
+Install the requirements and start the local server from the repository root:
 
 ```bash
-python -m kuryentipid_v3.search_cli examples/v3/shared_laptop.json --seed 0 --arm ga > ga_seed0.json
-python -m kuryentipid_v3.search_cli examples/v3/shared_laptop.json --seed 0 --arm random > random_seed0.json
+python -m pip install -r requirements.txt
+python app.py
 ```
 
-The Step 2 audit recorded **152 passing V3 tests**. In the single paired shared-laptop implementation check, both arms improve initial HAFI from 82.8125% to 84.375%, with a projected PHP 730.80 expense against the supplied PHP 732.38 budget. GA first reaches that fitness at generation 13; the control reaches it at generation 71. This is one seed on a synthetic example, not the declared research matrix or evidence of general superiority. The final allocation uses the laptop for four study hours and two entertainment hours, plus one entertainment hour on the television.
+Open **http://127.0.0.1:8000**. The V3 interface has Overview, Household Setup, Budget Plan, Adaptive Recovery, Saved Work, and Research Notes. The Overview shows the latest V3 plan saved in the current browser. The older V2 interface is available at **http://127.0.0.1:8000/legacy**.
 
-See the [GA/repair guide](docs/v3/GA_AND_REPAIR.md), [step 2 audit](docs/v3/STEP2_AUDIT.md), and [machine-readable paired check](docs/v3/STEP2_SMOKE.json). The live application below continues to use V2.
+To reproduce the catalog example, open **Household Setup**, load the six-appliance example, and calculate a plan. Open **Adaptive Recovery**, select the example's day 20 expense shock, and recalculate. The projected cost changes from PHP 593.10 to PHP 630.20 after both expenses. The revised allocation keeps four fan hours and removes AC use. **Saved Work** reopens the browser's saved plans. V3 interface files are in `web/v3/`.
 
-## V3 step 1 completed — exact inputs and appliance decoding
+## Research status
 
-The separate `kuryentipid_v3` package validates versioned household inputs, assigns specified activity durations to approved appliances at minimum energy, and checks essential physical feasibility and financial shortfall. Shared appliances have one combined capacity; results retain exact rational values and independently checked flow/allocation witnesses. The GA builds on this component as described above.
+The V3 computational study is complete through its core household experiment and sequential financial experiment. The final research task is to synthesize the published evidence into the manuscript and presentation. No additional simulation is required to complete the archived study.
 
-Try the synthetic shared-laptop essential check from the repository root; this command needs only Python's standard library:
-
-```bash
-python -m kuryentipid_v3 examples/v3/shared_laptop.json
-```
-
-For a particular set of activity totals, expressed in **half-hours**:
-
-```bash
-python -m kuryentipid_v3 examples/v3/shared_laptop.json --totals cooling=8 lighting=10 study=8 entertainment=4
-```
-
-This checks and decodes the requested durations; it does not search for the best durations. The JSON identifies physical feasibility separately from affordability and includes normalized inputs, exact results, scenario/source hashes and a rounded display summary. See the [input schema and decoder guide](docs/v3/INPUT_AND_DECODER.md) and [step 1 audit](docs/v3/STEP1_AUDIT.md). The 91 Step 1 tests include independent direct-method enumeration; they are correctness checks, not GA performance experiments.
-
-## Phase 4.4 completed — Version 3 design
-
-The V3 design extends the research to approved appliance alternatives and shared appliance capacities. It specifies a GA that selects activity durations, an exact flow decoder that assigns those durations to appliances, and separate physical-feasibility and essential-budget diagnostics. The input/decoder and GA/repair portions are now implemented and checked as described above. The live application below still implements Phase 4.3 with the preserved V2 model.
-
-| Document | Purpose |
+| Study stage | Status and results |
 |---|---|
-| [Scope and feature decisions](docs/v3/SCOPE.md) | Research question, four objectives, core features and implementation boundaries |
-| [Literature and gap register](docs/v3/LITERATURE_AND_GAP.md) | Ten selected studies, inspected evidence, careful comparisons and unresolved access |
-| [Mathematical model](docs/v3/MODEL.md) | Definitions, equations, derivations, exact essential feasibility and representation proof |
-| [Algorithm and data transformations](docs/v3/ALGORITHM.md) | GA encoding, decoder, terminating repair, settings and auditable processing steps |
-| [Experimental protocol](docs/v3/EXPERIMENTAL_PROTOCOL.md) | Matched model comparisons, evolution attribution and repeated financial updates |
-| [Phase 4.4 audit](docs/v3/PHASE4_4_AUDIT.md) | Reviews, design checks, preservation record and focused commit history |
+| V3 input validation and exact appliance decoder | Complete. The [Step 1 audit](docs/v3/STEP1_AUDIT.md) documents the exact decoder and essential-feasibility checks. |
+| GA, repair, and contribution checks | Complete. The [Step 2 audit](docs/v3/STEP2_AUDIT.md) records implementation checks and one illustrative paired run. |
+| Core household experiment | Complete. All 1,620 executions produced feasible plans. GA reached the exact objective in 790 of 810 runs. The matched no-evolution control reached it in all 810. See [Step 3 results](docs/v3/STEP3_RESULTS.md), [summary](v3_results/core/overview.json), and [verification](v3_results/core/verification.json). |
+| Sequential financial experiment | Complete. The verifier passed on all 279 trajectories. In completed core cycles, repeated replanning avoided budget breaches, while static and one-update policies each had 10 breaches. See [Step 4 results](docs/v3/STEP4_RESULTS.md) and [machine-readable summary](v3_results/sequential/summary.json). |
+| V3 interface | Implemented. The app provides household setup, appliance choices, adaptive recovery, saved plans, and a concise dashboard. The interface demonstrates the model and does not change the research results. |
 
-The core study separates the effect of new appliance choices from search performance under a shared decoder and repair rule. Remaining-budget planning already has literature precedent; the design makes no first-of-its-kind or general GA-superiority claim. The next research step is the sequential financial experiment.
+The results describe the stated synthetic scenarios and solver settings. They do not establish general GA superiority, population-wide effects, measured household savings, or actual utility-bill outcomes. The next research extension, if required, would need suitable measured household inputs and a separately defined study protocol.
+
+## Research documents
+
+| Document | Contents |
+|---|---|
+| [V3 scope](docs/v3/SCOPE.md) | Research question, objectives, and boundaries |
+| [Literature and gap register](docs/v3/LITERATURE_AND_GAP.md) | Reviewed studies and carefully stated research gap |
+| [Mathematical model](docs/v3/MODEL.md) | Objectives, constraints, derivations, and assumptions |
+| [Algorithm](docs/v3/ALGORITHM.md) | GA representation, decoder, repair, and processing steps |
+| [Experimental protocol](docs/v3/EXPERIMENTAL_PROTOCOL.md) | Matched model and repeated financial experiments |
+| [Final results](docs/FINAL_RESULTS.md) | Earlier study results and limitations |
+| [Phase 1 gap validation](docs/PHASE1_GAP_VALIDATION.md) | Supplementary V2-era sensitivity experiments |
+
+Use `python tools/check_v3_core.py` and `python -m tools.verify_v3_sequential` to audit the V3 evidence. The broader archived-package checks are listed below.
 
 ## Run the archived V2 interface — Phase 4.3
 
@@ -169,6 +150,6 @@ The ablation isolates **budget repair during evolution**. Both arms share a repa
 
 ## Scope and limitations
 
-All three profiles are illustrative low-consumption households, not measured or representative samples. The PHP 12/kWh flat rate and exact appliance average watts, activity durations and fixed energy values are scenario assumptions. The implemented experiment uses one appliance method per activity, independent daily duration bounds, a repeated daily plan, no clock-time scheduling, and no shared-device conflicts. The general formulation allows alternative methods, but substitution has not been tested. HAFI measures duration fulfillment, not comfort or welfare. Exact enumeration confirms global optimality for the 12 tested feasible pilot scenarios only. No claim of general GA superiority or measured real-world savings is made. The ablation shows only a modest difference in these small search spaces. The separate benchmark confirms identical final quality for GA and SA; neither scalability nor robustness to measurement errors is established.
+This paragraph summarizes the archived V2 experiments. Their three household profiles, PHP 12/kWh rate, appliance power, activity durations, and fixed energy values are synthetic assumptions. V2 used one appliance method per activity and did not model clock-time scheduling or shared-device conflicts. The completed V3 study separately tested approved appliance alternatives and shared device-hour limits under its own synthetic scenarios. HAFI measures duration fulfillment, not comfort or welfare. Exact enumeration confirms global optimality for the 12 tested feasible pilot scenarios only. No claim of general GA superiority or measured real-world savings is made. The ablation shows only a modest difference in these small search spaces. The separate benchmark confirms identical final quality for GA and SA; neither scalability nor robustness to measurement errors is established.
 
 The prospective rate experiment additionally verifies exact optimality in 15 household/allowance pairs; it assumes a uniform updated rate over remaining days, no retroactive charges, and no simultaneous expenditure overrun. The separate Phase 1 factorial extension tests joint shocks and the cooling-minimum sensitivity experiment tests changes in declared essential needs. These do not test actual utility billing or validate household preferences. See the Phase 1 document for the trade-off between mean HAFI and minimum discretionary fulfillment, and distinguish reused controls from newly executed GA runs.

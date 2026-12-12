@@ -1,6 +1,6 @@
 # Phase 4.4 completion and audit record
 
-**Completed: 12 December 2026.** This phase delivers the V3 research/design specification. The live application remains Phase 4.3. There are no V3 GA performance results, new household observations or new application features in this phase.
+**Historical checkpoint completed: 12 December 2026.** This audit records the V3 research/design specification at Phase 4.4. Later steps implemented the V3 engine, completed the core and sequential experiments, and integrated the V3 app. See [Step 3 results](STEP3_RESULTS.md), [Step 4 results](STEP4_RESULTS.md), and the current [repository README](../../README.md). This historical checkpoint itself added no performance results or household observations.
 
 ## 1. Delivered work
 
@@ -64,4 +64,4 @@ The following documentation commit adds this audit and the README entry point; i
 
 Baldovino and Carlos (2022) remains abstract-only in this review; unavailable full-text features are unknown. The focused literature register is not an exhaustive novelty review or the completed paper bibliography. Synthetic approval choices, appliance powers and availability levels remain assumptions.
 
-Phase 4.4 ends here. The next implementation step is versioned V3 input validation and an exact decoder verified against tiny direct-enumeration cases. GA implementation, experiments and interface integration follow those correctness gates as separate work.
+At the Phase 4.4 checkpoint, versioned input validation and the exact decoder were the next implementation steps. Those milestones and later experiments and interface integration are now complete. See the [step audits](STEP1_AUDIT.md), [Step 3 results](STEP3_RESULTS.md), [Step 4 results](STEP4_RESULTS.md), and the current [repository README](../../README.md).

@@ -1,6 +1,6 @@
 # V3 step 1 — input and exact-decoder implementation audit
 
-**Completed: 12 December 2026.** Scope: implement the versioned V3 inputs, exact conditional appliance decoder, essential feasibility/shortfall precheck and independently checked examples. The V3 GA, repair loop, research experiments, web interface and persistence integration remain later steps.
+**Historical checkpoint completed: 12 December 2026.** This audit covers the initial V3 input and exact-decoder implementation. The GA and repair were added in Step 2, core experiments in Step 3, sequential financial experiments in Step 4, and the V3 interface in the later application integration. See the linked step audits and current [repository README](../../README.md).
 
 Starting repository revision: `6c9a1ab1f6abe8692c5878b2faad18a956fd2896`.
 
@@ -63,7 +63,7 @@ The schema, flow core and independent reference were developed as separate compo
 - A fixed-total `FEASIBLE` result certifies physical assignment; `within_budget` states affordability. Essential precheck has separate financial-shortfall statuses.
 - A physical failure takes precedence over a monetary diagnosis. A computation failure is neither physical nor financial infeasibility.
 - Completed cycles bypass planning, and baseline-only cases have no HAFI.
-- Conditional decoding is stateless; the planned GA cache and repair loop are not implemented yet.
+- At the Step 1 checkpoint, conditional decoding was stateless and the GA cache and repair loop had not yet been implemented. Step 2 added and audited both.
 - The CLI prints JSON to stdout and neither modifies the input nor writes V2 history/results.
 
 ## 5. Preservation and focused commits

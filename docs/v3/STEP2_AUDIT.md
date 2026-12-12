@@ -2,7 +2,7 @@
 
 **Completed: 12 December 2026.** Starting revision: `11254cddb1c9264bd39567792a1c0ad09cbc17a3`.
 
-Scope: implement the declared V3 GA, monotone repair, scenario-specific decoder cache, matched no-evolution control, contribution/work logs, and a reproducible command-line entry point. The full research matrix, repeated financial-update experiment and web integration were not executed in this step.
+Scope at this checkpoint: implement the V3 GA, monotone repair, scenario-specific decoder cache, matched no-evolution control, contribution/work logs, and a reproducible command-line entry point. The full research matrix, repeated financial-update experiment, and web integration were outside this step. They were completed later. See [Step 3 results](STEP3_RESULTS.md), [Step 4 results](STEP4_RESULTS.md), and the current [repository README](../../README.md).
 
 ## 1. Delivered components
 
@@ -104,4 +104,4 @@ The final documentation commit adds this audit and guide and updates the README.
 
 ## 6. Stopping point
 
-The V3 GA/repair implementation and its correctness checks are complete. The next research step is freezing and validating the declared scenario manifest, then running the matched model/GA/control experiments with their exact references and accounting. The repeated financial-update experiment and later interface integration remain separate work. This implementation check does not replace the research experiment protocol.
+At the end of this implementation checkpoint, the scenario manifest, full experiment matrix, sequential financial experiment, and interface integration were still future work. They were completed and are documented in [Step 3](STEP3_RESULTS.md), [Step 4](STEP4_RESULTS.md), and the current [repository README](../../README.md). This audit remains an implementation check, not a substitute for those experiment records.

@@ -145,4 +145,4 @@ python -m experiments.v3.summarize_core --output ../v3-repeat
 python -m experiments.v3.verify_outputs --output ../v3-repeat --manifest inputs/v3/core_manifest.json
 ```
 
-The cases use synthetic durations, appliance power and fixed energy, a uniform PHP 12/kWh rate and one repeated daily plan. They describe aggregate device hours. They cannot establish clock-time schedulability, household welfare, actual bill savings or population-wide effects. Sequential financial changes belong to the next research step. The live application still uses V2.
+The cases use synthetic durations, appliance power and fixed energy, a uniform PHP 12/kWh rate and one repeated daily plan. They describe aggregate device hours. They cannot establish clock-time schedulability, household welfare, actual bill savings or population-wide effects. The sequential financial experiment is reported in [Step 4 results](STEP4_RESULTS.md). The current application and full project status are summarized in the [repository README](../../README.md).

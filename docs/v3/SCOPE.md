@@ -1,6 +1,6 @@
 # Phase 4.4 — Version 3 design and research scope
 
-**Status: design specification, 12 December 2026.** Phase 4.4 defines the next research extension; it does not implement it or report V3 experimental results. The live application remains the tested Phase 4.3 application using the preserved V2 GA. The starting repository commit is `fe6375437cbe002bd92efb3806d2a573f078ca22`.
+**Historical status at the Phase 4.4 design review, 12 December 2026.** This document records the design at that checkpoint. Subsequent work implemented the V3 engine, completed the core and sequential experiments, and integrated the V3 interface. See [Step 3 results](STEP3_RESULTS.md), [Step 4 results](STEP4_RESULTS.md), and the current [repository README](../../README.md). The starting repository commit is `fe6375437cbe002bd92efb3806d2a573f078ca22`.
 
 ## Research question and objectives
 

@@ -69,7 +69,7 @@ The implementation follows the [derived model](MODEL.md):
 
 The flow facts are supported by Williamson (2019), Chapter 5, as cited in [MODEL.md](MODEL.md#sources-for-mathematical-foundations). The mapping to household activity allocation is the project's explicit derivation. The separate direct-enumeration reference in `tests/v3_reference.py` imports no production model, decoder, flow solver or evaluator.
 
-The decoder is stateless at this stage. The planned GA, repair procedure and search-time cache remain the next implementation step.
+This describes the isolated decoder delivered in Step 1. The GA, repair procedure, and search-time cache were implemented and audited in Step 2. The later experiments and current application status are summarized in the [repository README](../../README.md).
 
 ## 4. Public Python API
 
