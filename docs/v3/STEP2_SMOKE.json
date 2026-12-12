@@ -1,0 +1,334 @@
+{
+  "purpose": "One paired implementation smoke check; not the declared research matrix or a performance benchmark.",
+  "python_version": "3.12.16",
+  "machine_architecture": "x86_64",
+  "input": "examples/v3/shared_laptop.json",
+  "paired_initialization_identical": true,
+  "independent_raw_allocation_check_passed": true,
+  "rows": [
+    {
+      "arm": "ga",
+      "seed": 0,
+      "status": "FEASIBLE",
+      "initial_population_count": 50,
+      "post_initialization_proposals": 4800,
+      "repair_only_hafi": "53/64",
+      "initial_best_hafi": "53/64",
+      "final_hafi": "27/32",
+      "final_energy_kwh_day": "203/100",
+      "final_projected_cost_php": "3654/5",
+      "hafi_floor": "2/5",
+      "activity_order": [
+        "cooling",
+        "entertainment",
+        "lighting",
+        "study"
+      ],
+      "final_units": [
+        14,
+        6,
+        10,
+        8
+      ],
+      "positive_allocations": [
+        {
+          "activity_id": "cooling",
+          "appliance_id": "fan",
+          "hours_day": "7.0",
+          "method_id": "cooling_fan"
+        },
+        {
+          "activity_id": "entertainment",
+          "appliance_id": "laptop",
+          "hours_day": "2.0",
+          "method_id": "entertainment_laptop"
+        },
+        {
+          "activity_id": "entertainment",
+          "appliance_id": "tv",
+          "hours_day": "1.0",
+          "method_id": "entertainment_tv"
+        },
+        {
+          "activity_id": "lighting",
+          "appliance_id": "led",
+          "hours_day": "5.0",
+          "method_id": "lighting_led"
+        },
+        {
+          "activity_id": "study",
+          "appliance_id": "laptop",
+          "hours_day": "4.0",
+          "method_id": "study_laptop"
+        }
+      ],
+      "attribution": {
+        "energy_saving_at_equal_initial_hafi": null,
+        "final_fitness": [
+          {
+            "denominator": 32,
+            "numerator": 27
+          },
+          {
+            "denominator": 100,
+            "numerator": -203
+          }
+        ],
+        "first_final_best_generation": 13,
+        "hafi_gain_from_initial": {
+          "denominator": 64,
+          "numerator": 1
+        },
+        "initial_best_fitness": [
+          {
+            "denominator": 64,
+            "numerator": 53
+          },
+          {
+            "denominator": 400,
+            "numerator": -813
+          }
+        ],
+        "repair_only_fitness": [
+          {
+            "denominator": 64,
+            "numerator": 53
+          },
+          {
+            "denominator": 400,
+            "numerator": -813
+          }
+        ],
+        "search_improved_initial": true
+      },
+      "work": {
+        "cache": {
+          "augmentations": 1652,
+          "entries": 341,
+          "evictions": 0,
+          "failures": 0,
+          "hits": 6163,
+          "misses": 341,
+          "requests": 6504,
+          "unique_vectors": 341
+        },
+        "configured_proposal_budget": 4800,
+        "elapsed_seconds": 0.2512871029998678,
+        "final_verifications": 1,
+        "initial": {
+          "attempted": 50,
+          "budget_deletions": 40,
+          "budget_proposals": 2,
+          "clipped_proposals": 0,
+          "completed": 50,
+          "distinct_clipped_vectors": 49,
+          "distinct_final_vectors": 45,
+          "distinct_raw_vectors": 49,
+          "duplicate_final_candidates": 5,
+          "failures": 0,
+          "physical_deletions": 58,
+          "physical_proposals": 22,
+          "zero_saving_deletions": 0
+        },
+        "precheck_augmentations": 3,
+        "precheck_decoder_calls": 1,
+        "precheck_seconds": 0.000293493000071976,
+        "search": {
+          "attempted": 4800,
+          "budget_deletions": 1528,
+          "budget_proposals": 779,
+          "clipped_proposals": 1123,
+          "completed": 4800,
+          "distinct_clipped_vectors": 210,
+          "distinct_final_vectors": 144,
+          "distinct_raw_vectors": 399,
+          "duplicate_final_candidates": 4656,
+          "failures": 0,
+          "physical_deletions": 28,
+          "physical_proposals": 19,
+          "zero_saving_deletions": 0
+        }
+      },
+      "validation_and_search_seconds": 0.25210901700006616,
+      "scenario_sha256": "2e6f57ae9e4c97d26a53b10a2388954faf96425687106c2ca48d31cc57dea02a",
+      "source_modules_sha256": {
+        "__init__.py": "f3f31e37217779d854c62233a9946c52e5a9984e1257baab60d8c79fdc3cdc91",
+        "__main__.py": "6c11586deec92e581ace1e678fb9a7b683b23919a905f215ce7e93149f06243e",
+        "cli.py": "fe5c0cafb3befa17d082dfedd5d68490105c0043f15c7c0ebbf97a280d6d3028",
+        "decoder.py": "c9646ec2ecf9660dacf3dc474edbd1824863dd1b69a9f84a2c838c2bdce3a7d2",
+        "flow.py": "0bf9a88e8a4062ca47afb2076e877f260d1c200f45d6581f69720dc4897c01e6",
+        "model.py": "d26e6311badb932b22a35116e2451c10b40d206dc48584f04bbf5de4b5eb4b54",
+        "search.py": "589b0aacdb59f8c25d44cc55cd7536f3b199be3995cab9b6b5c063eed8b971cf",
+        "search_cli.py": "dc65ff6bd754404bc673b10fe6767e52a30a8fb2ecc953fd50730ec1bf51c0d3",
+        "search_support.py": "d483a63a10882240a5a9ba1ff1d34e65f33e6b8101b8936a08d87fe2cf31aa55",
+        "verify.py": "5341c34b9cdb3388d3a93c3141bf7ed991945d5fc3a4243a3fa3f3d07c1fa5cf"
+      },
+      "source_commit": "db7eaf70f14450ed6bdee5d823582f932e522306"
+    },
+    {
+      "arm": "random",
+      "seed": 0,
+      "status": "FEASIBLE",
+      "initial_population_count": 50,
+      "post_initialization_proposals": 4800,
+      "repair_only_hafi": "53/64",
+      "initial_best_hafi": "53/64",
+      "final_hafi": "27/32",
+      "final_energy_kwh_day": "203/100",
+      "final_projected_cost_php": "3654/5",
+      "hafi_floor": "2/5",
+      "activity_order": [
+        "cooling",
+        "entertainment",
+        "lighting",
+        "study"
+      ],
+      "final_units": [
+        14,
+        6,
+        10,
+        8
+      ],
+      "positive_allocations": [
+        {
+          "activity_id": "cooling",
+          "appliance_id": "fan",
+          "hours_day": "7.0",
+          "method_id": "cooling_fan"
+        },
+        {
+          "activity_id": "entertainment",
+          "appliance_id": "laptop",
+          "hours_day": "2.0",
+          "method_id": "entertainment_laptop"
+        },
+        {
+          "activity_id": "entertainment",
+          "appliance_id": "tv",
+          "hours_day": "1.0",
+          "method_id": "entertainment_tv"
+        },
+        {
+          "activity_id": "lighting",
+          "appliance_id": "led",
+          "hours_day": "5.0",
+          "method_id": "lighting_led"
+        },
+        {
+          "activity_id": "study",
+          "appliance_id": "laptop",
+          "hours_day": "4.0",
+          "method_id": "study_laptop"
+        }
+      ],
+      "attribution": {
+        "energy_saving_at_equal_initial_hafi": null,
+        "final_fitness": [
+          {
+            "denominator": 32,
+            "numerator": 27
+          },
+          {
+            "denominator": 100,
+            "numerator": -203
+          }
+        ],
+        "first_final_best_generation": 71,
+        "hafi_gain_from_initial": {
+          "denominator": 64,
+          "numerator": 1
+        },
+        "initial_best_fitness": [
+          {
+            "denominator": 64,
+            "numerator": 53
+          },
+          {
+            "denominator": 400,
+            "numerator": -813
+          }
+        ],
+        "repair_only_fitness": [
+          {
+            "denominator": 64,
+            "numerator": 53
+          },
+          {
+            "denominator": 400,
+            "numerator": -813
+          }
+        ],
+        "search_improved_initial": true
+      },
+      "work": {
+        "cache": {
+          "augmentations": 11712,
+          "entries": 2559,
+          "evictions": 0,
+          "failures": 0,
+          "hits": 11554,
+          "misses": 2559,
+          "requests": 14113,
+          "unique_vectors": 2559
+        },
+        "configured_proposal_budget": 4800,
+        "elapsed_seconds": 0.8568531619998794,
+        "final_verifications": 1,
+        "initial": {
+          "attempted": 50,
+          "budget_deletions": 40,
+          "budget_proposals": 2,
+          "clipped_proposals": 0,
+          "completed": 50,
+          "distinct_clipped_vectors": 49,
+          "distinct_final_vectors": 45,
+          "distinct_raw_vectors": 49,
+          "duplicate_final_candidates": 5,
+          "failures": 0,
+          "physical_deletions": 58,
+          "physical_proposals": 22,
+          "zero_saving_deletions": 0
+        },
+        "precheck_augmentations": 3,
+        "precheck_decoder_calls": 1,
+        "precheck_seconds": 0.00033568599997124693,
+        "search": {
+          "attempted": 4800,
+          "budget_deletions": 3792,
+          "budget_proposals": 502,
+          "clipped_proposals": 0,
+          "completed": 4800,
+          "distinct_clipped_vectors": 2327,
+          "distinct_final_vectors": 1075,
+          "distinct_raw_vectors": 2327,
+          "duplicate_final_candidates": 3725,
+          "failures": 0,
+          "physical_deletions": 5373,
+          "physical_proposals": 2147,
+          "zero_saving_deletions": 0
+        }
+      },
+      "validation_and_search_seconds": 0.8606692500000008,
+      "scenario_sha256": "2e6f57ae9e4c97d26a53b10a2388954faf96425687106c2ca48d31cc57dea02a",
+      "source_modules_sha256": {
+        "__init__.py": "f3f31e37217779d854c62233a9946c52e5a9984e1257baab60d8c79fdc3cdc91",
+        "__main__.py": "6c11586deec92e581ace1e678fb9a7b683b23919a905f215ce7e93149f06243e",
+        "cli.py": "fe5c0cafb3befa17d082dfedd5d68490105c0043f15c7c0ebbf97a280d6d3028",
+        "decoder.py": "c9646ec2ecf9660dacf3dc474edbd1824863dd1b69a9f84a2c838c2bdce3a7d2",
+        "flow.py": "0bf9a88e8a4062ca47afb2076e877f260d1c200f45d6581f69720dc4897c01e6",
+        "model.py": "d26e6311badb932b22a35116e2451c10b40d206dc48584f04bbf5de4b5eb4b54",
+        "search.py": "589b0aacdb59f8c25d44cc55cd7536f3b199be3995cab9b6b5c063eed8b971cf",
+        "search_cli.py": "dc65ff6bd754404bc673b10fe6767e52a30a8fb2ecc953fd50730ec1bf51c0d3",
+        "search_support.py": "d483a63a10882240a5a9ba1ff1d34e65f33e6b8101b8936a08d87fe2cf31aa55",
+        "verify.py": "5341c34b9cdb3388d3a93c3141bf7ed991945d5fc3a4243a3fa3f3d07c1fa5cf"
+      },
+      "source_commit": "db7eaf70f14450ed6bdee5d823582f932e522306"
+    }
+  ],
+  "reproduction": {
+    "ga": "python -m kuryentipid_v3.search_cli examples/v3/shared_laptop.json --seed 0 --arm ga --source-commit db7eaf70f14450ed6bdee5d823582f932e522306",
+    "random": "python -m kuryentipid_v3.search_cli examples/v3/shared_laptop.json --seed 0 --arm random --source-commit db7eaf70f14450ed6bdee5d823582f932e522306",
+    "scope": "Only one declared example and one seed pair. Timings are single observations, not a performance comparison. No global HAFI optimum was computed for this check.",
+    "timing_reproducibility": "Decisions and counts are reproducible in the recorded environment; measured timings and machine metadata vary."
+  }
+}
