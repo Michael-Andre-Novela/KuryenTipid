@@ -315,7 +315,7 @@ def create_app(testing: bool = False, database_path: str | Path | None = None) -
         )
 
     for page, _, path in navigation:
-        app.add_url_rule(path, endpoint=f"v3_{page}", view_func=v3_page,
+        app.add_url_rule(path, endpoint=f"v3_page_{page}", view_func=v3_page,
                          defaults={"page": page}, methods=["GET"])
 
     @app.get("/v3/planner.js")
