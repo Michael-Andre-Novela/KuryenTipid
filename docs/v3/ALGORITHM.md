@@ -1,6 +1,6 @@
 # Version 3 algorithm and processing specification
 
-**Phase 4.4 design only.** This document specifies future behavior. No V3 decoder, GA, API or database migration is implemented by this phase. See [MODEL.md](MODEL.md) for definitions and proofs and [EXPERIMENTAL_PROTOCOL.md](EXPERIMENTAL_PROTOCOL.md) for evaluation.
+**Phase 4.4 algorithm specification.** The V3 decoder and GA were implemented in [Step 1](STEP1_AUDIT.md) and [Step 2](STEP2_AUDIT.md). See [MODEL.md](MODEL.md) for the definitions and proofs and [EXPERIMENTAL_PROTOCOL.md](EXPERIMENTAL_PROTOCOL.md) for the study design.
 
 ## 1. Representation decision
 

@@ -45,7 +45,7 @@ The results describe the stated synthetic scenarios and solver settings. They do
 | [Final results](docs/FINAL_RESULTS.md) | Earlier study results and limitations |
 | [Phase 1 gap validation](docs/PHASE1_GAP_VALIDATION.md) | Supplementary V2-era sensitivity experiments |
 
-Use `python tools/check_v3_core.py` and `python -m tools.verify_v3_sequential` to audit the V3 evidence. The broader archived-package checks are listed below.
+Use the [Step 3 verification instructions](docs/v3/STEP3_RESULTS.md#verify-the-published-records) to audit the core results and exact references. Run `python -m tools.verify_v3_sequential` to check the published Step 4 gzip archive, and `python -m tools.report_v3_sequential` to reproduce its case and checkpoint tables. The broader archived-package checks are listed below.
 
 ## Run the archived V2 interface — Phase 4.3
 

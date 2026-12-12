@@ -1,6 +1,6 @@
 # Version 3 mathematical model and derivation
 
-**Design only — Phase 4.4, 12 December 2026.** This is the proposed V3 model, not a description of the running V2 application. Its physical claims concern declared daily aggregate capacities. Its financial claims concern the stated constant effective-rate approximation.
+**Phase 4.4 model specification, 12 December 2026.** This document defines the V3 model implemented in Steps 1 and 2 and evaluated in [Step 3](STEP3_RESULTS.md) and [Step 4](STEP4_RESULTS.md). Its physical claims concern declared daily aggregate capacities. Its financial claims concern the stated constant effective-rate approximation.
 
 ## 1. Definitions and assumptions
 

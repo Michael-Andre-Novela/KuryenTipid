@@ -1,15 +1,18 @@
 """Run the V3 sequential experiment from the repository root."""
+import argparse
 from decimal import Decimal
 from fractions import Fraction as F
+from hashlib import sha256
 import json
 from pathlib import Path
+import platform
+import subprocess
 
 from kuryentipid_v3.cli import _exact_json
 from kuryentipid_v3.decoder import precheck
 from kuryentipid_v3.model import parse_scenario
-from kuryentipid_v3.search import run_search
+from kuryentipid_v3.search import SearchSettings, run_search
 
-OUTPUT = Path("v3_results/sequential")
 
 
 def decimal(value):
@@ -19,8 +22,8 @@ def decimal(value):
     return format(number, "f")
 
 
-def write(name, data):
-    path = OUTPUT / name
+def write(output, name, data):
+    path = output / name
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(_exact_json(data), indent=2) + "\n")
     temporary.replace(path)
@@ -38,13 +41,19 @@ def change(previous, current, scenario):
 
 
 def main():
-    catalog = json.loads(Path("inputs/v3/core_manifest.json").read_text())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True, help="A new directory for the rerun.")
+    output = parser.parse_args().output
+    input_paths = (Path("inputs/v3/core_manifest.json"), Path("inputs/v3/catalog_household.json"))
+    catalog = json.loads(input_paths[0].read_text())
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], text=True).strip())
     inputs = {cell["household_id"]: catalog["scenarios"][cell["scenario_id"]]
               for cell in catalog["cells"] if cell["budget_level"] == "moderate"
               and cell["model"] == "extended" and cell["capacity_regime"] != "loose"}
-    inputs["catalog"] = json.loads(Path("inputs/v3/catalog_household.json").read_text())
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    write("design.json", {"inputs": inputs, "cycle_days": 30, "checkpoints": [0, 10, 20],
+    inputs["catalog"] = json.loads(input_paths[1].read_text())
+    output.mkdir(parents=True, exist_ok=False)
+    write(output, "design.json", {"inputs": inputs, "cycle_days": 30, "checkpoints": [0, 10, 20],
           "core_seeds": list(range(10)), "catalog_seeds": [0], "paths": ["control", "rate", "expense"],
           "policies": {"static": [0], "once": [0, 10], "repeated": [0, 10, 20]},
           "rate_multiplier_day_10": "1.2", "rate_multiplier_day_20": "1",
@@ -52,7 +61,7 @@ def main():
     cache = {}
     trajectories = []
     outages = []
-    with (OUTPUT / "trajectories.jsonl.tmp").open("w") as stream:
+    with (output / "trajectories.jsonl.tmp").open("w") as stream:
         for profile, raw in inputs.items():
             budget, base_rate = F(raw["budget_php"]), F(raw["rate_php_per_kwh"])
             expense = F(round(budget / 20, 2))
@@ -127,8 +136,8 @@ def main():
                                         input_sha256=state.fingerprint, reused=reused,
                                         old_plan_executable=False, diagnostic=diagnostic))
             print(profile, len(trajectories), len(cache), flush=True)
-    (OUTPUT/"trajectories.jsonl.tmp").replace(OUTPUT/"trajectories.jsonl")
-    write("outages.json", outages)
+    (output/"trajectories.jsonl.tmp").replace(output/"trajectories.jsonl")
+    write(output, "outages.json", outages)
     groups = []
     for profile in inputs:
         for path in ("control", "rate", "expense"):
@@ -141,7 +150,16 @@ def main():
                                    immediate_recoveries=sum(sum(e.get("immediate_recovery", False) for e in r["ledger"]) for r in rows),
                                    mean_completed_cost=sum(r["accrued_cost"] for r in finished)/len(finished) if finished else None,
                                    mean_completed_hafi=sum(r["mean_hafi"] for r in finished)/len(finished) if finished else None))
-    write("summary.json", {"trajectories": len(trajectories), "optimizer_calls": len(cache), "groups": groups})
+    write(output, "summary.json", {"trajectories": len(trajectories), "optimizer_calls": len(cache), "groups": groups})
+    write(output, "provenance.json", {
+        "run_source_commit": revision,
+        "working_tree_dirty_at_start": dirty,
+        "environment": {"python": platform.python_version(), "platform": platform.platform(),
+                        "dependencies": "Python standard library"},
+        "settings": vars(SearchSettings()),
+        "input_sha256": {str(p): sha256(p.read_bytes()).hexdigest() for p in input_paths},
+        "output_sha256": {p.name: sha256(p.read_bytes()).hexdigest() for p in sorted(output.iterdir())},
+    })
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Version 3 experimental protocol
 
-**Phase 4.4 design, December 12, 2026. No Version 3 experiment has been executed.** This protocol specifies a bounded computational study. Inputs, exact references, and results will be generated in a later implementation phase; the [archived Version 2 experiments](../PHASE1_GAP_VALIDATION.md) remain separate evidence.
+**Protocol frozen at the Phase 4.4 design checkpoint, 12 December 2026.** The completed experiment results are in [Step 3](STEP3_RESULTS.md) and [Step 4](STEP4_RESULTS.md). The [archived Version 2 experiments](../PHASE1_GAP_VALIDATION.md) are separate evidence.
 
 ## 1. Questions and claim boundaries
 
