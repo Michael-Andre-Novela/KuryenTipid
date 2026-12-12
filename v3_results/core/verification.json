@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "actual_runs": 1620,
+    "allocations_checked": 247914,
+    "artifact_files": 37,
+    "certified_infeasible_scenarios": 0,
+    "complete_references": 27,
+    "ga_actual_runs": 810,
+    "hafi_optimum_matched": 1600,
+    "input_scenarios": 27,
+    "logical_cells": 30,
+    "logical_runs": 1800,
+    "matched_cases": 15,
+    "optimum_matched": 1600,
+    "random_actual_runs": 810,
+    "reused_logical_runs": 180,
+    "skipped_logical_runs": 0,
+    "skipped_unique_run_slots": 0,
+    "target_missed": 0
+  },
+  "errors": [],
+  "schema_version": "kuryentipid.v3.core-verification/1",
+  "scope": "Independent raw-input allocation/arithmetic and stored-record audit; exact references are checked for witnesses/completeness, not independently re-enumerated.",
+  "status": "PASS"
+}

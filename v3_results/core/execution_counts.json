@@ -1,0 +1,11 @@
+{
+  "actual_calls": 1620,
+  "completed_logical_calls": 1800,
+  "expected_actual_calls": 1620,
+  "failed_calls_or_pairs": 0,
+  "feasible_unique_scenarios": 27,
+  "planned_logical_calls": 1800,
+  "reused_logical_calls": 180,
+  "skipped_unique_scenarios": 0,
+  "unique_scenarios": 27
+}

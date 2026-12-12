@@ -1,0 +1,367 @@
+{
+  "aggregation_note": "Seed distributions describe solver randomness. Quality first averages seeds within each model cell, then weights cases equally; equal-profile results additionally average case means within each profile before giving profiles equal weight. Missing/infeasible/failure metrics are excluded with coverage counts, never assigned zero.",
+  "coverage": {
+    "actual_executions": 1620,
+    "expected_actual_executions": 1620,
+    "failed_actual_runs": 0,
+    "invalid_or_skipped_pairs": 0,
+    "logical_pairs": 900,
+    "logical_run_labels": 1800,
+    "matched_cases": 15,
+    "model_cells": 30,
+    "reference_status_counts": {
+      "COMPLETE": 27
+    },
+    "reused_logical_runs": 180,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "skipped_logical_runs": 0,
+    "successful_actual_runs": 1620,
+    "unique_scenarios": 27
+  },
+  "input_manifest_sha256": "5ae89ed2136922743e33f7d6ce0822640728e8fb677bcecd4367097f5e86c26a",
+  "interpretation": "Exact reference establishes the tested cell optimum; it is not a timing competitor. These synthetic cases and repeated seeds establish no population representativeness, actual savings, or general optimizer superiority.",
+  "model_effect": {
+    "comparable_cases": 15,
+    "equal_case_mean_hafi_gain": "7/400",
+    "negative_hafi_gain_cases": 0,
+    "positive_hafi_gain_cases": 8,
+    "zero_hafi_gain_cases": 7
+  },
+  "paired_by_model": {
+    "extended": {
+      "cases_with_valid_pairs": 15,
+      "equal_case_mean_ga_minus_random_hafi": "-1/9000",
+      "hafi_pair_counts": {
+        "random_win": 20,
+        "tie": 430
+      },
+      "logical_pair_counts": {
+        "random_win": 20,
+        "tie": 430
+      }
+    },
+    "restricted": {
+      "cases_with_valid_pairs": 15,
+      "equal_case_mean_ga_minus_random_hafi": "0",
+      "hafi_pair_counts": {
+        "tie": 450
+      },
+      "logical_pair_counts": {
+        "tie": 450
+      }
+    }
+  },
+  "performance_actual_only": {
+    "ga": {
+      "actual_calls": 810,
+      "peak_rss_kib_max": 94408,
+      "peak_rss_kib_observations": 810,
+      "target_misses": 0,
+      "time_seconds_max": 0.6647848610000437,
+      "time_seconds_mean": 0.23232159233703928,
+      "time_seconds_median": 0.22429748249999193,
+      "timed_calls": 810
+    },
+    "random": {
+      "actual_calls": 810,
+      "peak_rss_kib_max": 94408,
+      "peak_rss_kib_observations": 810,
+      "target_misses": 0,
+      "time_seconds_max": 2.4433731100000387,
+      "time_seconds_mean": 1.0486977140283968,
+      "time_seconds_median": 0.9461335859999735,
+      "timed_calls": 810
+    }
+  },
+  "performance_note": "Uses each newly executed process once. H01 logical reuses have blank work/time/memory fields and add no performance observations. Whole-process peak RSS includes imports and is measured before export.",
+  "performance_target_seconds": 5,
+  "quality_aggregates": [
+    {
+      "arm": "ga",
+      "cases_with_successful_runs": 15,
+      "equal_case_means": {
+        "discretionary_min": "11/40",
+        "energy_gap_at_equal_hafi": "0",
+        "energy_kwh_day": "10647/5000",
+        "hafi": "119471/151200",
+        "hafi_floor": "23/60",
+        "hafi_gap": "0",
+        "jain_index": "115215232/160064775",
+        "normalized_gain_above_floor": "210589/319200",
+        "projected_cost_php": "95823/125"
+      },
+      "equal_profile_means": {
+        "discretionary_min": "41/144",
+        "energy_gap_at_equal_hafi": "0",
+        "energy_kwh_day": "34531/18000",
+        "hafi": "143551/181440",
+        "hafi_floor": "137/360",
+        "hafi_gap": "0",
+        "jain_index": "68855411/96038865",
+        "normalized_gain_above_floor": "761687/1149120",
+        "projected_cost_php": "34531/50"
+      },
+      "model": "restricted",
+      "planned_cases": 15,
+      "profile_case_means": {
+        "H01": {
+          "discretionary_min": "1/3",
+          "energy_gap_at_equal_hafi": "0",
+          "energy_kwh_day": "259/300",
+          "hafi": "43/54",
+          "hafi_floor": "11/30",
+          "hafi_gap": "0",
+          "jain_index": "26/37",
+          "normalized_gain_above_floor": "116/171",
+          "projected_cost_php": "1554/5"
+        },
+        "H02": {
+          "discretionary_min": "13/48",
+          "energy_gap_at_equal_hafi": "0",
+          "energy_kwh_day": "3049/1500",
+          "hafi": "767/960",
+          "hafi_floor": "2/5",
+          "hafi_gap": "0",
+          "jain_index": "187347/256360",
+          "normalized_gain_above_floor": "383/576",
+          "projected_cost_php": "18294/25"
+        },
+        "H03": {
+          "discretionary_min": "1/4",
+          "energy_gap_at_equal_hafi": "0",
+          "energy_kwh_day": "3431/1200",
+          "hafi": "523/672",
+          "hafi_floor": "3/8",
+          "hafi_gap": "0",
+          "jain_index": "74531/103896",
+          "normalized_gain_above_floor": "271/420",
+          "projected_cost_php": "10293/10"
+        }
+      }
+    },
+    {
+      "arm": "random",
+      "cases_with_successful_runs": 15,
+      "equal_case_means": {
+        "discretionary_min": "11/40",
+        "energy_gap_at_equal_hafi": "0",
+        "energy_kwh_day": "10647/5000",
+        "hafi": "119471/151200",
+        "hafi_floor": "23/60",
+        "hafi_gap": "0",
+        "jain_index": "115215232/160064775",
+        "normalized_gain_above_floor": "210589/319200",
+        "projected_cost_php": "95823/125"
+      },
+      "equal_profile_means": {
+        "discretionary_min": "41/144",
+        "energy_gap_at_equal_hafi": "0",
+        "energy_kwh_day": "34531/18000",
+        "hafi": "143551/181440",
+        "hafi_floor": "137/360",
+        "hafi_gap": "0",
+        "jain_index": "68855411/96038865",
+        "normalized_gain_above_floor": "761687/1149120",
+        "projected_cost_php": "34531/50"
+      },
+      "model": "restricted",
+      "planned_cases": 15,
+      "profile_case_means": {
+        "H01": {
+          "discretionary_min": "1/3",
+          "energy_gap_at_equal_hafi": "0",
+          "energy_kwh_day": "259/300",
+          "hafi": "43/54",
+          "hafi_floor": "11/30",
+          "hafi_gap": "0",
+          "jain_index": "26/37",
+          "normalized_gain_above_floor": "116/171",
+          "projected_cost_php": "1554/5"
+        },
+        "H02": {
+          "discretionary_min": "13/48",
+          "energy_gap_at_equal_hafi": "0",
+          "energy_kwh_day": "3049/1500",
+          "hafi": "767/960",
+          "hafi_floor": "2/5",
+          "hafi_gap": "0",
+          "jain_index": "187347/256360",
+          "normalized_gain_above_floor": "383/576",
+          "projected_cost_php": "18294/25"
+        },
+        "H03": {
+          "discretionary_min": "1/4",
+          "energy_gap_at_equal_hafi": "0",
+          "energy_kwh_day": "3431/1200",
+          "hafi": "523/672",
+          "hafi_floor": "3/8",
+          "hafi_gap": "0",
+          "jain_index": "74531/103896",
+          "normalized_gain_above_floor": "271/420",
+          "projected_cost_php": "10293/10"
+        }
+      }
+    },
+    {
+      "arm": "ga",
+      "cases_with_successful_runs": 15,
+      "equal_case_means": {
+        "discretionary_min": "7/25",
+        "energy_gap_at_equal_hafi": "0",
+        "energy_kwh_day": "169/80",
+        "hafi": "610501/756000",
+        "hafi_floor": "23/60",
+        "hafi_gap": "1/9000",
+        "jain_index": "2560820885708/3546030544875",
+        "normalized_gain_above_floor": "457469/665000",
+        "projected_cost_php": "1521/2"
+      },
+      "equal_profile_means": {
+        "discretionary_min": "13/45",
+        "energy_gap_at_equal_hafi": "0",
+        "energy_kwh_day": "13711/7200",
+        "hafi": "730901/907200",
+        "hafi_floor": "137/360",
+        "hafi_gap": "1/10800",
+        "jain_index": "1529590967629/2127618326925",
+        "normalized_gain_above_floor": "4929221/7182000",
+        "projected_cost_php": "13711/20"
+      },
+      "model": "extended",
+      "planned_cases": 15,
+      "profile_case_means": {
+        "H01": {
+          "discretionary_min": "1/3",
+          "energy_gap_at_equal_hafi": "0",
+          "energy_kwh_day": "259/300",
+          "hafi": "43/54",
+          "hafi_floor": "11/30",
+          "hafi_gap": "0",
+          "jain_index": "26/37",
+          "normalized_gain_above_floor": "116/171",
+          "projected_cost_php": "1554/5"
+        },
+        "H02": {
+          "discretionary_min": "1/4",
+          "energy_gap_at_equal_hafi": "0",
+          "energy_kwh_day": "2419/1200",
+          "hafi": "13/16",
+          "hafi_floor": "2/5",
+          "hafi_gap": "0",
+          "jain_index": "15343/21320",
+          "normalized_gain_above_floor": "11/16",
+          "projected_cost_php": "7257/10"
+        },
+        "H03": {
+          "discretionary_min": "17/60",
+          "energy_gap_at_equal_hafi": "0",
+          "energy_kwh_day": "2267/800",
+          "hafi": "81467/100800",
+          "hafi_floor": "3/8",
+          "hafi_gap": "1/3600",
+          "jain_index": "112615714451/153341861400",
+          "normalized_gain_above_floor": "43667/63000",
+          "projected_cost_php": "20403/20"
+        }
+      }
+    },
+    {
+      "arm": "random",
+      "cases_with_successful_runs": 15,
+      "equal_case_means": {
+        "discretionary_min": "41/150",
+        "energy_gap_at_equal_hafi": "0",
+        "energy_kwh_day": "169/80",
+        "hafi": "122117/151200",
+        "hafi_floor": "23/60",
+        "hafi_gap": "0",
+        "jain_index": "31586253073/43778154875",
+        "normalized_gain_above_floor": "823657/1197000",
+        "projected_cost_php": "1521/2"
+      },
+      "equal_profile_means": {
+        "discretionary_min": "17/60",
+        "energy_gap_at_equal_hafi": "0",
+        "energy_kwh_day": "13711/7200",
+        "hafi": "146197/181440",
+        "hafi_floor": "137/360",
+        "hafi_gap": "0",
+        "jain_index": "12579619541/17511261950",
+        "normalized_gain_above_floor": "986057/1436400",
+        "projected_cost_php": "13711/20"
+      },
+      "model": "extended",
+      "planned_cases": 15,
+      "profile_case_means": {
+        "H01": {
+          "discretionary_min": "1/3",
+          "energy_gap_at_equal_hafi": "0",
+          "energy_kwh_day": "259/300",
+          "hafi": "43/54",
+          "hafi_floor": "11/30",
+          "hafi_gap": "0",
+          "jain_index": "26/37",
+          "normalized_gain_above_floor": "116/171",
+          "projected_cost_php": "1554/5"
+        },
+        "H02": {
+          "discretionary_min": "1/4",
+          "energy_gap_at_equal_hafi": "0",
+          "energy_kwh_day": "2419/1200",
+          "hafi": "13/16",
+          "hafi_floor": "2/5",
+          "hafi_gap": "0",
+          "jain_index": "15343/21320",
+          "normalized_gain_above_floor": "11/16",
+          "projected_cost_php": "7257/10"
+        },
+        "H03": {
+          "discretionary_min": "4/15",
+          "energy_gap_at_equal_hafi": "0",
+          "energy_kwh_day": "2267/800",
+          "hafi": "1811/2240",
+          "hafi_floor": "3/8",
+          "hafi_gap": "0",
+          "jain_index": "33834191/46173400",
+          "normalized_gain_above_floor": "971/1400",
+          "projected_cost_php": "20403/20"
+        }
+      }
+    }
+  ],
+  "quantity_format": "Exact rational fields are numerator/denominator strings; decimal display/timing fields do not control decisions.",
+  "schema_version": "kuryentipid.v3.core-summary/1",
+  "scope": "Core model and evolutionary attribution only; sequential financial study deferred.",
+  "source_commit": "1bbf03d05443dde73bba120ad8dc9a2c9693edcc"
+}

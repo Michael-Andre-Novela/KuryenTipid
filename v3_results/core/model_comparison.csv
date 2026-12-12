@@ -1,0 +1,16 @@
+case_id,household_id,budget_level,capacity_regime,restricted_reference_status,extended_reference_status,restricted_hafi,extended_hafi,restricted_energy_kwh_day,extended_energy_kwh_day,extended_minus_restricted_hafi,energy_saving_at_equal_hafi,restricted_essential_status,restricted_minimum_energy_kwh,restricted_minimum_cost_php,restricted_shortfall_php,extended_essential_status,extended_minimum_energy_kwh,extended_minimum_cost_php,extended_shortfall_php
+h01-full_desired-none,H01,full_desired,none,COMPLETE,COMPLETE,1,1,211/200,211/200,0,0,FEASIBLE,627/1000,5643/25,0,FEASIBLE,627/1000,5643/25,0
+h01-moderate-none,H01,moderate,none,COMPLETE,COMPLETE,5/6,5/6,171/200,171/200,0,0,FEASIBLE,627/1000,5643/25,0,FEASIBLE,627/1000,5643/25,0
+h01-tight-none,H01,tight,none,COMPLETE,COMPLETE,5/9,5/9,17/25,17/25,0,0,FEASIBLE,627/1000,5643/25,0,FEASIBLE,627/1000,5643/25,0
+h02-full_desired-binding,H02,full_desired,binding,COMPLETE,COMPLETE,15/16,15/16,89/40,89/40,0,0,FEASIBLE,1667/1000,15003/25,0,FEASIBLE,1667/1000,15003/25,0
+h02-full_desired-loose,H02,full_desired,loose,COMPLETE,COMPLETE,1,1,467/200,229/100,0,9/200,FEASIBLE,1667/1000,15003/25,0,FEASIBLE,1667/1000,15003/25,0
+h02-moderate-binding,H02,moderate,binding,COMPLETE,COMPLETE,53/64,27/32,813/400,203/100,1/64,,FEASIBLE,1667/1000,15003/25,0,FEASIBLE,1667/1000,15003/25,0
+h02-moderate-loose,H02,moderate,loose,COMPLETE,COMPLETE,53/64,27/32,813/400,403/200,1/64,,FEASIBLE,1667/1000,15003/25,0,FEASIBLE,1667/1000,15003/25,0
+h02-tight-binding,H02,tight,binding,COMPLETE,COMPLETE,3/5,5/8,3571/2000,707/400,1/40,,FEASIBLE,1667/1000,15003/25,0,FEASIBLE,1667/1000,15003/25,0
+h02-tight-loose,H02,tight,loose,COMPLETE,COMPLETE,3/5,5/8,3571/2000,707/400,1/40,,FEASIBLE,1667/1000,15003/25,0,FEASIBLE,1667/1000,15003/25,0
+h03-full_desired-binding,H03,full_desired,binding,COMPLETE,COMPLETE,13/14,13/14,631/200,631/200,0,0,FEASIBLE,471/200,4239/5,0,FEASIBLE,471/200,4239/5,0
+h03-full_desired-loose,H03,full_desired,loose,COMPLETE,COMPLETE,1,1,653/200,25/8,0,7/50,FEASIBLE,471/200,4239/5,0,FEASIBLE,471/200,4239/5,0
+h03-moderate-binding,H03,moderate,binding,COMPLETE,COMPLETE,45/56,113/140,571/200,571/200,1/280,,FEASIBLE,471/200,4239/5,0,FEASIBLE,471/200,4239/5,0
+h03-moderate-loose,H03,moderate,loose,COMPLETE,COMPLETE,45/56,71/80,571/200,571/200,47/560,,FEASIBLE,471/200,4239/5,0,FEASIBLE,471/200,4239/5,0
+h03-tight-binding,H03,tight,binding,COMPLETE,COMPLETE,127/224,17/28,201/80,499/200,9/224,,FEASIBLE,471/200,4239/5,0,FEASIBLE,471/200,4239/5,0
+h03-tight-loose,H03,tight,loose,COMPLETE,COMPLETE,127/224,139/224,201/80,1007/400,3/56,,FEASIBLE,471/200,4239/5,0,FEASIBLE,471/200,4239/5,0
