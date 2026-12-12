@@ -62,11 +62,13 @@
     return category("Fixed load", dailyEnergy(total), entries, "No fixed electricity use entered.");
   }
 
-  function appendPlan(section, record) {
+  function appendPlan(section, record, {compact = false} = {}) {
     const {input, output} = record;
     const {summary} = output;
     if (output.status === "FEASIBLE") {
-      section.append(node("p", `${money(summary.projected_cost_php)} projected · ${(100 * summary.hafi).toFixed(2)}% activity fulfillment · ${dailyEnergy(summary.total_energy_kwh_day)} total`));
+      const cost = `${money(summary.projected_cost_php)} projected cost`;
+      section.append(node("p", compact ? cost :
+        `${cost} · ${(100 * summary.hafi).toFixed(2)}% activity fulfillment · ${dailyEnergy(summary.total_energy_kwh_day)} total`));
       for (const activity of summary.activity_hours_day) {
         const allocations = new Map();
         for (const method of summary.positive_method_allocations) {
@@ -109,7 +111,12 @@
     }
     if (record) {
       dashboard.replaceChildren(node("h2", "Latest saved plan"));
-      appendPlan(dashboard, record);
+      appendPlan(dashboard, record, {compact: true});
+      const actions = node("div", null, "form-actions");
+      const link = node("a", "View budget plan", "text-link");
+      link.href = "/v3/plan";
+      actions.append(link);
+      dashboard.append(actions);
     }
   }
 

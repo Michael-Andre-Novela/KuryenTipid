@@ -2,6 +2,7 @@
 
 const byId = id => document.getElementById(id);
 const form = byId("planner");
+const page = document.body.dataset.page;
 const statusLine = byId("status");
 const {storageKey, readRecords, applianceLabel, fixedAppliances, appendPlan} = window.KuryenTipidV3Results;
 let fixedLoads = [];
@@ -109,7 +110,13 @@ function renderFixedLoads() {
 }
 
 function renderForm() {
-  byId("budget").replaceChildren(...budgetFields.map(([key, label]) => field(scenario, key, label)));
+  const fields = page === "recovery" ? budgetFields.slice(1, 4) : budgetFields;
+  byId("budget").replaceChildren(...fields.map(([key, label]) => field(scenario, key, label)));
+  form.hidden = false;
+  if (page === "recovery") {
+    byId("shock").hidden = scenario.scenario_id !== "catalog-v3-alternatives";
+    return;
+  }
   const panels = sections.map(([key, title, fields, blank]) => {
     const section = node("section", null, "panel mb-20");
     section.id = `configuration-${key}`;
@@ -134,8 +141,6 @@ function renderForm() {
     return section;
   });
   byId("configuration").replaceChildren(renderFixedLoads(), ...panels);
-  byId("shock").hidden = scenario.scenario_id !== example.scenario_id;
-  form.hidden = false;
 }
 
 function renderPlan(record) {
@@ -167,6 +172,13 @@ function renderPlan(record) {
     }
     section.append(list.childElementCount ? list : node("p", "Daily appliance allocations stayed the same."));
   }
+  if (page !== "recovery" && record.input.remaining_days > 0) {
+    const actions = node("div", null, "form-actions");
+    const recovery = node("a", "Update this plan", "button button-secondary");
+    recovery.href = `/v3/recovery?plan=${encodeURIComponent(record.id)}`;
+    actions.append(recovery);
+    section.append(actions);
+  }
   container.replaceChildren(section);
 }
 
@@ -174,9 +186,9 @@ function loadRecord(record) {
   previous = record;
   scenario = structuredClone(record.input);
   fixedLoads = structuredClone(fixedAppliances(record));
-  renderForm();
+  if (page === "recovery") renderForm();
   renderPlan(record);
-  statusLine.textContent = "Saved plan opened.";
+  if (page === "saved") statusLine.textContent = "Saved plan opened.";
 }
 
 function renderHistory() {
@@ -187,7 +199,7 @@ function renderHistory() {
   byId("history").replaceChildren(...(actions.length ? actions : [node("p", "No saved plans yet.")]));
 }
 
-form.addEventListener("submit", async event => {
+form?.addEventListener("submit", async event => {
   event.preventDefault();
   if (busy) return;
   const input = structuredClone(scenario);
@@ -218,17 +230,21 @@ form.addEventListener("submit", async event => {
     const output = await response.json();
     if (!response.ok) throw new Error(output.error?.message || "Calculation failed.");
     const record = {id: crypto.randomUUID(), created: new Date().toISOString(), input, output, fixedAppliances: fixedApplianceSnapshot, previousId: previous?.id};
-    let message = "Plan saved in this browser.";
+    let persisted = false;
     try {
-      localStorage.setItem(storageKey, JSON.stringify([record, ...records]));
+      localStorage.setItem(storageKey, JSON.stringify([record, ...readRecords()]));
+      persisted = true;
     } catch {
-      message = "Plan calculated. Browser storage is unavailable or full.";
+      statusLine.textContent = "Plan calculated. Browser storage is unavailable or full.";
     }
     records.unshift(record);
     previous = record;
+    if (page === "setup" && persisted) {
+      window.location.assign(`/v3/plan?plan=${encodeURIComponent(record.id)}`);
+      return;
+    }
     renderPlan(record);
-    renderHistory();
-    statusLine.textContent = message;
+    if (persisted) statusLine.textContent = "Updated plan saved in this browser.";
   } catch (error) {
     statusLine.textContent = error.message;
   } finally {
@@ -237,7 +253,7 @@ form.addEventListener("submit", async event => {
   }
 });
 
-byId("example").addEventListener("click", () => {
+byId("example")?.addEventListener("click", () => {
   if (busy) return;
   scenario = structuredClone(example);
   fixedLoads = fixedAppliances({input: example});
@@ -246,7 +262,7 @@ byId("example").addEventListener("click", () => {
   renderForm();
   statusLine.textContent = "Example loaded. The refrigerator is included in fixed daily consumption.";
 });
-byId("shock").addEventListener("click", () => {
+byId("shock")?.addEventListener("click", () => {
   if (busy) return;
   scenario.incurred_php = "460.40";
   scenario.remaining_days = 10;
@@ -257,19 +273,40 @@ byId("shock").addEventListener("click", () => {
 
 async function initialize() {
   try {
+    records = readRecords();
+  } catch {
+    statusLine.textContent = "Saved plans could not be opened.";
+  }
+
+  if (page === "saved") {
+    renderHistory();
+    return;
+  }
+  if (page === "plan" || page === "recovery") {
+    const planId = new URLSearchParams(window.location.search).get("plan");
+    const record = planId ? records.find(item => item.id === planId) : records[0];
+    if (record && (page === "plan" || record.input.remaining_days > 0)) {
+      loadRecord(record);
+    } else {
+      const section = node("section", null, "panel");
+      const message = record ? "This billing cycle is complete." : "There is no saved plan to open.";
+      section.append(node("h2", message));
+      const action = node("a", "Set up a new plan", "button button-primary");
+      action.href = "/v3";
+      section.append(action);
+      byId("result").replaceChildren(section);
+    }
+    return;
+  }
+
+  try {
     const response = await fetch("/api/v3/example");
     if (!response.ok) throw new Error("The six-appliance example could not be loaded.");
     example = await response.json();
-    try {
-      records = readRecords();
-    } catch {
-      statusLine.textContent = "Saved plans could not be opened.";
-    }
     scenario = structuredClone(example);
     fixedLoads = fixedAppliances({input: example});
     byId("example").disabled = false;
     renderForm();
-    renderHistory();
   } catch (error) {
     statusLine.textContent = error.message;
   }

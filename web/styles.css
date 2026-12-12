@@ -132,3 +132,7 @@
   gap: 8px 18px;
 }
 .v3-navigation a[aria-current="page"] { color: var(--ink); }
+
+.v3-planner .topbar { height: auto; min-height: 65px; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+.v3-planner .theme-toggle { flex-shrink: 0; }
+.v3-planner #status:empty { display: none; }

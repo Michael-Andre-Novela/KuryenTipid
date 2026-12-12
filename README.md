@@ -8,9 +8,9 @@ KuryenTipid allocates daily electricity-dependent activity durations under a hou
 
 ## V3 appliance planner
 
-Start the local web application with `python app.py` after installing `requirements.txt`. Open `http://127.0.0.1:8000` for the V3 dashboard and select **Appliance planner** to calculate a plan. The dashboard shows the latest plan saved in the current browser. Edit appliances, daily activity needs and approved appliance choices. Each choice refers to one activity ID and one appliance ID.
+Start the local web application with `python app.py` after installing `requirements.txt`. Open `http://127.0.0.1:8000` for the V3 dashboard and select **Household setup** to calculate a plan. The dashboard shows the latest plan saved in the current browser. Edit appliances, daily activity needs and approved appliance choices. Each choice refers to one activity ID and one appliance ID.
 
-To reproduce the [Step 4 catalog demonstration](docs/v3/STEP4_RESULTS.md#six-appliance-example), calculate the loaded six-appliance example, select **Enter the example’s day 20 expense shock**, and calculate again. The first plan uses four fan hours and half an AC hour at a projected PHP 593.10. The revised plan keeps four fan hours and removes AC use at a projected PHP 630.20 after both expenses. The history saves inputs and results in the current browser and lets you reopen each plan.
+To reproduce the [Step 4 catalog demonstration](docs/v3/STEP4_RESULTS.md#six-appliance-example), calculate the loaded six-appliance example, then open **Adaptive recovery**, select **Enter the example’s day 20 expense shock**, and recalculate. The first plan uses four fan hours and half an AC hour at a projected PHP 593.10. The revised plan keeps four fan hours and removes AC use at a projected PHP 630.20 after both expenses. **Saved work** lets you reopen inputs and results saved in the current browser. The V3 interface lives in `web/v3/`.
 
 ## V3 step 3 completed — core household experiments
 

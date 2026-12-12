@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block scripts %}
+<script src="/v3/results.js" defer></script>
+<script src="/v3/planner.js" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>{{ title }}</h1>
+  <a class="button button-secondary" href="/v3">Set up household</a>
+</div>
+{% if page == 'saved' %}
+<section class="panel" aria-labelledby="history-title">
+  <h2 id="history-title">Saved plans</h2>
+  <p class="panel-subtitle">Open a plan saved in this browser to see its original results.</p>
+  <div class="form-actions" id="history"></div>
+</section>
+{% endif %}
+<p id="status" class="pending-indicator" role="status"></p>
+<div id="result"></div>
+{% endblock %}

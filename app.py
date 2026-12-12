@@ -15,7 +15,7 @@ import tempfile
 import weakref
 from pathlib import Path
 
-from flask import Flask, abort, jsonify, request, send_from_directory
+from flask import Flask, abort, jsonify, render_template, request, send_from_directory
 from werkzeug.exceptions import BadRequest, HTTPException
 
 import run_ga_study_v2 as engine
@@ -29,7 +29,7 @@ from kuryentipid_v3.search_cli import _summary as v3_summary
 ROOT = Path(__file__).resolve().parent
 WEB_ROOT = ROOT / "web"
 MAX_REQUEST_BYTES = 64 * 1024
-STATIC_ASSETS = frozenset({"index.html", "styles.css", "app.js", "api.js", "demo-data.js", "v3.js", "v3-results.js", "theme.js"})
+STATIC_ASSETS = frozenset({"index.html", "styles.css", "app.js", "api.js", "demo-data.js", "theme.js"})
 
 
 class ApiProblem(Exception):
@@ -43,7 +43,7 @@ class ApiProblem(Exception):
 
 def create_app(testing: bool = False, database_path: str | Path | None = None) -> Flask:
     """Create a same-origin app; testing defaults never use the household store."""
-    app = Flask(__name__, static_folder=None)
+    app = Flask(__name__, static_folder=None, template_folder=str(WEB_ROOT / "v3"))
     temporary_database = None
     if database_path is None:
         if testing:
@@ -293,9 +293,38 @@ def create_app(testing: bool = False, database_path: str | Path | None = None) -
     def recalculate_plan():
         return calculate_response(recalculate=True)
 
-    @app.get("/v3")
-    def v3_page():
-        return send_from_directory(WEB_ROOT, "v3.html", max_age=0)
+    navigation = (
+        ("overview", "Overview", "/"),
+        ("setup", "Household setup", "/v3"),
+        ("plan", "Budget plan", "/v3/plan"),
+        ("recovery", "Adaptive recovery", "/v3/recovery"),
+        ("saved", "Saved work", "/v3/saved"),
+        ("research", "Research notes", "/v3/research"),
+    )
+    templates = {
+        "overview": "dashboard.html", "setup": "planner.html",
+        "plan": "records.html", "recovery": "planner.html",
+        "saved": "records.html", "research": "research.html",
+    }
+
+    def v3_page(page: str):
+        title = next(label for key, label, _ in navigation if key == page)
+        return render_template(
+            templates[page], title=title, page=page, navigation=navigation,
+            source="https://github.com/Michael-Andre-Novela/KuryenTipid/blob/main/docs/v3",
+        )
+
+    for page, _, path in navigation:
+        app.add_url_rule(path, endpoint=f"v3_{page}", view_func=v3_page,
+                         defaults={"page": page}, methods=["GET"])
+
+    @app.get("/v3/planner.js")
+    def v3_planner_asset():
+        return send_from_directory(WEB_ROOT / "v3", "planner.js", max_age=0)
+
+    @app.get("/v3/results.js")
+    def v3_results_asset():
+        return send_from_directory(WEB_ROOT / "v3", "results.js", max_age=0)
 
     @app.get("/api/v3/example")
     def v3_example():
@@ -312,10 +341,6 @@ def create_app(testing: bool = False, database_path: str | Path | None = None) -
         if result.status == "COMPUTATION_FAILURE":
             return error_response("SOLVER_ERROR", "The planner could not verify a result.", 500)
         return jsonify(status=result.status, summary=v3_summary(scenario, result))
-
-    @app.get("/")
-    def index():
-        return send_from_directory(WEB_ROOT, "v3-dashboard.html", max_age=0)
 
     @app.get("/legacy")
     def legacy_index():

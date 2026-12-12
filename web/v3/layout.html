@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · KuryenTipid V3</title>
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  {% block scripts %}{% endblock %}
+</head>
+<body class="v3-planner" data-page="{{ page }}">
+  <header class="topbar">
+    <nav class="v3-navigation" aria-label="Main navigation">
+      {% for id, label, path in navigation %}
+      <a class="text-link" href="{{ path }}"{% if id == page %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <button class="button button-secondary theme-toggle" type="button" id="theme-toggle" aria-pressed="false" hidden>Dark mode</button>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

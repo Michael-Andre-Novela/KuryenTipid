@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+{% block scripts %}
+<script src="/v3/results.js" defer></script>
+<script src="/v3/planner.js" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>{{ title }}</h1>
+    <p class="page-description">{% if page == 'setup' %}Enter your budget, activities, and the appliances you can use for each activity.{% else %}Update costs and days remaining to compare a revised plan with your starting plan.{% endif %}</p>
+  </div>
+  {% if page == 'setup' %}<button class="button button-secondary" type="button" id="example" disabled>Load six-appliance example</button>{% endif %}
+</div>
+<form id="planner" hidden>
+  <section class="panel mb-20" aria-labelledby="budget-title">
+    <h2 id="budget-title">Electricity budget</h2>
+    <div class="form-grid" id="budget"></div>
+    {% if page == 'recovery' %}
+    <div class="form-actions"><button class="button button-secondary" type="button" id="shock" hidden>Enter the example’s day 20 expense shock</button></div>
+    {% endif %}
+  </section>
+  {% if page == 'setup' %}<div id="configuration"></div>{% endif %}
+  <button class="button button-primary" type="submit">{{ 'Calculate and save plan' if page == 'setup' else 'Recalculate and compare' }}</button>
+</form>
+<p id="status" class="pending-indicator" role="status"></p>
+<div id="result"></div>
+{% endblock %}
