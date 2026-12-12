@@ -12,7 +12,7 @@ KuryenTipid allocates daily electricity-dependent activity durations under a hou
 
 All **1,620 executions** produced feasible plans. The GA improved on its initial population in 93 of 810 runs and reached the exact objective in **790 of 810**. The paired no-evolution control reached it in all 810. The GA used fewer decoder calls and less time on average. The extended appliance model raised attainable HAFI in eight of 15 cases and reduced energy at equal HAFI in two more.
 
-The public run directory contains H01 and H02. The 12 compressed H03 files and full audit manifest are in the separate `KuryenTipid_V3_H03_Records.zip` supplement. See the [verification instructions](docs/v3/STEP3_RESULTS.md#verify-the-published-records) for a fresh run or for checking the original records. Sequential financial experiments and V3 web integration remain pending.
+All 27 scenario archives and their [file hashes](v3_results/core/artifact_manifest.json) are included. See the [verification instructions](docs/v3/STEP3_RESULTS.md#verify-the-published-records) for a fresh run or for checking the original records. Sequential financial experiments and V3 web integration remain pending.
 
 ## V3 step 2 completed — GA, repair and contribution records
 

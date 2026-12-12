@@ -120,7 +120,7 @@ The [frozen plan](CORE_RUN_PLAN.md) and [input manifest](../../inputs/v3/core_ma
 | How much did each stage contribute? | [Actual runs](../../v3_results/core/actual_runs.csv), [paired outcomes](../../v3_results/core/paired_runs.csv) and [compressed records](../../v3_results/core/runs) |
 | Which observations were reused? | [Logical labels](../../v3_results/core/logical_runs.csv) and [execution counts](../../v3_results/core/execution_counts.json) |
 | Which results vary by seed or profile? | [Cell summaries](../../v3_results/core/cell_summary.csv) and [aggregate results](../../v3_results/core/overview.json) |
-| How were the results checked? | [Allocation audit](../../v3_results/core/verification.json), [method enumeration](../../v3_results/core/method_check.json) and the complete supplement's file hashes |
+| How were the results checked? | [Allocation audit](../../v3_results/core/verification.json), [method enumeration](../../v3_results/core/method_check.json) and [file hashes](../../v3_results/core/artifact_manifest.json) |
 
 The reference calculation visited 109,809 activity-total vectors and assigned appliances using the flow decoder. A separate [method check](../../tools/check_v3_core.py) directly enumerated 310,527 method allocations after activity bounds and before shared capacity limits. It imports no planner code. All 27 scenarios agreed on minimum essential energy and cost, physical and affordable vector counts, optimal objective, the reported best duration vector's optimality and the number of optimal duration vectors. This supplemental check took place after the experiment design was frozen and supplied no search inputs.
 
@@ -128,9 +128,7 @@ The audit recomputes allocation feasibility and arithmetic, checks generation re
 
 ### Verify the published records
 
-The public archive includes the H01 and H02 run files. The separate `KuryenTipid_V3_H03_Records.zip` supplement contains the 12 H03 run files and complete `v3_results/core/artifact_manifest.json`. Extract the supplement at the repository root in a fresh checkout, replacing the checkpoint manifest. Preserve original file line endings for hash checks. The first command also works without the supplement. The second requires all 27 run files. Without the supplement, use the fresh execution instructions below to generate a complete new set of results.
-
-Run from the repository root with Python 3.12.16. The research scripts use the standard library.
+The repository includes all 27 compressed run files. Preserve original file line endings for hash checks. Run from the repository root with Python 3.12.16. The research scripts use the standard library.
 
 ```bash
 python tools/check_v3_core.py
