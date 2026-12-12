@@ -40,7 +40,7 @@
     const heading = node("summary", null, "v3-activity-heading");
     const chevron = node("span", null, "activity-chevron");
     chevron.setAttribute("aria-hidden", "true");
-    heading.append(node("strong", label), node("span", total), chevron);
+    heading.append(node("strong", label.charAt(0).toUpperCase() + label.slice(1)), node("span", total), chevron);
     const appliances = node("div", null, "activity-appliances");
     const list = node("ul");
     for (const [label, value] of entries) {
@@ -66,9 +66,24 @@
     const {input, output} = record;
     const {summary} = output;
     if (output.status === "FEASIBLE") {
-      const cost = `${money(summary.projected_cost_php)} projected cost`;
-      section.append(node("p", compact ? cost :
-        `${cost} · ${(100 * summary.hafi).toFixed(2)}% activity fulfillment · ${dailyEnergy(summary.total_energy_kwh_day)} total`));
+      const cost = money(summary.projected_cost_php);
+      if (compact) {
+        section.append(node("strong", cost, "overview-cost"), node("h3", "Daily activities"));
+      } else {
+        const grid = node("div", null, "stats-grid");
+        for (const [label, value] of [
+          ["Projected cost", cost],
+          ["Activity fulfillment", (100 * summary.hafi).toFixed(2) + "%"],
+          ["Daily energy", dailyEnergy(summary.total_energy_kwh_day)],
+        ]) {
+          const card = node("div", null, "stat-card");
+          card.append(node("div", label, "stat-heading"), node("strong", value, "stat-number"));
+          grid.append(card);
+        }
+        section.append(grid);
+        section.append(node("p", "Budget " + money(input.budget_php) + " · Spent " + money(input.incurred_php)
+          + " · " + input.remaining_days + " days left at " + input.rate_php_per_kwh + " ₱/kWh"));
+      }
       for (const activity of summary.activity_hours_day) {
         const allocations = new Map();
         for (const method of summary.positive_method_allocations) {
@@ -110,7 +125,7 @@
       dashboard.replaceChildren(node("h2", "Saved plans are unavailable in this browser."));
     }
     if (record) {
-      dashboard.replaceChildren(node("h2", "Latest saved plan"));
+      dashboard.replaceChildren(node("h2", record.output.status === "FEASIBLE" ? "Projected cycle cost" : "Latest plan"));
       appendPlan(dashboard, record, {compact: true});
       const actions = node("div", null, "form-actions");
       const link = node("a", "View budget plan", "text-link");

@@ -49,9 +49,28 @@ function button(text, action) {
   return element;
 }
 
+function populateChoices(select, value) {
+  const key = select.dataset.reference;
+  const rows = key === "activity_id" ? scenario.activities : scenario.appliances;
+  select.replaceChildren(new Option("Select…", ""));
+  for (const row of rows) {
+    if (row[key]) select.add(new Option(name(row[key]), row[key]));
+  }
+  select.value = value;
+}
+
 function field(record, key, label) {
   const wrapper = node("label", null, "field");
   wrapper.append(node("span", label));
+  if (record.method_id !== undefined && ["activity_id", "appliance_id"].includes(key)) {
+    const select = node("select");
+    select.required = true;
+    select.dataset.reference = key;
+    populateChoices(select, record[key]);
+    select.onchange = () => { record[key] = select.value; };
+    wrapper.append(select);
+    return wrapper;
+  }
   const input = node("input");
   const value = record[key];
   if (typeof value === "boolean") {
@@ -67,6 +86,15 @@ function field(record, key, label) {
     }
   }
   input.addEventListener("input", () => {
+    if (record.method_id === undefined && key.endsWith("_id")) {
+      const linked = scenario.methods.filter(method => record[key] && method[key] === record[key]);
+      for (const method of linked) method[key] = input.value;
+      record[key] = input.value;
+      document.querySelectorAll("select[data-reference=" + key + "]").forEach((select, index) => {
+        populateChoices(select, scenario.methods[index][key]);
+      });
+      return;
+    }
     record[key] = typeof value === "boolean" ? input.checked :
       typeof value === "number" ? Number(input.value) : input.value;
   });
@@ -121,18 +149,22 @@ function renderForm() {
     const section = node("section", null, "panel mb-20");
     section.id = `configuration-${key}`;
     section.append(node("h2", title));
-    if (key === "methods") section.append(node("p", "Use the same activity ID on each appliance choice that can serve that activity.", "panel-subtitle"));
+    if (key === "methods") section.append(node("p", "Choose one activity and appliance per row. Removing either also removes its linked choices.", "panel-subtitle"));
     scenario[key].forEach((row, index) => {
       const group = node("fieldset", null, "form-grid mb-20");
       group.append(node("legend", `${title} · ${index + 1}`));
       group.append(...fields.map(([key, label]) => field(row, key, label)));
       group.append(button("Remove", () => {
+        if (key !== "methods") {
+          const id = fields[0][0];
+          if (row[id]) scenario.methods = scenario.methods.filter(method => method[id] !== row[id]);
+        }
         scenario[key].splice(index, 1);
         renderForm();
       }));
       section.append(group);
     });
-    section.append(button("Add row", () => {
+    section.append(button({activities:"Add activity", appliances:"Add appliance", methods:"Add choice"}[key], () => {
       scenario[key].push(blank());
       renderForm();
       const added = byId(`configuration-${key}`).querySelectorAll("fieldset");
@@ -239,7 +271,7 @@ form?.addEventListener("submit", async event => {
     }
     records.unshift(record);
     previous = record;
-    if (page === "setup" && persisted) {
+    if (persisted) {
       window.location.assign(`/v3/plan?plan=${encodeURIComponent(record.id)}`);
       return;
     }
@@ -284,6 +316,17 @@ async function initialize() {
   }
   if (page === "plan" || page === "recovery") {
     const planId = new URLSearchParams(window.location.search).get("plan");
+    if (page === "recovery" && records.length) {
+      const label = node("label", null, "field mb-20");
+      const select = node("select");
+      for (const item of records) {
+        select.add(new Option(new Date(item.created).toLocaleString() + " · " + item.input.remaining_days + " days left", item.id));
+      }
+      select.value = planId || records[0].id;
+      select.onchange = () => location.assign("/v3/recovery?plan=" + encodeURIComponent(select.value));
+      label.append(node("span", "Starting plan"), select);
+      form.before(label);
+    }
     const record = planId ? records.find(item => item.id === planId) : records[0];
     if (record && (page === "plan" || record.input.remaining_days > 0)) {
       loadRecord(record);
