@@ -2,11 +2,17 @@
 {% block scripts %}<script src="/v3/results.js" defer></script>{% endblock %}
 {% block content %}
 <div class="page-heading">
-  <h1>Your energy plan</h1>
+  <div>
+    <p class="eyebrow">LESS GUESSWORK. MORE EVERYDAY LIVING.</p>
+    <h1>Your household, within budget.</h1>
+    <p class="page-description">Review your daily activity plan and where your electricity budget goes.</p>
+  </div>
   <a class="button button-primary" href="/v3">Household setup</a>
 </div>
-<section class="panel" id="v3-latest-plan">
+<div id="v3-latest-plan">
+<section class="panel">
   <h2>No plan yet</h2>
   <p class="panel-subtitle">Set up your household and calculate a plan to see it here.</p>
 </section>
+</div>
 {% endblock %}
