@@ -1,0 +1,482 @@
+{
+  "inputs": {
+    "H01": {
+      "activities": [
+        {
+          "activity_id": "cooling",
+          "desired_hours": "8",
+          "essential_hours": "4"
+        },
+        {
+          "activity_id": "entertainment",
+          "desired_hours": "3",
+          "essential_hours": "0"
+        },
+        {
+          "activity_id": "lighting",
+          "desired_hours": "5",
+          "essential_hours": "3"
+        }
+      ],
+      "appliances": [
+        {
+          "appliance_id": "fan",
+          "available_hours_per_unit": "12",
+          "physical_unit_ids": [
+            "h01-fan-1"
+          ],
+          "quantity": 1,
+          "reserved_device_hours": "0"
+        },
+        {
+          "appliance_id": "led",
+          "available_hours_per_unit": "8",
+          "physical_unit_ids": [
+            "h01-led-1"
+          ],
+          "quantity": 1,
+          "reserved_device_hours": "0"
+        },
+        {
+          "appliance_id": "tv",
+          "available_hours_per_unit": "5",
+          "physical_unit_ids": [
+            "h01-tv-1"
+          ],
+          "quantity": 1,
+          "reserved_device_hours": "0"
+        }
+      ],
+      "budget_php": "310.46",
+      "committed_energy_kwh_day": "0",
+      "fixed_energy_kwh_day": "0.4",
+      "incurred_php": "0",
+      "methods": [
+        {
+          "activity_id": "cooling",
+          "appliance_id": "fan",
+          "approved": true,
+          "average_watts": "50",
+          "max_hours_day": "12",
+          "method_id": "fan_50w"
+        },
+        {
+          "activity_id": "lighting",
+          "appliance_id": "led",
+          "approved": true,
+          "average_watts": "9",
+          "max_hours_day": "8",
+          "method_id": "led_9w"
+        },
+        {
+          "activity_id": "entertainment",
+          "appliance_id": "tv",
+          "approved": true,
+          "average_watts": "70",
+          "max_hours_day": "5",
+          "method_id": "tv_70w"
+        }
+      ],
+      "model_version": "kuryentipid.v3.aggregate/1",
+      "provenance": "Synthetic H01 core scenario from the frozen V3 protocol. Budget, power, duration and fixed-energy anchors are archived illustrative assumptions, not measurements. Laptop entertainment approval and aggregate capacity regime 'none' are predeclared experimental assumptions. No physical devices are added; fixed consumption is outside HAFI.",
+      "rate_php_per_kwh": "12",
+      "remaining_days": 30,
+      "scenario_id": "h01-moderate-none",
+      "schema_version": "kuryentipid.v3.input/1"
+    },
+    "H02": {
+      "activities": [
+        {
+          "activity_id": "cooling",
+          "desired_hours": "8",
+          "essential_hours": "4"
+        },
+        {
+          "activity_id": "entertainment",
+          "desired_hours": "3",
+          "essential_hours": "0"
+        },
+        {
+          "activity_id": "lighting",
+          "desired_hours": "5",
+          "essential_hours": "3"
+        },
+        {
+          "activity_id": "study",
+          "desired_hours": "8",
+          "essential_hours": "4"
+        }
+      ],
+      "appliances": [
+        {
+          "appliance_id": "fan",
+          "available_hours_per_unit": "12",
+          "physical_unit_ids": [
+            "h02-fan-1"
+          ],
+          "quantity": 1,
+          "reserved_device_hours": "0"
+        },
+        {
+          "appliance_id": "laptop",
+          "available_hours_per_unit": "6",
+          "physical_unit_ids": [
+            "h02-laptop-1"
+          ],
+          "quantity": 1,
+          "reserved_device_hours": "0"
+        },
+        {
+          "appliance_id": "led",
+          "available_hours_per_unit": "8",
+          "physical_unit_ids": [
+            "h02-led-1"
+          ],
+          "quantity": 1,
+          "reserved_device_hours": "0"
+        },
+        {
+          "appliance_id": "tv",
+          "available_hours_per_unit": "5",
+          "physical_unit_ids": [
+            "h02-tv-1"
+          ],
+          "quantity": 1,
+          "reserved_device_hours": "0"
+        }
+      ],
+      "budget_php": "732.38",
+      "committed_energy_kwh_day": "0",
+      "fixed_energy_kwh_day": "1.2",
+      "incurred_php": "0",
+      "methods": [
+        {
+          "activity_id": "entertainment",
+          "appliance_id": "laptop",
+          "approved": true,
+          "average_watts": "55",
+          "max_hours_day": "3",
+          "method_id": "entertainment_laptop"
+        },
+        {
+          "activity_id": "cooling",
+          "appliance_id": "fan",
+          "approved": true,
+          "average_watts": "55",
+          "max_hours_day": "12",
+          "method_id": "fan_55w"
+        },
+        {
+          "activity_id": "study",
+          "appliance_id": "laptop",
+          "approved": true,
+          "average_watts": "55",
+          "max_hours_day": "10",
+          "method_id": "laptop_55w"
+        },
+        {
+          "activity_id": "lighting",
+          "appliance_id": "led",
+          "approved": true,
+          "average_watts": "9",
+          "max_hours_day": "8",
+          "method_id": "led_9w"
+        },
+        {
+          "activity_id": "entertainment",
+          "appliance_id": "tv",
+          "approved": true,
+          "average_watts": "70",
+          "max_hours_day": "5",
+          "method_id": "tv_70w"
+        }
+      ],
+      "model_version": "kuryentipid.v3.aggregate/1",
+      "provenance": "Synthetic H02 core scenario from the frozen V3 protocol. Budget, power, duration and fixed-energy anchors are archived illustrative assumptions, not measurements. Laptop entertainment approval and aggregate capacity regime 'binding' are predeclared experimental assumptions. No physical devices are added; fixed consumption is outside HAFI.",
+      "rate_php_per_kwh": "12",
+      "remaining_days": 30,
+      "scenario_id": "h02-moderate-binding-extended",
+      "schema_version": "kuryentipid.v3.input/1"
+    },
+    "H03": {
+      "activities": [
+        {
+          "activity_id": "cooling",
+          "desired_hours": "10",
+          "essential_hours": "5"
+        },
+        {
+          "activity_id": "entertainment",
+          "desired_hours": "4",
+          "essential_hours": "0"
+        },
+        {
+          "activity_id": "lighting",
+          "desired_hours": "7",
+          "essential_hours": "4"
+        },
+        {
+          "activity_id": "study_work",
+          "desired_hours": "7",
+          "essential_hours": "3"
+        }
+      ],
+      "appliances": [
+        {
+          "appliance_id": "fan",
+          "available_hours_per_unit": "14",
+          "physical_unit_ids": [
+            "h03-fan-1"
+          ],
+          "quantity": 1,
+          "reserved_device_hours": "0"
+        },
+        {
+          "appliance_id": "laptop",
+          "available_hours_per_unit": "5",
+          "physical_unit_ids": [
+            "h03-laptop-1"
+          ],
+          "quantity": 1,
+          "reserved_device_hours": "0"
+        },
+        {
+          "appliance_id": "led",
+          "available_hours_per_unit": "10",
+          "physical_unit_ids": [
+            "h03-led-1"
+          ],
+          "quantity": 1,
+          "reserved_device_hours": "0"
+        },
+        {
+          "appliance_id": "tv",
+          "available_hours_per_unit": "6",
+          "physical_unit_ids": [
+            "h03-tv-1"
+          ],
+          "quantity": 1,
+          "reserved_device_hours": "0"
+        }
+      ],
+      "budget_php": "1027.98",
+      "committed_energy_kwh_day": "0",
+      "fixed_energy_kwh_day": "1.85",
+      "incurred_php": "0",
+      "methods": [
+        {
+          "activity_id": "entertainment",
+          "appliance_id": "laptop",
+          "approved": true,
+          "average_watts": "55",
+          "max_hours_day": "4",
+          "method_id": "entertainment_laptop"
+        },
+        {
+          "activity_id": "cooling",
+          "appliance_id": "fan",
+          "approved": true,
+          "average_watts": "60",
+          "max_hours_day": "14",
+          "method_id": "fan_60w"
+        },
+        {
+          "activity_id": "study_work",
+          "appliance_id": "laptop",
+          "approved": true,
+          "average_watts": "55",
+          "max_hours_day": "10",
+          "method_id": "laptop_55w"
+        },
+        {
+          "activity_id": "lighting",
+          "appliance_id": "led",
+          "approved": true,
+          "average_watts": "10",
+          "max_hours_day": "10",
+          "method_id": "led_10w"
+        },
+        {
+          "activity_id": "entertainment",
+          "appliance_id": "tv",
+          "approved": true,
+          "average_watts": "90",
+          "max_hours_day": "6",
+          "method_id": "tv_90w"
+        }
+      ],
+      "model_version": "kuryentipid.v3.aggregate/1",
+      "provenance": "Synthetic H03 core scenario from the frozen V3 protocol. Budget, power, duration and fixed-energy anchors are archived illustrative assumptions, not measurements. Laptop entertainment approval and aggregate capacity regime 'binding' are predeclared experimental assumptions. No physical devices are added; fixed consumption is outside HAFI.",
+      "rate_php_per_kwh": "12",
+      "remaining_days": 30,
+      "scenario_id": "h03-moderate-binding-extended",
+      "schema_version": "kuryentipid.v3.input/1"
+    },
+    "catalog": {
+      "schema_version": "kuryentipid.v3.input/1",
+      "scenario_id": "catalog-v3-alternatives",
+      "provenance": "Catalog model ratings treated as constant input estimates. Usage, budget and rate are assumed. Refrigerator daily energy is a catalog figure.",
+      "budget_php": "650",
+      "incurred_php": "0",
+      "remaining_days": 30,
+      "rate_php_per_kwh": "12",
+      "fixed_energy_kwh_day": "0.54",
+      "committed_energy_kwh_day": "0",
+      "activities": [
+        {
+          "activity_id": "cooling",
+          "essential_hours": "4",
+          "desired_hours": "8"
+        },
+        {
+          "activity_id": "lighting",
+          "essential_hours": "3",
+          "desired_hours": "5"
+        },
+        {
+          "activity_id": "entertainment",
+          "essential_hours": "0",
+          "desired_hours": "3"
+        },
+        {
+          "activity_id": "rice_cooking",
+          "essential_hours": "0.5",
+          "desired_hours": "1"
+        }
+      ],
+      "appliances": [
+        {
+          "appliance_id": "fan",
+          "quantity": 1,
+          "available_hours_per_unit": "4",
+          "reserved_device_hours": "0",
+          "physical_unit_ids": [
+            "fan-1"
+          ]
+        },
+        {
+          "appliance_id": "led",
+          "quantity": 1,
+          "available_hours_per_unit": "8",
+          "reserved_device_hours": "0",
+          "physical_unit_ids": [
+            "led-1"
+          ]
+        },
+        {
+          "appliance_id": "tv",
+          "quantity": 1,
+          "available_hours_per_unit": "5",
+          "reserved_device_hours": "0",
+          "physical_unit_ids": [
+            "tv-1"
+          ]
+        },
+        {
+          "appliance_id": "aircon",
+          "quantity": 1,
+          "available_hours_per_unit": "4",
+          "reserved_device_hours": "0",
+          "physical_unit_ids": [
+            "aircon-1"
+          ]
+        },
+        {
+          "appliance_id": "rice_cooker",
+          "quantity": 1,
+          "available_hours_per_unit": "1",
+          "reserved_device_hours": "0",
+          "physical_unit_ids": [
+            "rice-cooker-1"
+          ]
+        }
+      ],
+      "methods": [
+        {
+          "method_id": "cooling_fan",
+          "activity_id": "cooling",
+          "appliance_id": "fan",
+          "approved": true,
+          "max_hours_day": "12",
+          "average_watts": "55"
+        },
+        {
+          "method_id": "lighting_led",
+          "activity_id": "lighting",
+          "appliance_id": "led",
+          "approved": true,
+          "max_hours_day": "8",
+          "average_watts": "9"
+        },
+        {
+          "method_id": "entertainment_tv",
+          "activity_id": "entertainment",
+          "appliance_id": "tv",
+          "approved": true,
+          "max_hours_day": "5",
+          "average_watts": "70"
+        },
+        {
+          "method_id": "cooling_aircon",
+          "activity_id": "cooling",
+          "appliance_id": "aircon",
+          "approved": true,
+          "max_hours_day": "4",
+          "average_watts": "465"
+        },
+        {
+          "method_id": "cook_rice",
+          "activity_id": "rice_cooking",
+          "appliance_id": "rice_cooker",
+          "approved": true,
+          "max_hours_day": "1",
+          "average_watts": "400"
+        }
+      ]
+    }
+  },
+  "cycle_days": 30,
+  "checkpoints": [
+    0,
+    10,
+    20
+  ],
+  "core_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "catalog_seeds": [
+    0
+  ],
+  "paths": [
+    "control",
+    "rate",
+    "expense"
+  ],
+  "policies": {
+    "static": [
+      0
+    ],
+    "once": [
+      0,
+      10
+    ],
+    "repeated": [
+      0,
+      10,
+      20
+    ]
+  },
+  "rate_multiplier_day_10": "1.2",
+  "rate_multiplier_day_20": "1",
+  "expense_fraction_at_days_10_and_20": "0.05",
+  "rounding": "half-even cents"
+}

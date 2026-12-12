@@ -1,0 +1,122 @@
+{
+    "schema_version": "kuryentipid.v3.input/1",
+    "scenario_id": "catalog-v3-alternatives",
+    "provenance": "Catalog model ratings treated as constant input estimates. Usage, budget and rate are assumed. Refrigerator daily energy is a catalog figure.",
+    "budget_php": "650",
+    "incurred_php": "0",
+    "remaining_days": 30,
+    "rate_php_per_kwh": "12",
+    "fixed_energy_kwh_day": "0.54",
+    "committed_energy_kwh_day": "0",
+    "activities": [
+        {
+            "activity_id": "cooling",
+            "essential_hours": "4",
+            "desired_hours": "8"
+        },
+        {
+            "activity_id": "lighting",
+            "essential_hours": "3",
+            "desired_hours": "5"
+        },
+        {
+            "activity_id": "entertainment",
+            "essential_hours": "0",
+            "desired_hours": "3"
+        },
+        {
+            "activity_id": "rice_cooking",
+            "essential_hours": "0.5",
+            "desired_hours": "1"
+        }
+    ],
+    "appliances": [
+        {
+            "appliance_id": "fan",
+            "quantity": 1,
+            "available_hours_per_unit": "4",
+            "reserved_device_hours": "0",
+            "physical_unit_ids": [
+                "fan-1"
+            ]
+        },
+        {
+            "appliance_id": "led",
+            "quantity": 1,
+            "available_hours_per_unit": "8",
+            "reserved_device_hours": "0",
+            "physical_unit_ids": [
+                "led-1"
+            ]
+        },
+        {
+            "appliance_id": "tv",
+            "quantity": 1,
+            "available_hours_per_unit": "5",
+            "reserved_device_hours": "0",
+            "physical_unit_ids": [
+                "tv-1"
+            ]
+        },
+        {
+            "appliance_id": "aircon",
+            "quantity": 1,
+            "available_hours_per_unit": "4",
+            "reserved_device_hours": "0",
+            "physical_unit_ids": [
+                "aircon-1"
+            ]
+        },
+        {
+            "appliance_id": "rice_cooker",
+            "quantity": 1,
+            "available_hours_per_unit": "1",
+            "reserved_device_hours": "0",
+            "physical_unit_ids": [
+                "rice-cooker-1"
+            ]
+        }
+    ],
+    "methods": [
+        {
+            "method_id": "cooling_fan",
+            "activity_id": "cooling",
+            "appliance_id": "fan",
+            "approved": true,
+            "max_hours_day": "12",
+            "average_watts": "55"
+        },
+        {
+            "method_id": "lighting_led",
+            "activity_id": "lighting",
+            "appliance_id": "led",
+            "approved": true,
+            "max_hours_day": "8",
+            "average_watts": "9"
+        },
+        {
+            "method_id": "entertainment_tv",
+            "activity_id": "entertainment",
+            "appliance_id": "tv",
+            "approved": true,
+            "max_hours_day": "5",
+            "average_watts": "70"
+        },
+        {
+            "method_id": "cooling_aircon",
+            "activity_id": "cooling",
+            "appliance_id": "aircon",
+            "approved": true,
+            "max_hours_day": "4",
+            "average_watts": "465"
+        },
+        {
+            "method_id": "cook_rice",
+            "activity_id": "rice_cooking",
+            "appliance_id": "rice_cooker",
+            "approved": true,
+            "max_hours_day": "1",
+            "average_watts": "400"
+        }
+    ]
+}
