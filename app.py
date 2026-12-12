@@ -22,11 +22,14 @@ import run_ga_study_v2 as engine
 from kuryentipid import planner
 from kuryentipid.storage import ConflictError, NotFoundError, StorageError, Store
 
+from kuryentipid_v3.model import ValidationError as V3InputError, parse_scenario
+from kuryentipid_v3.search import run_search as run_v3_search
+from kuryentipid_v3.search_cli import _summary as v3_summary
 
 ROOT = Path(__file__).resolve().parent
 WEB_ROOT = ROOT / "web"
 MAX_REQUEST_BYTES = 64 * 1024
-STATIC_ASSETS = frozenset({"index.html", "styles.css", "app.js", "api.js", "demo-data.js"})
+STATIC_ASSETS = frozenset({"index.html", "styles.css", "app.js", "api.js", "demo-data.js", "v3.js"})
 
 
 class ApiProblem(Exception):
@@ -289,6 +292,26 @@ def create_app(testing: bool = False, database_path: str | Path | None = None) -
     @app.post("/api/recalculate")
     def recalculate_plan():
         return calculate_response(recalculate=True)
+
+    @app.get("/v3")
+    def v3_page():
+        return send_from_directory(WEB_ROOT, "v3.html", max_age=0)
+
+    @app.get("/api/v3/example")
+    def v3_example():
+        return send_from_directory(ROOT / "inputs" / "v3", "catalog_household.json", max_age=0)
+
+    @app.post("/api/v3/plan")
+    def v3_plan():
+        payload = json_object()
+        try:
+            scenario = parse_scenario(payload)
+        except V3InputError as error:
+            return error_response("INVALID_INPUT", str(error), 422)
+        result = run_v3_search(scenario, seed=0)
+        if result.status == "COMPUTATION_FAILURE":
+            return error_response("SOLVER_ERROR", "The planner could not verify a result.", 500)
+        return jsonify(status=result.status, summary=v3_summary(scenario, result))
 
     @app.get("/")
     def index():

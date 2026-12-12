@@ -6,13 +6,19 @@ CSC171 (Algorithms) | Simulation-based computational research | Computational pa
 
 KuryenTipid allocates daily electricity-dependent activity durations under a household's financial cap. It maximizes the Household Activity Fulfillment Index (HAFI), protects specified essential activity minimums, reports essential-budget shortfalls, and recalculates plans when expenditure or the prospective effective rate changes. It is a research prototype, not a utility billing calculator or a smart-home controller.
 
+## V3 appliance planner
+
+Start the local web application with `python app.py` after installing `requirements.txt`. Open `http://127.0.0.1:8000/v3` or choose **V3 appliance planner** in the navigation. Edit appliances, daily activity needs and approved appliance choices. Each choice refers to one activity ID and one appliance ID.
+
+To reproduce the [Step 4 catalog demonstration](docs/v3/STEP4_RESULTS.md#six-appliance-example), calculate the loaded six-appliance example, select **Enter the example’s day 20 expense shock**, and calculate again. The first plan uses four fan hours and half an AC hour at a projected PHP 593.10. The revised plan keeps four fan hours and removes AC use at a projected PHP 630.20 after both expenses. The history saves inputs and results in the current browser and lets you reopen each plan.
+
 ## V3 step 3 completed — core household experiments
 
 [Read the household results and GA analysis](docs/v3/STEP3_RESULTS.md) · [Summary tables](v3_results/core/overview.json) · [Verification](v3_results/core/verification.json)
 
 All **1,620 executions** produced feasible plans. The GA improved on its initial population in 93 of 810 runs and reached the exact objective in **790 of 810**. The paired no-evolution control reached it in all 810. The GA used fewer decoder calls and less time on average. The extended appliance model raised attainable HAFI in eight of 15 cases and reduced energy at equal HAFI in two more.
 
-All 27 scenario archives and their [file hashes](v3_results/core/artifact_manifest.json) are included. See the [verification instructions](docs/v3/STEP3_RESULTS.md#verify-the-published-records) for a fresh run or for checking the original records. Sequential financial experiments and V3 web integration remain pending.
+All 27 scenario archives and their [file hashes](v3_results/core/artifact_manifest.json) are included. See the [verification instructions](docs/v3/STEP3_RESULTS.md#verify-the-published-records) for a fresh run or for checking the original records. Sequential financial experiments and the V3 appliance planner are now documented below and in the linked experiment records.
 
 ## V3 step 2 completed — GA, repair and contribution records
 
