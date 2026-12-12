@@ -96,7 +96,7 @@
     const usedAngle = current.budget>0 ? current.cost/current.budget*360 : 0;
     return `<section class="panel budget-panel"><div class="panel-heading"><div><h2>Where the budget goes</h2><p class="panel-subtitle">${number(current.energy,3)} kWh per day · ${money(current.rate)}/kWh</p></div></div>
       <div class="budget-ring" style="background:conic-gradient(var(--green) 0deg ${fixedAngle}deg,#a4c96c ${fixedAngle}deg ${usedAngle}deg,var(--track) ${usedAngle}deg 360deg)" role="img" aria-label="Fixed load ${money(fixedCost)}, adjustable activities ${money(adjustableCost)}, unspent budget ${money(unused)}"><div class="ring-label"><small>Projected cost</small><strong>${money(current.cost)}</strong><span>within ${money(current.budget)}</span></div></div>
-      <div class="budget-breakdown"><div class="cost-row"><span><i></i>Fixed load</span><strong>${money(fixedCost)}</strong></div><div class="cost-row"><span><i class="adjustable"></i>Activities</span><strong>${money(adjustableCost)}</strong></div><div class="cost-row"><span><i class="unspent"></i>Unspent</span><strong>${money(unused)}</strong></div><div class="cost-row total"><span>Cycle budget</span><strong>${money(current.budget)}</strong></div></div><p class="budget-foot">Fixed load: ${number(p.fixedEnergy,2)} kWh/day. Included in cost; excluded from HAFI.</p></section>`;
+      <div class="budget-breakdown"><details class="activity-category fixed-cost-details"><summary class="cost-row"><span><i></i>Fixed load</span><strong>${money(fixedCost)}</strong><span class="activity-chevron" aria-hidden="true"></span></summary><div class="activity-appliances"><p>${number(p.fixedEnergy,3)} kWh/day · ${p.fixedEnergy ? 'Appliances were entered as a combined total.' : 'No fixed electricity use entered.'}</p></div></details><div class="cost-row"><span><i class="adjustable"></i>Activities</span><strong>${money(adjustableCost)}</strong></div><div class="cost-row"><span><i class="unspent"></i>Unspent</span><strong>${money(unused)}</strong></div><div class="cost-row total"><span>Cycle budget</span><strong>${money(current.budget)}</strong></div></div><p class="budget-foot">Fixed load is included in cost and excluded from HAFI.</p></section>`;
   }
 
   function hafiExplanation(p, current) {
@@ -240,7 +240,10 @@
     if(state.page==='saved')notice='<strong>Saved on this computer.</strong> Household settings can be updated. Earlier calculation records keep their original inputs and results.';
     $('#result-footnote').textContent=state.page==='saved'?'Saved locally · Model estimates in PHP':state.page==='household'?'Planning inputs · PHP':state.mode==='live'&&state.page!=='research'?'Model estimates · PHP':'Synthetic data · Estimates in PHP';
     $('#mode-notice').innerHTML=icon('info')+`<p>${notice} ${connected?(state.persistence?'Accepted calculations are saved locally. Unsaved edits are temporary.':'This server does not provide saved-work storage.'):'For live calculations, run python app.py and open http://localhost:8000.'}</p>`;
-    $('#run-mode-bar').hidden=['research','saved'].includes(state.page);
+    const v3Dashboard = state.page === 'overview' && new URLSearchParams(window.location.search).get('planner') === 'v3';
+    $('#mode-notice').hidden = v3Dashboard;
+    if (v3Dashboard) $('#result-footnote').textContent = 'Saved in this browser · Model estimates in PHP';
+    $('#run-mode-bar').hidden = v3Dashboard || ['research','saved'].includes(state.page);
     $('#run-mode-bar').innerHTML=`<div class="run-mode-bar"><div class="mode-options" role="group" aria-label="Result source"><button type="button" data-action="samples" aria-pressed="${state.mode==='samples'&&!state.dirty}">${state.dirty?'Reset to saved examples':'Saved examples'}</button><button type="button" data-action="live" aria-pressed="${Boolean(current)}" ${state.live?'':'disabled'}>My calculated plan</button></div>${connected?'<a href="#household" class="button button-quiet">Edit household inputs</a>':'<button type="button" class="button button-quiet" data-action="retry">Retry connection</button>'}</div>`;
     const generate=$('#generate-plan');
     if(generate){generate.disabled=!connected||Boolean(state.busy)||state.saveBusy;generate.textContent=state.busy==='plan'?'Calculating…':'Generate GA plan';}
@@ -527,22 +530,50 @@
     }
   }
 
+  function renderV3Dashboard() {
+    const section = document.createElement('section');
+    section.className = 'panel';
+    let record;
+    const results = window.KuryenTipidV3Results;
+    try {
+      record = results.readRecords()[0];
+    } catch {
+      // A browser with storage disabled can still open the V3 planner.
+    }
+    if (record) {
+      section.innerHTML = '<h2>Latest V3 calculation</h2>';
+      results.appendPlan(section, record);
+    } else {
+      section.innerHTML = '<h2>No V3 plan saved yet</h2><p>Calculate a plan in the V3 appliance planner, then return here to see the appliances under each category.</p>';
+    }
+    container.replaceChildren(section);
+  }
+
   function render() {
     const p = state.page!=='research'&&state.mode==='live'&&state.live ? state.live.profile : profile();
     const info = pages[state.page];
+    const v3Dashboard = state.page === 'overview' && new URLSearchParams(window.location.search).get('planner') === 'v3';
     $('#breadcrumb-page').textContent = info[0];
     $('#page-title').textContent = info[1];
     $('#page-description').textContent = state.mode==='live'&&state.page==='adaptive'?'Compare continuing your previous allocation with a new plan for the remaining days.':state.mode==='live'&&['overview','plan'].includes(state.page)?(state.liveRestored?'An original calculation reopened from local history without rerunning GA.':'A new calculation from your submitted inputs using the preserved Python GA.'):info[2];
     $('#page-action').innerHTML = state.page==='overview'?'<a class="button button-primary" href="#plan">'+icon('sliders')+(state.mode==='live'?'View calculated plan':'View saved GA plan')+'</a>':'';
-    document.title = `${info[0]} · KuryenTipid`;
+    if (v3Dashboard) {
+      $('#page-title').textContent = 'V3 plan overview';
+      $('#page-description').textContent = 'Select an activity or Fixed load to see its appliances.';
+      $('#page-action').innerHTML = '<a class="button button-primary" href="/v3">Open V3 planner</a> <a class="button button-secondary" href="/#overview">Standard overview</a>';
+    } else if (state.page === 'overview' && window.location.protocol !== 'file:') {
+      $('#page-action').insertAdjacentHTML('beforeend', ' <a class="button button-secondary" href="/?planner=v3#overview">View V3 dashboard</a>');
+    }
+    document.title = `${v3Dashboard ? 'V3 plan overview' : info[0]} · KuryenTipid`;
     document.querySelectorAll('.navigation a').forEach(link=>{
       if(link.dataset.page===state.page)link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
     });
     $('#profile-options').innerHTML = data.profiles.map(item=>`<button type="button" class="profile-option" data-profile="${item.id}" aria-pressed="${item.id===state.profileId}">${esc(item.name.replace(' household',''))}</button>`).join('');
     $('#sample-id').textContent = `${p.id} · ${state.page==='household'?state.draft.activities.length:p.activities.length} activities`;
     const builders = {overview, household, plan:budgetPlan, adaptive, research, saved:savedWork};
-    $('.profile-switcher').hidden=state.page==='saved';
-    container.innerHTML = state.dirty&&['overview','plan','adaptive'].includes(state.page)?draftLocked():builders[state.page]();
+    $('.profile-switcher').hidden = state.page === 'saved' || v3Dashboard;
+    if (v3Dashboard) renderV3Dashboard();
+    else container.innerHTML = state.dirty&&['overview','plan','adaptive'].includes(state.page)?draftLocked():builders[state.page]();
     updateConnectionUI();
     if(state.page==='saved'&&!state.savedLoaded&&!state.savedLoading&&!state.savedError&&state.backend==='online'&&state.persistence)loadSavedWork();
   }

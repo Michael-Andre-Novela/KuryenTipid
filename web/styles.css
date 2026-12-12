@@ -118,3 +118,15 @@
 @media (max-width: 420px) {
   .topbar-actions .preview-pill { display: none; }
 }
+
+.activity-category.fixed-cost-details > summary {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  padding: 8px 0;
+  border: 0;
+}
+.fixed-cost-details .activity-chevron { margin-right: 1px; }
+#page-action:has(.button + .button) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

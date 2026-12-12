@@ -3,7 +3,8 @@
 const byId = id => document.getElementById(id);
 const form = byId("planner");
 const statusLine = byId("status");
-const storageKey = "kuryentipid-v3-plans";
+const {storageKey, readRecords, applianceLabel, fixedAppliances, appendPlan} = window.KuryenTipidV3Results;
+let fixedLoads = [];
 let scenario;
 let example;
 let records = [];
@@ -31,10 +32,6 @@ const sections = [
     ["average_watts", "Average input watts"], ["max_hours_day", "Maximum hours/day"], ["approved", "Approved"],
   ], () => ({method_id: "", activity_id: "", appliance_id: "", average_watts: "0", max_hours_day: "4", approved: true})],
 ];
-const exampleNames = {
-  fan: "Midea 55 W fan", aircon: "Carrier 465 W window AC", tv: "Samsung LED TV",
-  led: "Philips LED bulb", rice_cooker: "Hanabishi rice cooker",
-};
 const name = key => key.replaceAll("_", " ");
 const money = amount => new Intl.NumberFormat("en-PH", {style: "currency", currency: "PHP"}).format(amount);
 function node(tag, text, className) {
@@ -76,10 +73,46 @@ function field(record, key, label) {
   return wrapper;
 }
 
+function renderFixedLoads() {
+  const section = node("section", null, "panel mb-20");
+  section.id = "fixed-appliances";
+  section.append(
+    node("h2", "Fixed appliances"),
+    node("p", "Optionally list the appliances included in your fixed consumption total.", "panel-subtitle"),
+  );
+  fixedLoads.forEach((load, index) => {
+    const group = node("fieldset", null, "form-grid mb-20");
+    group.append(node("legend", "Fixed appliance"));
+    const appliance = node("label", null, "field");
+    const input = node("input");
+    input.type = "text";
+    input.required = true;
+    input.maxLength = 60;
+    input.value = load.name;
+    input.addEventListener("input", () => { load.name = input.value; });
+    appliance.append(node("span", "Appliance name"), input);
+    group.append(appliance, field(load, "energy", "Consumption (kWh/day)"), button("Remove", () => {
+      fixedLoads.splice(index, 1);
+      renderForm();
+      byId("add-fixed-appliance").focus();
+    }));
+    section.append(group);
+  });
+  const add = button("Add fixed appliance", () => {
+    fixedLoads.push({name: "", energy: "0"});
+    renderForm();
+    byId("fixed-appliances").querySelectorAll('input[type="text"]')[fixedLoads.length - 1].focus();
+  });
+  add.id = "add-fixed-appliance";
+  section.append(add);
+  return section;
+}
+
 function renderForm() {
   byId("budget").replaceChildren(...budgetFields.map(([key, label]) => field(scenario, key, label)));
   const panels = sections.map(([key, title, fields, blank]) => {
     const section = node("section", null, "panel mb-20");
+    section.id = `configuration-${key}`;
     section.append(node("h2", title));
     if (key === "methods") section.append(node("p", "Use the same activity ID on each appliance choice that can serve that activity.", "panel-subtitle"));
     scenario[key].forEach((row, index) => {
@@ -95,19 +128,14 @@ function renderForm() {
     section.append(button("Add row", () => {
       scenario[key].push(blank());
       renderForm();
-      const panels = byId("configuration").children;
-      const added = panels[sections.findIndex(([id]) => id === key)].querySelectorAll("fieldset");
+      const added = byId(`configuration-${key}`).querySelectorAll("fieldset");
       added[added.length - 1].querySelector("input").focus();
     }));
     return section;
   });
-  byId("configuration").replaceChildren(...panels);
+  byId("configuration").replaceChildren(renderFixedLoads(), ...panels);
   byId("shock").hidden = scenario.scenario_id !== example.scenario_id;
   form.hidden = false;
-}
-
-function applianceLabel(id, input) {
-  return input.scenario_id === example.scenario_id && exampleNames[id] ? exampleNames[id] : name(id);
 }
 
 function renderPlan(record) {
@@ -115,48 +143,7 @@ function renderPlan(record) {
   const {summary} = record.output;
   const section = node("section", null, "panel plan-detail");
   section.append(node("h2", "Plan results"));
-  if (record.output.status !== "FEASIBLE") {
-    const messages = {
-      ESSENTIAL_SHORTFALL: "The remaining budget cannot cover essential activities.",
-      BASELINE_ONLY_SHORTFALL: "The remaining budget cannot cover fixed and committed electricity use.",
-      AGGREGATE_PHYSICAL_INFEASIBLE: "Available appliance hours cannot cover essential activities.",
-      COMPLETED_CYCLE: "This billing cycle is complete.",
-      BASELINE_ONLY_FEASIBLE: "Fixed and committed electricity use fits within the budget.",
-    };
-    section.append(node("p", messages[record.output.status] || name(record.output.status)));
-    if (Number(summary.shortfall_php) > 0) section.append(node("strong", `Additional funds needed: ${money(summary.shortfall_php)}`));
-    if (summary.completed_cost_php != null) section.append(node("p", `Final cost ${money(summary.completed_cost_php)}`));
-  } else {
-    section.append(node("p", `${money(summary.projected_cost_php)} projected · ${(100 * summary.hafi).toFixed(2)}% activity fulfillment · ${Number(summary.total_energy_kwh_day)} kWh/day`));
-    for (const activity of summary.activity_hours_day) {
-      const category = node("details", null, "activity-category");
-      const heading = node("summary", null, "v3-activity-heading");
-      heading.append(
-        node("strong", name(activity.activity_id)),
-        node("span", `${Number(activity.hours_day)} h/day`),
-        node("span", null, "activity-chevron"),
-      );
-      heading.lastChild.setAttribute("aria-hidden", "true");
-      category.append(heading);
-      const appliances = node("div", null, "activity-appliances");
-      const hoursByAppliance = new Map();
-      for (const method of summary.positive_method_allocations) {
-        if (method.activity_id !== activity.activity_id) continue;
-        const id = method.appliance_id;
-        hoursByAppliance.set(id, (hoursByAppliance.get(id) || 0) + Number(method.hours_day));
-      }
-      const list = node("ul");
-      for (const [id, allocatedHours] of hoursByAppliance) {
-        const row = node("li");
-        row.append(node("strong", applianceLabel(id, record.input)), node("span", `${allocatedHours} h/day`));
-        list.append(row);
-      }
-      appliances.append(list.childElementCount ? list : node("p", "No appliance hours allocated."));
-      category.append(appliances);
-      section.append(category);
-    }
-    section.append(node("p", `Fixed daily consumption: ${record.input.fixed_energy_kwh_day} kWh/day`, "panel-subtitle"));
-  }
+  appendPlan(section, record);
   const original = records.find(item => item.id === record.previousId);
   if (original?.output.status === "FEASIBLE" && record.output.status === "FEASIBLE") {
     section.append(node("h3", "Changes from the previous plan"));
@@ -186,6 +173,7 @@ function renderPlan(record) {
 function loadRecord(record) {
   previous = record;
   scenario = structuredClone(record.input);
+  fixedLoads = structuredClone(fixedAppliances(record));
   renderForm();
   renderPlan(record);
   statusLine.textContent = "Saved plan opened.";
@@ -203,6 +191,12 @@ form.addEventListener("submit", async event => {
   event.preventDefault();
   if (busy) return;
   const input = structuredClone(scenario);
+  const fixedApplianceSnapshot = fixedLoads.map(load => ({name: load.name.trim(), energy: load.energy}));
+  const fixedTotal = fixedApplianceSnapshot.reduce((sum, load) => sum + Number(load.energy), 0);
+  if (fixedApplianceSnapshot.some(load => !load.name) || fixedTotal > Number(input.fixed_energy_kwh_day) + 1e-9) {
+    statusLine.textContent = "Name each fixed appliance and keep the listed consumption within your fixed total.";
+    return;
+  }
   const unitCount = input.appliances.reduce((count, appliance) => count + appliance.quantity, 0);
   // Even the shortest generated unit ID takes at least 13 bytes in JSON.
   if (!Number.isSafeInteger(unitCount) || unitCount * 13 > 65536) {
@@ -223,7 +217,7 @@ form.addEventListener("submit", async event => {
     });
     const output = await response.json();
     if (!response.ok) throw new Error(output.error?.message || "Calculation failed.");
-    const record = {id: crypto.randomUUID(), created: new Date().toISOString(), input, output, previousId: previous?.id};
+    const record = {id: crypto.randomUUID(), created: new Date().toISOString(), input, output, fixedAppliances: fixedApplianceSnapshot, previousId: previous?.id};
     let message = "Plan saved in this browser.";
     try {
       localStorage.setItem(storageKey, JSON.stringify([record, ...records]));
@@ -246,6 +240,7 @@ form.addEventListener("submit", async event => {
 byId("example").addEventListener("click", () => {
   if (busy) return;
   scenario = structuredClone(example);
+  fixedLoads = fixedAppliances({input: example});
   previous = null;
   byId("result").replaceChildren();
   renderForm();
@@ -266,12 +261,12 @@ async function initialize() {
     if (!response.ok) throw new Error("The six-appliance example could not be loaded.");
     example = await response.json();
     try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-      if (Array.isArray(saved)) records = saved;
+      records = readRecords();
     } catch {
       statusLine.textContent = "Saved plans could not be opened.";
     }
     scenario = structuredClone(example);
+    fixedLoads = fixedAppliances({input: example});
     byId("example").disabled = false;
     renderForm();
     renderHistory();
