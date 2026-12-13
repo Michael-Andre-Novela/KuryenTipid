@@ -1,0 +1,45 @@
+\documentclass[a4paper,10pt,twocolumn]{article}
+\usepackage[margin=1in,left=.5in,right=.5in,columnsep=.5in]{geometry}
+\usepackage{mathptmx,graphicx,url}
+\urlstyle{same}
+\pagestyle{myheadings}
+\markright{\hfill CSC 171\hfill}
+\makeatletter
+\def\@oddhead{\hfil\small CSC 171\hfil}
+\let\@evenhead\@oddhead
+\renewcommand\thesection{\Roman{section}}
+\renewcommand\thesubsection{\Alph{subsection}}
+\renewcommand\thesubsubsection{\arabic{subsubsection})}
+\def\@seccntformat#1{\csname the#1\endcsname\ifnum\pdfstrcmp{#1}{subsubsection}=0\else.\fi\enspace}
+\renewcommand\section{\@startsection{section}{1}{0pt}{-8pt}{4pt}{\centering\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-5pt}{2pt}{\normalsize\itshape}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{0pt}{-3pt}{1pt}{\normalsize\bfseries}}
+\renewcommand\thetable{\Roman{table}}
+\renewcommand\tablename{TABLE}
+\renewcommand\figurename{Fig.}
+\renewcommand\refname{REFERENCES}
+\long\def\@makecaption#1#2{\smallskip{\footnotesize\raggedright #1. #2\par}\smallskip}
+\makeatother
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.2em}
+\setlength{\intextsep}{7pt}
+\begin{document}
+\twocolumn[{
+\centering
+{\fontsize{23}{26}\selectfont An Adaptive Genetic Algorithm-Based Approach to Household Energy Optimization Under Financial Constraints\par}
+\medskip
+\textbf{Draft}\par
+\medskip
+{\large [Author name(s)]\par
+[Institution, city, country] \enspace\textbar\enspace [Corresponding author email]\par}
+\bigskip
+}]
+\input{body}
+\begingroup
+\footnotesize
+\AddToHook{env/thebibliography/begin}{\interlinepenalty=10000}
+\bibliographystyle{unsrt}
+\bibliography{references}
+\endgroup
+\end{document}

@@ -1,0 +1,22 @@
+% !TeX root = main.tex
+\subsection{Related work on budget-aware energy management}
+
+Joo and Choi account for incurred spending when scheduling toward a bill target~\cite{joo}. Khan et al. prioritize device use under budget limits~\cite{khan}.
+
+For Philippine households, Baldovino and Carlos~\cite{baldovino2022ga} used a GA to recommend daily operating hours for ten appliance categories. Their model minimized electricity use subject to category rankings and minimum operating thresholds. Relative to monthly baselines of 210 and 420 kWh, they reported modeled consumption reductions of 38.43\% for middle-income households and 20.94\% for high-income households, respectively. They recommended examining individual appliances in future work~\cite{baldovino2022ga}.
+
+\subsection{Related work on appliance alternatives, shared capacity, and replanning}
+
+Studies of flexible loads schedule appliances at specific times~\cite{makroum},~\cite{patricio}. Repeated advisory updates~\cite{malakhatka} and home energy control under uncertain conditions~\cite{blonsky} motivate testing what happens when conditions change. V3 studies whether an approved appliance can supply daily hours for more than one activity within a common device-hour limit.
+
+\subsection{Research gap and research question}
+
+The reviewed studies leave open what fraction of its activity targets a household can meet when several activities compete for the same appliance under a remaining budget. For example, allowing a laptop to replace a television for entertainment can save energy but leave fewer laptop hours for study. We ask how approved alternatives and shared capacity affect attainable fulfillment and essential affordability, how much the GA improves on initialization and repair, and when repeated planning can protect essential hours after changes in spending or rates.
+
+\subsection{Research objectives and contributions}
+
+The study formulates an activity allocation model with approved substitutions and shared capacities, distinguishes physical infeasibility from financial shortfall, measures GA performance against exact references and a matched internal control, and evaluates repeated replanning in simulated billing cycles.
+
+\subsection{Paper organization}
+
+Section II defines the model, algorithm, and experiments. Section III presents outcomes for appliance alternatives, search, and sequential replanning. Section IV summarizes the findings and their scope.
