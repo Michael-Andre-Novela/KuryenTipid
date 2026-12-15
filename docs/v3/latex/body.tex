@@ -174,6 +174,10 @@ After day 10, remove laptop capacity in H02 and H03, where essential study uses 
 
 Run each policy and path once at seed 0 with catalog-based appliance inputs, a PHP 650 budget, and 0.54 kWh/day of fixed refrigerator use. Treat usage and financial changes as simulated.
 
+\subsubsection{Time interval sensitivity}
+
+Compare 30-minute and 15-minute duration increments in eight archived cases. Use tight and moderate budgets for each profile, with extended approvals and binding laptop capacities for H02 and H03. Also include H03 at the moderate and full-desired budgets with loose laptop capacity. Hold each case's inputs fixed across intervals. For interval length $\Delta$ hours, express durations and capacities as integer multiples of $\Delta$ and charge $P_{ij}\Delta/1000$ kWh per method unit. Enumerate all activity-total vectors for an exact reference and run the GA with seeds 0--9 and 4,800 new proposals per run. Keep mutation steps fixed in units, so a move covers half as many minutes on the finer grid.
+
 \subsection{Measures and reproducibility}
 
 \subsubsection{HAFI, essential floor, energy, and projected expense}
@@ -302,6 +306,10 @@ At day 10, replanning restored projected affordability in all 30 rate cases and 
 \subsection{Supplementary catalog example}
 
 On the two-expense path, the repeated policy removed half an hour of optional AC use in the final interval and preserved four essential cooling hours. Its simulated expense was PHP 630.20, compared with PHP 658.10 for each other policy.
+
+\subsection{Time interval sensitivity}
+
+The 15-minute plans added 15 daily entertainment minutes in all three tight cases. Other activity durations were unchanged. HAFI rose by 2.78, 2.08, and 1.56 percentage points for H01, H02, and H03, respectively. Projected 30-day spending rose by PHP 6.30, 4.95, and 8.10 and stayed within budget. Exact HAFI and spending tied in the other five cases. The GA matched the exact objective in 73 of 80 runs at 30 minutes and 70 of 80 at 15 minutes. All three misses added by the finer grid occurred in the H03 moderate case with binding laptop capacity. This comparison covers the selected synthetic cases, and the GA comparison reflects both the finer grid and shorter mutation moves in minutes.
 
 \subsection{Discussion of findings and limitations}
 

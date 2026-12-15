@@ -254,7 +254,8 @@
       }
       section.append(grid);
       section.append(node("p", "Budget " + money(input.budget_php) + " · Spent " + money(input.incurred_php)
-        + " · " + input.remaining_days + " days left at " + input.rate_php_per_kwh + " ₱/kWh"));
+        + " · " + input.remaining_days + " days left at " + input.rate_php_per_kwh + " ₱/kWh"
+        + " · " + (input.interval_minutes ?? 30) + "-minute intervals"));
       appendActivities(section, record);
     } else {
       const messages = {

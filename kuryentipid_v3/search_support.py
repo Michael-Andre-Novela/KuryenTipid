@@ -1,6 +1,6 @@
 """Run-local decoder accounting and deterministic, terminating V3 repair.
 
-Repair may delete optional half-hours, but never weakens essential minima.
+Repair may delete optional interval units, but never weakens essential minima.
 The certified essential vector is a precondition, not an emergency fallback.
 No repaired vector is claimed to maximize fulfillment.
 """
@@ -170,7 +170,7 @@ def _certify_essential(scenario: Scenario, cache: DecoderCache, essential: Decod
 
 def repair(scenario: Scenario, proposed_units: Sequence[int], cache: DecoderCache,
            essential_result: DecodeResult) -> RepairResult:
-    """Clip then delete optional half-hours until physical and financial feasibility.
+    """Clip then delete optional interval units until physical and financial feasibility.
 
     Physical deletions use the failed cut. Budget deletions minimize exact
     HAFI-loss / guaranteed-direct-saving; the saving is not a marginal-cost
@@ -258,7 +258,7 @@ def repair(scenario: Scenario, proposed_units: Sequence[int], cache: DecoderCach
             before = current[chosen]
             current[chosen] -= 1
             if current[chosen] < scenario.activities[chosen].essential_units:
-                raise VerificationError("repair attempted to delete an essential half-hour")
+                raise VerificationError("repair attempted to delete an essential interval unit")
             steps.append(RepairStep(reason, scenario.activities[chosen].activity_id,
                                     before, current[chosen], losses[chosen], saving))
         raise VerificationError("repair exceeded its optional-duration termination bound")

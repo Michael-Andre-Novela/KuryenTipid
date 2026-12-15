@@ -12,7 +12,11 @@ let records = [];
 let previous = null;
 let busy = false;
 
+const defaultInterval = 30;
+const durationFields = new Set(["essential_hours", "desired_hours", "available_hours_per_unit",
+  "reserved_device_hours", "max_hours_day"]);
 const budgetFields = [
+  ["interval_minutes", "Planning interval"],
   ["budget_php", "Cycle budget (₱)"],
   ["incurred_php", "Spent so far (₱, including adjustments)"],
   ["remaining_days", "Days remaining"],
@@ -62,6 +66,23 @@ function populateChoices(select, value) {
 function field(record, key, label) {
   const wrapper = node("label", null, "field");
   wrapper.append(node("span", label));
+  if (key === "interval_minutes") {
+    const select = node("select");
+    for (const minutes of [30, 15]) {
+      const option = node("option", `${minutes} minutes`);
+      option.value = minutes;
+      select.append(option);
+    }
+    select.value = scenario.interval_minutes ?? defaultInterval;
+    select.addEventListener("change", () => {
+      scenario.interval_minutes = Number(select.value);
+      form.querySelectorAll("[data-duration]").forEach(input => {
+        input.step = scenario.interval_minutes / 60;
+      });
+    });
+    wrapper.append(select);
+    return wrapper;
+  }
   if (record.method_id !== undefined && ["activity_id", "appliance_id"].includes(key)) {
     const select = node("select");
     select.required = true;
@@ -79,7 +100,12 @@ function field(record, key, label) {
   } else {
     input.value = value;
     input.required = true;
-    if (key.endsWith("_id")) input.pattern = "[A-Za-z0-9_\\-]{1,64}";
+    if (durationFields.has(key)) {
+      input.type = "number";
+      input.dataset.duration = "";
+      input.min = "0";
+      input.step = (scenario.interval_minutes ?? defaultInterval) / 60;
+    } else if (key.endsWith("_id")) input.pattern = "[A-Za-z0-9_\\-]{1,64}";
     else {
       input.inputMode = typeof value === "number" ? "numeric" : "decimal";
       input.pattern = typeof value === "number" ? "[0-9]+" : "[0-9]+([.][0-9]+)?";
@@ -138,7 +164,7 @@ function renderFixedLoads() {
 }
 
 function renderForm() {
-  const fields = page === "recovery" ? budgetFields.slice(1, 4) : budgetFields;
+  const fields = page === "recovery" ? budgetFields.slice(2, 5) : budgetFields;
   byId("budget").replaceChildren(...fields.map(([key, label]) => field(scenario, key, label)));
   form.hidden = false;
   if (page === "recovery") {
@@ -235,6 +261,7 @@ form?.addEventListener("submit", async event => {
   event.preventDefault();
   if (busy) return;
   const input = structuredClone(scenario);
+  input.interval_minutes ??= defaultInterval;
   const fixedApplianceSnapshot = fixedLoads.map(load => ({name: load.name.trim(), energy: load.energy}));
   const fixedTotal = fixedApplianceSnapshot.reduce((sum, load) => sum + Number(load.energy), 0);
   if (fixedApplianceSnapshot.some(load => !load.name) || fixedTotal > Number(input.fixed_energy_kwh_day) + 1e-9) {

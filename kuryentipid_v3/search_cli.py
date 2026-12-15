@@ -121,7 +121,7 @@ def _summary(scenario: Scenario, result: SearchResult) -> dict[str, Any]:
         output = _diagnostic_summary(scenario, best.decoded)
         output["allocation_role"] = "verified best-search allocation"
         output["activity_hours_day"] = [
-            {"activity_id": activity.activity_id, "hours_day": _display(Fraction(units, 2), 1)}
+            {"activity_id": activity.activity_id, "hours_day": _display(units * scenario.unit_hours, scenario.hour_decimal_places)}
             for activity, units in zip(scenario.activities, best.units)
         ]
     elif result.precheck is not None:
@@ -129,6 +129,7 @@ def _summary(scenario: Scenario, result: SearchResult) -> dict[str, Any]:
         output["activity_hours_day"] = []
     else:
         output = {"notice": "No verified search allocation.", "activity_hours_day": []}
+    output["interval_minutes"] = scenario.interval_minutes
     output["global_optimality_certified"] = False
     output["search_notice"] = (
         "The decoder is exact for each candidate's durations. Search does not certify the globally best durations."
