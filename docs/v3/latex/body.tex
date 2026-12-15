@@ -1,0 +1,330 @@
+% !TeX root = main.tex
+{\small\bfseries\textit{Abstract}---KuryenTipid allocates daily electricity-dependent activity hours under a household budget. A genetic algorithm (GA) searches activity durations, while a minimum-cost flow decoder assigns approved appliances and checks whether essentials are physically possible and affordable. Across 15 matched cases from three synthetic profiles, an added appliance approval increased attainable fulfillment in eight cases. The GA matched the exact objective in 790 of 810 runs. Replanning at two checkpoints completed 70 of 90 simulated cycles within budget. The other 20 stopped at an essential shortfall. Shared appliance capacity limited gains, and budget recovery depended on the cost of protecting essential hours.\par}
+
+{\small\bfseries\textit{Keywords}---genetic algorithm, household energy management, activity fulfillment, appliance substitution, budget recovery\par}
+
+\section{INTRODUCTION}
+
+\subsection{Household electricity affordability and activity needs}
+
+Research on multidimensional energy poverty in the Philippines motivates examining the services households can afford~\cite{mendoza}. Activity-based demand models connect those services to appliance use~\cite{barsanti}. Home energy management research also examines how demand response and appliance control can change household electricity use~\cite{shareef}.
+
+\subsection{KuryenTipid problem and V3 scope}
+
+KuryenTipid allocates daily hours for activities such as cooling, study, and lighting within a billing-cycle budget. Households declare essential durations and acceptable appliances. V3 allows several approved methods to serve an activity and counts their use against shared appliance limits.
+
+\input{related_work}
+
+\section{METHODOLOGY}
+
+\subsection{Genetic algorithm theoretical background}
+
+A GA evolves a population of candidate solutions. Selection favors fit candidates, crossover combines genes, mutation introduces variation, and elitism carries the strongest candidates forward~\cite{russell,katoch,chaudhary}. V3 uses a fixed generation limit. Its GA proposes activity durations and an exact minimum-cost flow decoder assigns approved appliances for those durations~\cite{korte}.
+
+\subsection{V3 household model}
+
+\subsubsection{Activities, targets, and essential minimums}
+
+Let $y_{ij}$ count half-hours assigned to activity $i$ through method $j$. Daily activity hours satisfy
+\[
+ A_i=0.5\sum_j y_{ij},\qquad L_i\le A_i\le T_i,
+\]
+where $L_i$ is the essential minimum and $T_i$ is the positive target.
+
+\subsubsection{Approved appliance methods and method limits}
+
+Each method maps an activity to one physical resource and has a cap $u_{ij}$ in half-hour units. The allocation obeys $0\le y_{ij}\le u_{ij}$. Unapproved methods have zero capacity.
+
+\subsubsection{Shared appliance capacities}
+
+If $k(i,j)$ identifies the appliance used by a method, then $\sum_{i,j:\,k(i,j)=k} y_{ij}\le c_k$ for each resource $k$. The capacity $c_k$ counts available half-hours across appliance units after deducting reserved use.
+
+\subsubsection{Fixed, committed, and adjustable energy}
+
+Daily energy in kWh is
+\[
+ E(y)=E_0+E_{\mathrm{cyc}}+\sum_{i,j}\frac{P_{ij}}{2000}y_{ij}.
+\]
+$E_0$ is fixed daily consumption, $E_{\mathrm{cyc}}$ is the daily equivalent of remaining committed energy, and $P_{ij}$ is method power in watts. Each term accounts for distinct consumption.
+
+\subsubsection{HAFI and lexicographic fitness}
+
+For $n$ adjustable activities, the Household Activity Fulfillment Index (HAFI) and its essential floor are
+\[
+ V=\frac{1}{n}\sum_i\frac{A_i}{T_i},\qquad
+ V_{\min}=\frac{1}{n}\sum_i\frac{L_i}{T_i}.
+\]
+Fitness is $(V,-E)$. A feasible plan with higher HAFI ranks first, and lower energy breaks exact HAFI ties.
+
+\subsubsection{Budget equation and remaining-budget calculation}
+
+The plan must satisfy $C=C_a+DRE\le B$, where $C_a$ is accrued expense, $D$ is remaining days, $R$ is the prospective effective rate, and $B$ is the cycle budget. For $D,R>0$, available daily energy is $(B-C_a)/(DR)$.
+
+\subsection{Essential feasibility and shortfall diagnosis}
+
+\subsubsection{Physical feasibility through the flow network}
+
+Request the essential duration of each activity through approved method edges and shared appliance nodes. If feasible flow cannot cover the full request, appliance availability makes essentials physically infeasible.
+
+\subsubsection{Minimum essential energy and cost}
+
+For a full essential flow, the decoder minimizes energy $E_{\mathrm{ess}}$. Minimum projected essential cost is $C_{\mathrm{ess}}=C_a+DRE_{\mathrm{ess}}$.
+
+\subsubsection{Financial shortfall calculation}
+
+The shortfall is $\max(0,C_{\mathrm{ess}}-B)$ when essentials can be assigned physically. Search begins only when the essential allocation is feasible and affordable.
+
+\subsection{Algorithm and data transformation}
+
+\subsubsection{Input validation and normalization}
+
+Validate appliance identities, method references, duration bounds, capacities, and financial inputs before constructing the model.
+
+\subsubsection{Conversion of hours to half-hour units}
+
+Multiply on-grid durations and capacities in hours by two and store the results as integers. Each chromosome gene stores an activity's total half-hours.
+
+\subsubsection{Conversion of appliance power to energy}
+
+Convert each declared $P_{ij}$ watts to $P_{ij}/2000$ kWh per half-hour~\cite{grisso}. Use exact rational arithmetic for feasibility and fitness comparisons.
+
+\subsubsection{Essential precheck}
+
+Decode the essential vector first. Return the physical or financial diagnosis when applicable, or retain the certified essential vector as a feasible seed.
+
+\subsubsection{GA population initialization}
+
+Use 50 candidates: the essential seed, the repaired target vector, and 48 repaired random vectors. Apply tournaments of three, uniform crossover, and mutation with probability 0.18 per gene using steps of $\pm$1 or $\pm$2 half-hours. Keep two elites and generate 48 proposals per generation for 100 generations.
+
+\subsubsection{Flow decoding of appliance assignments}
+
+Send the proposed half-hours from a source through activities, approved methods, and appliance resources to a sink. Charge each method its energy per half-hour. A full minimum-cost flow gives the least-energy assignment for those totals~\cite{williamson}. This guarantee applies to a fixed vector of activity totals. The GA can miss the best vector.
+
+\subsubsection{Repair of capacity and budget violations}
+
+Clip the gene bounds first. When assignment fails, use the limiting cut to identify activities and remove a discretionary half-hour with the smallest HAFI loss. When cost exceeds budget, favor the smallest loss per guaranteed positive energy saving, with a smallest-loss fallback if necessary. Each deletion preserves essentials. Losing a half-hour of activity $i$ reduces HAFI by $0.5/(nT_i)$.
+
+\subsubsection{Fitness evaluation and independent verification}
+
+Rank feasible candidates by HAFI and energy. Recompute final allocations, bounds, appliance capacity, energy, HAFI, and projected cost from the returned plan.
+
+\subsubsection{Updating accrued expense, remaining days, and prospective rate}
+
+Carry forward the expense already recorded, reduce the remaining days, and apply the current rate prospectively. Repeat the essential check and replan when the policy calls for an update.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\footnotesize\raggedright\hrule\smallskip
+\textbf{Algorithm 1. V3 planning and adaptive updates}\par
+\hspace*{0.0em}\textbf{PLAN(household, spending, days, rate)}\par
+\hspace*{1.4em}Validate inputs and normalize units\par
+\hspace*{1.4em}If days = 0, return final ledger status\par
+\hspace*{1.4em}If no activities, return baseline affordability\par
+\hspace*{1.4em}Set L and T to minimum and target half-hour totals\par
+\hspace*{1.4em}e $\gets$ MinCostFlow(L) over approved appliances\par
+\hspace*{1.4em}If flow incomplete, return physical infeasibility\par
+\hspace*{1.4em}cost $\gets$ spending + days $\times$ rate $\times$ dailyEnergy(e)\par
+\hspace*{1.4em}If cost $>$ budget, return shortfall(cost $-$ budget)\par
+\hspace*{1.4em}P $\gets$ [e, Evaluate(T)] plus 48 evaluated random vectors\par
+\hspace*{1.4em}Repeat 100 generations\par
+\hspace*{4.2em}Q $\gets$ best 2 of P by (HAFI, $-$energy)\par
+\hspace*{4.2em}Repeat 48 times\par
+\hspace*{7.0em}a, b $\gets$ two tournament winners from P (size 3)\par
+\hspace*{7.0em}z $\gets$ uniform crossover of activity totals a, b\par
+\hspace*{7.0em}Mutate each gene with probability 0.18\par
+\hspace*{9.8em}by a uniform step in $\{-2,-1,+1,+2\}$\par
+\hspace*{7.0em}Append Evaluate(z) to Q\par
+\hspace*{4.2em}P $\gets$ Q\par
+\hspace*{1.4em}Independently verify best(P) and return its plan\par
+\hspace*{0.0em}\textbf{EVALUATE(z)}\par
+\hspace*{1.4em}Clip activity totals to [L, T]\par
+\hspace*{1.4em}Repeat\par
+\hspace*{4.2em}y $\gets$ MinCostFlow(z) over approved appliances\par
+\hspace*{4.2em}If full and affordable, return (z, y) ranked by\par
+\hspace*{7.0em}maximum HAFI, then minimum daily energy\par
+\hspace*{4.2em}If flow incomplete, select a cut-limited activity\par
+\hspace*{7.0em}with least HAFI loss above its minimum\par
+\hspace*{4.2em}Else select by the budget repair rule in II.D.7\par
+\hspace*{4.2em}Remove one discretionary half-hour and retry\par
+\hspace*{0.0em}\textbf{UPDATE(household, ledger, days left, current rate)}\par
+\hspace*{1.4em}Return PLAN(household, ledger.spent, days left, current rate)\par
+\smallskip\hrule\end{minipage}\par
+
+\subsection{Experimental design}
+
+\subsubsection{Synthetic profiles and input assumptions}
+
+Three synthetic profiles (H01--H03) declare appliance powers, fixed energy, activity targets and minimums, and a base effective rate of PHP 12/kWh.
+
+\subsubsection{Matched appliance-approval cases}
+
+Compare original and extended approvals at three budgets per profile. H02 uses 11 or 6 laptop hours per day and H03 uses 11 or 5. Their extension approves the existing 55 W laptop for entertainment alongside TV. H01 is unchanged. Fifteen pairs yield 30 labeled cells and 27 distinct inputs.
+
+\subsubsection{Exact references and GA attribution control}
+
+Enumerate activity totals with exact appliance assignment and independently enumerate method allocations to check the references. Use seeds 0--29 on each input. The control shares initialization, decoder, repair, and 4,800 proposals with the GA, and independently samples subsequent duration vectors. Repeated seeds measure search variability on the same inputs.
+
+\subsubsection{Sequential financial-change policies and event paths}
+
+Simulate 30 days on the three moderate-budget extended profiles with tighter laptop limits where applicable. For each profile, event path, and seed (0--9), share the initial GA plan across static, day-10 update, and day-10-and-20 update policies. The paths hold the base rate, raise it to PHP 14.40/kWh for days 11--20, or charge 5\% of the original budget at each checkpoint rounded to cents. Each policy keeps its own expense ledger and stops when essentials become unaffordable.
+
+\subsubsection{Laptop outage diagnostic}
+
+After day 10, remove laptop capacity in H02 and H03, where essential study uses the laptop, and test whether the appliance network can still cover essentials.
+
+\subsubsection{Supplementary six-appliance catalog example}
+
+Run each policy and path once at seed 0 with catalog-based appliance inputs, a PHP 650 budget, and 0.54 kWh/day of fixed refrigerator use. Treat usage and financial changes as simulated.
+
+\subsubsection{Time interval sensitivity}
+
+Compare 30-minute and 15-minute duration increments in eight archived cases. Use tight and moderate budgets for each profile, with extended approvals and binding laptop capacities for H02 and H03. Also include H03 at the moderate and full-desired budgets with loose laptop capacity. Hold each case's inputs fixed across intervals. For interval length $\Delta$ hours, express durations and capacities as integer multiples of $\Delta$ and charge $P_{ij}\Delta/1000$ kWh per method unit. Enumerate all activity-total vectors for an exact reference and run the GA with seeds 0--9 and 4,800 new proposals per run. Keep mutation steps fixed in units, so a move covers half as many minutes on the finer grid.
+
+\subsection{Measures and reproducibility}
+
+\subsubsection{HAFI, essential floor, energy, and projected expense}
+
+Report daily energy, cycle expense, HAFI, and its essential floor. Describe discretionary fulfillment relative to the hours above each essential minimum.
+
+\subsubsection{Exact objective attainment and GA improvement}
+
+An exact match requires both reference HAFI and reference energy. Compare final fitness with the best initial candidate and report HAFI gaps from the exact reference.
+
+\subsubsection{Feasibility, shortfall, and budget-breach counts}
+
+Report physically infeasible states, essential shortfalls, completed cycles, and over-budget completions. For stopped traces, compute fulfillment over observed days.
+
+\subsubsection{Activity and appliance-allocation changes}
+
+Normalize absolute activity-hour changes by initial activity targets and average across activities. Divide summed absolute method-hour changes by summed initial targets. Compare plans at the same checkpoint state.
+
+\subsubsection{Decoder work, proposals, and runtime}
+
+Count proposals, decoder calls, cache hits, repair deletions, and elapsed planning time on the recorded core setup.
+
+\subsubsection{Seeds, archived inputs, verification, and provenance}
+
+The KuryenTipid repository archives inputs, settings, seed-level runs, exact witnesses, ledgers, and verification scripts. The original sequential run's exact execution revision and environment are unrecorded.
+
+\section{RESULTS AND DISCUSSION}
+
+\subsection{Verification and experiment coverage}
+
+All 1,620 core final plans met essential, capacity, and budget constraints. The independent enumeration checked 310,527 candidate method matrices and agreed with all 27 exact references. The sequential archive passed verification for 270 core and nine catalog trajectories. Reuse across identical states and seeds yielded 197 distinct GA calls in that archive.
+
+\subsection{Effect of approved appliance alternatives}
+
+Exact attainable HAFI rose in 8 of 15 matched cases (Fig.~\ref{fig:1}). At equal HAFI, two cases saved energy (0.045 and 0.140 kWh/day) and five tied on both objectives.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/ktfig1.png}
+\caption{Exact HAFI for 15 synthetic cases. Caps are laptop hours per day. H01 has no laptop. Highlights show H03 gains in percentage points (pp) at the moderate budget.}\label{fig:1}
+\end{figure}
+
+\subsection{Shared appliance capacity and the H03 example}
+
+At a PHP 1,027.98 budget, approving laptop entertainment raised HAFI from 80.36\% to 88.75\% at 11 laptop hours per day. Both plans projected PHP 1,027.80. Switching four entertainment hours from TV to laptop freed energy for two more study hours and half an hour of cooling. With five laptop hours, the gain fell to 0.36 percentage points. Study fell from five to three hours, its essential minimum, while cooling rose from five to eight hours.
+
+\subsection{Essential affordability and physical infeasibility}
+
+The 30-day essential costs were PHP 225.72, 600.12, and 847.80 for H01--H03. All core inputs could afford essentials. Removing the laptop made essential study physically infeasible in both distinct outage states, represented by 20 seed-indexed diagnostics.
+
+\subsection{GA performance and contribution}
+
+\subsubsection{Initial population results}
+
+Repair of the target vector matched the optimum in 20/27 inputs. The shared initial population contained an exact plan in 706/810 pairs.
+
+\subsubsection{GA improvement over initialization}
+
+Evolution raised HAFI in 93/810 runs. Of those, 84 reached the optimum.
+
+\subsubsection{Exact-reference attainment}
+
+The final GA matched both objective components in 790/810 runs (97.53\%, Fig.~\ref{fig:2}).
+
+\subsubsection{Matched internal-control results}
+
+The control matched the exact objective in 810/810 runs. Final fitness tied in 790 pairs and favored the control in 20.
+
+\subsubsection{GA misses and their gaps}
+
+All 20 misses occurred in moderate-budget H03 with extended approvals and the five-hour laptop cap. Twelve missed by 0.1786 percentage points of HAFI and eight by 0.3571, at the same energy as the reference.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/ktfig2.png}
+\caption{Exact matches across 810 runs per arm on synthetic inputs. Both HAFI and energy must equal the reference. Seeds repeat the same 27 inputs.}\label{fig:2}
+\end{figure}
+
+\subsection{Search work and runtime}
+
+Each arm made 4,800 new proposals. The GA averaged 297.0 decoder calls, 1,351.6 repair deletions, and 0.232 s. The control averaged 3,212.8 calls, 16,506.9 deletions, and 1.049 s. These timings describe the recorded setup.
+
+\subsection{Sequential replanning results}
+
+\subsubsection{Static continuation}
+
+Of 90 traces, static completed 40. Ten finished over budget.
+
+\subsubsection{One update after day 10}
+
+One update completed 70 of 90. Ten finished over budget.
+
+\subsubsection{Repeated updates after days 10 and 20}
+
+Repeated updates completed 70 of 90. All completed cycles stayed within budget.
+
+\subsubsection{Cycle completion, budget breaches, and essential shortfalls}
+
+Table~\ref{tab:cycles} and Fig.~\ref{fig:3} report all policy outcomes. Essential shortfalls stopped 50 static, 20 one-update, and 20 repeated-update traces.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Sequential outcomes by policy}\label{tab:cycles}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\hline
+Policy & Completed & Stopped & Over budget$^1$\\
+\hline
+Static & 40 & 50 & 10\\
+One update & 70 & 20 & 10\\
+Repeated & 70 & 20 & 0\\
+\hline
+\end{tabular*}
+\par\raggedright $^1$ Among completed cycles. Stopped traces reached an essential shortfall.
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/ktfig3.png}
+\caption{Simulated 30-day outcomes per 90 trajectories. Completed cycles include both budget categories. Essential shortfalls stopped the remaining trajectories.}\label{fig:3}
+\end{figure}
+
+\subsection{Checkpoint recovery and plan changes}
+
+At day 10, replanning restored projected affordability in all 30 rate cases and 30 expense cases. At day 20, a second expense left H02 and H03 short by PHP 8.30 and PHP 15.62. All ten H01 expense cases recovered with the second update. When the base rate returned, the H02 update raised remaining-plan HAFI by 34.38 percentage points and projected cost by PHP 41.40 relative to continuation, within budget. Its normalized activity and method changes were 34.38\% and 25.00\%.
+
+\subsection{Supplementary catalog example}
+
+On the two-expense path, the repeated policy removed half an hour of optional AC use in the final interval and preserved four essential cooling hours. Its simulated expense was PHP 630.20, compared with PHP 658.10 for each other policy.
+
+\subsection{Time interval sensitivity}
+
+The 15-minute plans added 15 daily entertainment minutes in all three tight cases. Other activity durations were unchanged. HAFI rose by 2.78, 2.08, and 1.56 percentage points for H01, H02, and H03, respectively. Projected 30-day spending rose by PHP 6.30, 4.95, and 8.10 and stayed within budget. Exact HAFI and spending tied in the other five cases. The GA matched the exact objective in 73 of 80 runs at 30 minutes and 70 of 80 at 15 minutes. All three misses added by the finer grid occurred in the H03 moderate case with binding laptop capacity. This comparison covers the selected synthetic cases, and the GA comparison reflects both the finer grid and shorter mutation moves in minutes.
+
+\subsection{Discussion of findings and limitations}
+
+The matched cases show how substitution can improve attainable fulfillment and how shared capacity constrains that improvement. Repair and initialization already found many exact plans. Evolution improved some starting plans, and the control reached exact objectives more often at higher measured work. Replanning can restore affordability or activity hours while essentials remain affordable. Evidence comes from three synthetic profiles and declared loads, approvals, and financial paths. HAFI represents duration fulfillment. Research on Philippine cooling illustrates why comfort also depends on the method and building conditions~\cite{gonzaga}. The model allocates aggregate daily hours. Clock-time feasibility and measured bill effects require household data.
+
+\section{CONCLUSION}
+
+\subsection{Answers to the research question}
+
+Additional appliance approvals can improve activity fulfillment within budget, subject to shared device capacity. The essential check identifies whether available devices or remaining funds prevent essential service.
+
+\subsection{Main findings from the appliance, GA, and replanning experiments}
+
+Substitution raised attainable HAFI in eight matched cases. The GA reached the exact objective in 790 of 810 runs. Repeated replanning kept all 70 completed core cycles within budget, and the remaining 20 stopped at an essential shortfall.
+
+\subsection{Study limitations and future research}
+
+The simulated scenarios use assumed appliance power and preferences. Future work can collect household usage and bill records, test time-of-day feasibility, and measure comfort and service quality.

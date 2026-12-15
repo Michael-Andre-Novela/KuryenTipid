@@ -27,6 +27,8 @@ from typing import Any
 
 SCHEMA_VERSION = "kuryentipid.v3.input/1"
 MODEL_VERSION = "kuryentipid.v3.aggregate/1"
+DEFAULT_INTERVAL_MINUTES = 30
+SUPPORTED_INTERVAL_MINUTES = (15, 30)
 MAX_DECIMAL_DIGITS = 100
 MAX_DECIMAL_EXPONENT = 100
 _INTEGER_BOUND = 10 ** MAX_DECIMAL_DIGITS
@@ -67,6 +69,7 @@ class Method:
     approved: bool
     max_units: int
     average_watts: Fraction
+    interval_minutes: int = DEFAULT_INTERVAL_MINUTES
 
     @property
     def capacity_units(self) -> int:
@@ -74,7 +77,7 @@ class Method:
 
     @property
     def unit_energy_kwh(self) -> Fraction:
-        return self.average_watts / 2000
+        return self.average_watts * self.interval_minutes / 60_000
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,6 +95,15 @@ class Scenario:
     appliances: tuple[Appliance, ...]
     methods: tuple[Method, ...]
     provenance: str
+    interval_minutes: int = DEFAULT_INTERVAL_MINUTES
+
+    @property
+    def unit_hours(self) -> Fraction:
+        return Fraction(self.interval_minutes, 60)
+
+    @property
+    def hour_decimal_places(self) -> int:
+        return 1 if self.interval_minutes == DEFAULT_INTERVAL_MINUTES else 2
 
     @property
     def baseline_energy_kwh_day(self) -> Fraction:
@@ -181,13 +193,13 @@ def _number(value: Any, path: str, *, positive: bool = False) -> Fraction:
     return Fraction(decimal)
 
 
-def _hours(value: Any, path: str, *, cap_24: bool = True) -> int:
+def _hours(value: Any, path: str, interval_minutes: int, *, cap_24: bool = True) -> int:
     hours = _number(value, path)
     if cap_24 and hours > 24:
         raise ValidationError(f"{path}: duration must not exceed 24 hours")
-    units = hours * 2
+    units = hours * 60 / interval_minutes
     if units.denominator != 1:
-        raise ValidationError(f"{path}: duration must be a multiple of 0.5 hours")
+        raise ValidationError(f"{path}: duration must be a multiple of {interval_minutes / 60:g} hours ({interval_minutes} minutes)")
     return units.numerator
 
 
@@ -210,13 +222,16 @@ def parse_scenario(payload: Any) -> Scenario:
     }
     optional = {
         "model_version", "rate_php_per_kwh", "fixed_energy_kwh_day",
-        "committed_energy_kwh_day", "activities", "appliances", "methods",
+        "committed_energy_kwh_day", "activities", "appliances", "methods", "interval_minutes",
     }
     data = _object(payload, required | optional, required, "scenario")
     if data["schema_version"] != SCHEMA_VERSION:
         raise ValidationError(f"schema_version: expected {SCHEMA_VERSION!r}")
     if data.get("model_version", MODEL_VERSION) != MODEL_VERSION:
         raise ValidationError(f"model_version: expected {MODEL_VERSION!r}")
+    interval = _integer(data.get("interval_minutes", DEFAULT_INTERVAL_MINUTES), "interval_minutes")
+    if interval not in SUPPORTED_INTERVAL_MINUTES:
+        raise ValidationError("interval_minutes: choose 15 or 30 minutes")
     scenario_id = _identifier(data["scenario_id"], "scenario_id")
     provenance = data["provenance"]
     if not isinstance(provenance, str) or not provenance.strip():
@@ -246,8 +261,8 @@ def parse_scenario(payload: Any) -> Scenario:
         row = _object(row, activity_fields, activity_fields, path)
         activity_id = _identifier(row["activity_id"], f"{path}.activity_id")
         _unique(activity_id, activity_ids, f"{path}.activity_id")
-        essential = _hours(row["essential_hours"], f"{path}.essential_hours")
-        target = _hours(row["desired_hours"], f"{path}.desired_hours")
+        essential = _hours(row["essential_hours"], f"{path}.essential_hours", interval)
+        target = _hours(row["desired_hours"], f"{path}.desired_hours", interval)
         if target == 0 or essential > target:
             raise ValidationError(f"{path}: require 0 <= essential_hours <= desired_hours and desired_hours > 0")
         activities.append(Activity(activity_id, essential, target))
@@ -265,8 +280,8 @@ def parse_scenario(payload: Any) -> Scenario:
         appliance_id = _identifier(row["appliance_id"], f"{path}.appliance_id")
         _unique(appliance_id, appliance_ids, f"{path}.appliance_id")
         quantity = _integer(row["quantity"], f"{path}.quantity")
-        available = _hours(row["available_hours_per_unit"], f"{path}.available_hours_per_unit")
-        reserved = _hours(row["reserved_device_hours"], f"{path}.reserved_device_hours", cap_24=False)
+        available = _hours(row["available_hours_per_unit"], f"{path}.available_hours_per_unit", interval)
+        reserved = _hours(row["reserved_device_hours"], f"{path}.reserved_device_hours", interval, cap_24=False)
         if reserved > quantity * available:
             raise ValidationError(f"{path}.reserved_device_hours: exceeds gross device availability")
         unit_ids = []
@@ -298,15 +313,15 @@ def parse_scenario(payload: Any) -> Scenario:
             raise ValidationError(f"{path}.appliance_id: unknown appliance {appliance_id!r}")
         if type(row["approved"]) is not bool:
             raise ValidationError(f"{path}.approved: expected a boolean")
-        maximum = _hours(row["max_hours_day"], f"{path}.max_hours_day")
+        maximum = _hours(row["max_hours_day"], f"{path}.max_hours_day", interval)
         watts = _number(row["average_watts"], f"{path}.average_watts")
-        methods.append(Method(method_id, activity_id, appliance_id, row["approved"], maximum, watts))
+        methods.append(Method(method_id, activity_id, appliance_id, row["approved"], maximum, watts, interval))
 
     return Scenario(
         SCHEMA_VERSION, MODEL_VERSION, scenario_id, budget, incurred, days, rate,
         fixed, committed, tuple(sorted(activities, key=lambda row: row.activity_id)),
         tuple(sorted(appliances, key=lambda row: row.appliance_id)),
-        tuple(sorted(methods, key=lambda row: row.method_id)), provenance,
+        tuple(sorted(methods, key=lambda row: row.method_id)), provenance, interval,
     )
 
 
@@ -354,11 +369,14 @@ def _fraction(value: Fraction) -> dict[str, int]:
 def normalized_dict(scenario: Scenario) -> dict[str, Any]:
     """Return a canonicalizable audit representation, not a raw input payload.
 
-    Durations here are integer half-hours and exact scalar quantities are
+    Durations here are integer counts of the selected interval and exact scalar quantities are
     rational pairs. This explicit distinction prevents display rounding or
     re-import of audit units as raw hours. Mutable output containers are fresh.
     """
     return {
+        # Retain the canonical form of archived 30-minute scenarios.
+        **({"interval_minutes": scenario.interval_minutes}
+           if scenario.interval_minutes != DEFAULT_INTERVAL_MINUTES else {}),
         "schema_version": scenario.schema_version,
         "model_version": scenario.model_version,
         "scenario_id": scenario.scenario_id,

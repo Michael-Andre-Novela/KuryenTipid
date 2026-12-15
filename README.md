@@ -19,6 +19,8 @@ Open **http://127.0.0.1:8000**. The V3 interface has Overview, Household Setup, 
 
 To reproduce the catalog example, open **Household Setup**, load the six-appliance example, and calculate a plan. Open **Adaptive Recovery**, select the example's day 20 expense shock, and recalculate. The projected cost changes from PHP 593.10 to PHP 630.20 after both expenses. The revised allocation keeps four fan hours and removes AC use. **Saved Work** reopens the browser's saved plans. V3 interface files are in `web/v3/`.
 
+Under **Household Setup → Electricity budget**, choose a **Planning interval** of 30 or 15 minutes. Saved plans record the interval and Adaptive Recovery uses it when recalculating. See the [time interval sensitivity experiment](docs/v3/INTERVAL_SENSITIVITY.md) for the paired comparison.
+
 ## Research status
 
 The V3 computational study is complete through its core household experiment and sequential financial experiment. The final research task is to synthesize the published evidence into the manuscript and presentation. No additional simulation is required to complete the archived study.

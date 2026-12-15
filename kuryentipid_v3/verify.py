@@ -30,9 +30,9 @@ class AllocationMetrics:
 
 
 def validate_totals(scenario: Scenario, totals: Mapping[str, int]) -> dict[str, int]:
-    """Validate requested half-hours, without repairing or coercing them."""
+    """Validate requested interval units, without repairing or coercing them."""
     if not isinstance(totals, Mapping):
-        raise ValidationError("totals must map every activity ID to integer half-hours")
+        raise ValidationError("totals must map every activity ID to integer interval units")
     expected = {a.activity_id for a in scenario.activities}
     if set(totals) != expected:
         raise ValidationError("totals must contain exactly the scenario's activity IDs")
@@ -68,13 +68,13 @@ def verify_allocation(
     for method in scenario.methods:
         count = allocation[method.method_id]
         if type(count) is not int or count < 0:
-            raise VerificationError("allocated half-hours must be nonnegative integers")
+            raise VerificationError("allocated interval units must be nonnegative integers")
         if count > method.max_units or (count and not method.approved):
             raise VerificationError(f"method {method.method_id} violates its cap or approval")
         activity_use[method.activity_id] += count
         device_use[method.appliance_id] += count
         # Rebuild watts * hours / 1000 independently of decoder arc costs.
-        adjustable += method.average_watts * Fraction(count, 2) / 1000
+        adjustable += method.average_watts * count * scenario.unit_hours / 1000
     if activity_use != requested:
         raise VerificationError("decoded activity totals do not match the request")
     for device in scenario.appliances:

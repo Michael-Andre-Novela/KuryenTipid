@@ -1,7 +1,7 @@
 """Read-only command-line diagnostics for the V3 aggregate model.
 
 The default operation checks essential feasibility. ``--totals`` decodes
-specified activity totals in half-hours; neither operation searches for the
+specified activity totals in units of the selected interval; neither operation searches for the
 best activity totals. Results go to stdout and no result file is created.
 """
 
@@ -44,8 +44,8 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("scenario", metavar="SCENARIO.json", help="V3 raw input JSON file")
     parser.add_argument(
-        "--totals", nargs="+", metavar="ACTIVITY=HALF_HOURS",
-        help="decode a complete set of nonnegative integer half-hour totals",
+        "--totals", nargs="+", metavar="ACTIVITY=UNITS",
+        help="decode a complete set of nonnegative integer totals in units of the selected interval",
     )
     return parser
 
@@ -55,7 +55,7 @@ def _totals(tokens: list[str]) -> dict[str, int]:
     for token in tokens:
         match = _TOTAL.fullmatch(token)
         if match is None:
-            raise ValidationError("totals: use ACTIVITY=HALF_HOURS with an unsigned integer and no leading zeros")
+            raise ValidationError("totals: use ACTIVITY=UNITS with an unsigned integer and no leading zeros")
         activity_id, count = match.groups()
         if activity_id in result:
             raise ValidationError(f"totals: duplicate activity {activity_id!r}")
@@ -102,12 +102,12 @@ def _summary(scenario: Scenario, result: DecodeResult | PrecheckResult) -> dict[
                     "method_id": method_id,
                     "activity_id": method.activity_id,
                     "appliance_id": method.appliance_id,
-                    "hours_day": _display(Fraction(count, 2), 1),
+                    "hours_day": _display(count * scenario.unit_hours, scenario.hour_decimal_places),
                 })
     output = {
         "notice": "Rounded display values only; exact result is authoritative.",
         "rounding": "ROUND_HALF_EVEN",
-        "display_decimal_places": {"php": 2, "kwh_day": 6, "hafi": 6, "hours_day": 1},
+        "display_decimal_places": {"php": 2, "kwh_day": 6, "hafi": 6, "hours_day": scenario.hour_decimal_places},
         "allocation_role": ("minimum-essential allocation" if isinstance(result, PrecheckResult)
                             else "requested-total allocation") if successful else None,
         "total_energy_kwh_day": _display(decoded.total_energy_kwh, 6) if successful else None,

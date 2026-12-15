@@ -74,7 +74,7 @@ class PrecheckResult:
 def _build_network(scenario: Scenario, totals: Mapping[str, int]):
     scale = 1
     for method in scenario.methods:
-        scale = lcm(scale, (method.average_watts / 2000).denominator)
+        scale = lcm(scale, method.unit_energy_kwh.denominator)
     arcs = []
     kinds = {}
 
@@ -88,7 +88,7 @@ def _build_network(scenario: Scenario, totals: Mapping[str, int]):
     for method in scenario.methods:
         mid = method.method_id
         cap = method.max_units if method.approved else 0
-        unit_cost = method.average_watts * scale / 2000
+        unit_cost = method.unit_energy_kwh * scale
         if unit_cost.denominator != 1:
             raise VerificationError("energy scaling was not integral")
         add(f"method:{mid}", f"a:{method.activity_id}", f"m:{mid}", cap,
