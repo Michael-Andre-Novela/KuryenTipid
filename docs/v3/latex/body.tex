@@ -9,9 +9,9 @@
 
 Research on multidimensional energy poverty in the Philippines motivates examining the services households can afford~\cite{mendoza}. Activity-based demand models connect those services to appliance use~\cite{barsanti}. Home energy management research also examines how demand response and appliance control can change household electricity use~\cite{shareef}.
 
-\subsection{KuryenTipid problem and V3 scope}
+\subsection{KuryenTipid problem and scope}
 
-KuryenTipid allocates daily hours for activities such as cooling, study, and lighting within a billing-cycle budget. Households declare essential durations and acceptable appliances. V3 allows several approved methods to serve an activity and counts their use against shared appliance limits.
+KuryenTipid allocates daily hours for activities such as cooling, study, and lighting within a billing-cycle budget. Households declare essential durations and acceptable appliances. KuryenTipid allows several approved methods to serve an activity and counts their use against shared appliance limits.
 
 \input{related_work}
 
@@ -19,9 +19,9 @@ KuryenTipid allocates daily hours for activities such as cooling, study, and lig
 
 \subsection{Genetic algorithm theoretical background}
 
-A GA evolves a population of candidate solutions. Selection favors fit candidates, crossover combines genes, mutation introduces variation, and elitism carries the strongest candidates forward~\cite{russell,katoch,chaudhary}. V3 uses a fixed generation limit. Its GA proposes activity durations and an exact minimum-cost flow decoder assigns approved appliances for those durations~\cite{korte}.
+A GA evolves a population of candidate solutions. Selection favors fit candidates, crossover combines genes, mutation introduces variation, and elitism carries the strongest candidates forward~\cite{russell,katoch,chaudhary}, it uses a fixed generation limit. Its GA proposes activity durations and an exact minimum-cost flow decoder assigns approved appliances for those durations~\cite{korte}.
 
-\subsection{V3 household model}
+\subsection{household model}
 
 \subsubsection{Activities, targets, and essential minimums}
 
@@ -113,7 +113,7 @@ Rank feasible candidates by HAFI and energy. Recompute final allocations, bounds
 Carry forward the expense already recorded, reduce the remaining days, and apply the current rate prospectively. Repeat the essential check and replan when the policy calls for an update.
 
 \par\smallskip\noindent\begin{minipage}{\linewidth}\footnotesize\raggedright\hrule\smallskip
-\textbf{Algorithm 1. V3 planning and adaptive updates}\par
+\textbf{Algorithm 1 planning and adaptive updates}\par
 \hspace*{0.0em}\textbf{PLAN(household, spending, days, rate)}\par
 \hspace*{1.4em}Validate inputs and normalize units\par
 \hspace*{1.4em}If days = 0, return final ledger status\par
