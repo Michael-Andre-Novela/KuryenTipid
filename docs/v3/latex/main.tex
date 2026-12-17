@@ -1,7 +1,7 @@
 \documentclass[a4paper,10pt,twocolumn]{article}
 \usepackage[margin=1in,left=.5in,right=.5in,columnsep=.5in]{geometry}
 \usepackage{amsmath}
-\usepackage{mathptmx,graphicx,url}
+\usepackage{mathptmx,graphicx,url,flushend}
 \urlstyle{same}
 \pagestyle{myheadings}
 \markright{\hfill CSC 171\hfill}
@@ -274,7 +274,7 @@ An expense observed before planning is added before that decision and never char
 
 \subsubsection{Synthetic profiles and input assumptions}
 
-The 2023 Philippine Household Energy Consumption Survey reported electricity use in 94.8\% of households, about 26.47 million households~\cite{psahecs2025}. This provides national context; it does not determine the experimental parameters. The three core profiles are synthetic cases inherited from archived input tables, not household observations or income strata. H01 (basic) has three adjustable activities, H02 (student) adds study, and H03 (family) includes study/work and higher assumed fixed energy. Their fixed loads are 0.40, 1.20, and 1.85 kWh/day, respectively, representing aggregate illustrative consumption outside the adjustable activities. No measured component breakdown is available.
+The 2023 Philippine Household Energy Consumption Survey reported electricity use in 94.8\% of households, about 26.47 million households~\cite{psahecs2025}. In the 2020 census tabulation of 26.37 million households, 77.9\% reported a working fan or other cooling equipment; 75.7\% a TV, 46.2\% a refrigerator/freezer, 19.8\% a personal computer (including desktops and laptops), and 16.4\% an AC~\cite{psacph2023}. These different-year aggregates justify studying these categories, not their joint ownership, daily runtime or the experimental parameter values. The three core profiles are synthetic cases inherited from archived input tables, not household observations or income strata. H01 (basic) has three adjustable activities, H02 (student) adds study, and H03 (family) includes study/work and higher assumed fixed energy. Their fixed loads are 0.40, 1.20, and 1.85 kWh/day, respectively, representing aggregate illustrative consumption outside the adjustable activities. No measured component breakdown is available.
 
 Table~\ref{tab:householdinputs} lists the original approved methods. Positive essential durations protect cooling, lighting, and study/work within the assumed preferences; entertainment has zero essential hours to permit deferral. Targets, average power, and availability are illustrative inputs rather than empirical norms or recommended durations. All original appliances have quantity one and zero reserved hours. The archived H03 laundry placeholder is excluded because weekly cycle energy requires separate modeling. Fixed energy is counted once per day without adjustable service credit.
 
@@ -303,7 +303,7 @@ H03 & Cooling & Fan & 60 & 5/10 & 14\\
 \par\raggedright $L/T$: essential/desired hours per day; $U$: original method availability (hours/day). W: assumed mean input watts.
 \end{table}
 
-Each core cycle uses an assumed effective rate of PHP 12/kWh, starts with zero accrued expense and committed energy, and spans 30 days. The rate is held constant for matched comparisons rather than used as a measured tariff. Let $E_{\min}^{(0)}$ and $E_{\mathrm{des}}^{(0)}$ denote the essential and full-desired daily energy of the original restricted profile, including fixed consumption. Budgets are calculated in PHP and rounded to cents:
+Each core cycle uses an assumed effective rate of PHP 12/kWh, starts with zero accrued expense and committed energy, and spans 30 days. For dated context, Meralco reported typical household rates of PHP 13.0127/kWh in April and 12.2628/kWh in May 2025~\cite{meralco2025}. PHP 12 is a plausible illustrative rate held constant for matched comparisons, not a tariff estimate for Iligan or any sampled household. Actual bills may vary by provider, billing period, consumption tier and charges. Let $E_{\min}^{(0)}$ and $E_{\mathrm{des}}^{(0)}$ denote the essential and full-desired daily energy of the original restricted profile, including fixed consumption. Budgets are calculated in PHP and rounded to cents:
 \[
  B(\alpha)=DR\left[E_{\min}^{(0)}+
  \alpha(E_{\mathrm{des}}^{(0)}-E_{\min}^{(0)})\right].
@@ -342,7 +342,25 @@ After day 10, remove laptop capacity in H02 and H03, where essential study uses 
 
 \subsubsection{Supplementary six-appliance catalog example}
 
-Run each policy and path once at seed 0 with the archived catalog-based inputs: 55 W fan, 465 W window AC, 9 W LED, 70 W TV, 400 W rice cooker, and 0.54 kWh/day fixed refrigerator energy. The fan and AC each have a four-hour resource cap. Essential/desired hours are 4/8 for cooling, 3/5 for lighting, 0/3 for entertainment, and 0.5/1 for rice cooking. Use a PHP 650 budget and PHP 12/kWh rate. Catalog ratings are constant-input estimates; usage, approvals, capacity, and financial changes are assumed. The example is separate from the three core profiles and is not field validation.
+Run each policy and path once at seed 0 with the archived inputs in Table~\ref{tab:catalog}. The fan and AC each have a four-hour resource cap. Essential/desired hours are 4/8 for cooling, 3/5 for lighting, 0/3 for entertainment, and 0.5/1 for rice cooking. Use a PHP 650 budget and PHP 12/kWh rate. The rating cross-check is retrospective; archives are not changed. A manufacturer or retailer rating is not measured operating power. The TV figure is maximum input, the AC and cooker may cycle, and the refrigerator is represented by daily energy, counted once. The LED has no archived exact model code. The Midea catalog is Malaysian; the matching model rating does not establish Philippine ownership. Usage, approvals, capacity and finances remain assumed.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Supplementary appliance specifications: archived and cross-checked}\label{tab:catalog}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\hline
+Device & Model label & Archived & Source value\\
+\hline
+Fan & MF-16FS10N & 55 W & 55 W~\cite{midea2023}\\
+AC & WCARK006EECG & 465 W & 465/460 W~\cite{robinsonsac,doeac2024}\\
+LED & Philips E27 & 9 W & 9 W~\cite{doeled2024}\\
+TV & UA43N5003 & 70 W & 70 W max.~\cite{samsungtv}\\
+Rice cooker & HJC-10SS & 400 W & 400 W~\cite{abensonrice}\\
+Fridge & CPR90TD & 0.54$^1$ & 0.54/0.47$^1$~\cite{greatworldfridge,condurafridge}\\
+\hline
+\end{tabular*}
+\par\raggedright $^1$ kWh per 24 h. Retailer values match the archived AC and refrigerator inputs; DOE and manufacturer documents give the lower alternatives. The DOE listing for Philips model 9290024329 corroborates the LED power class, not the exact unit. This example is separate from the core profiles, not field validation.
+\end{table}
 
 \subsubsection{Time interval sensitivity}
 
@@ -518,7 +536,7 @@ At day 10, the first replanning response shared by the two adaptive policies res
 
 \subsection{Supplementary catalog example}
 
-On the two-expense path, the repeated policy removed half an hour of optional AC use in the final interval and preserved four essential cooling hours. Its simulated expense was PHP 630.20 within the PHP 650 budget, compared with PHP 658.10 for each other policy. This is one seed per path and policy; catalog ratings do not establish daily average draw or field effectiveness.
+On the two-expense path, the repeated policy removed half an hour of optional AC use in the final interval and preserved four essential cooling hours. Its simulated expense was PHP 630.20 within the PHP 650 budget, compared with PHP 658.10 for each other policy. This is one seed per path and policy. To illustrate sensitivity to the two conflicting specifications in Table~\ref{tab:catalog}, a separate exact cost recalculation holds every archived allocation, rate and expense fixed, substituting 460 W AC and 0.47 kWh/day refrigerator energy. On the two-expense path this yields PHP 632.00 for static and one-update plans and PHP 604.40 for repeated updates; all fit the PHP 650 allowance. Thus the original breach distinction is conditional on the archived power assumptions. This check covers all nine catalog trajectories and is not a GA rerun, updated optimized policy, or evidence of measured savings.
 
 \subsection{Time interval sensitivity}
 
@@ -539,7 +557,7 @@ Across the 33 supplementary inputs, all 90 calls at $\alpha=-0.10$ returned esse
 
 \textit{Search contribution.} Evolution improves some initial plans and uses less measured work than the matched control, which attains more exact objectives. The comparison does not isolate repair or establish GA necessity.
 
-\textit{Service and external validity.} HAFI gives shorter targets greater marginal credit per interval. Essential minima are protected, but optional service can fall for an activity even as mean HAFI rises (binding H03). This is neither a fairness nor a welfare index. Approval assumes acceptability, not equivalent measured service quality. Research on Philippine cooling illustrates why comfort also depends on the method and building conditions~\cite{gonzaga}. The three synthetic profiles, power and availability assumptions, fixed loads, uniform effective rates and simulated financial paths do not represent a field sample. Clock-time feasibility, metered consumption, actual tariffs, appliance acceptance and measured service quality need household data.
+\textit{Service and external validity.} HAFI gives shorter targets greater marginal credit per interval. Essential minima are protected, but optional service can fall for an activity even as mean HAFI rises (binding H03). This is neither a fairness nor a welfare index. Approval assumes acceptability, not equivalent measured service quality. Research on Philippine cooling illustrates why comfort also depends on the method and building conditions~\cite{gonzaga}. The three synthetic profiles, power and availability assumptions, fixed loads, uniform effective rates and simulated financial paths do not represent a field sample. External sources establish category relevance and rating plausibility only; they cannot calibrate $L_i$, $T_i$, capacity, fixed loads, allowances or preferences. Validation would require consented device inventories and nameplate/energy-label records, daily activity and device availability logs, plug-meter or bill energy readings over a billing cycle, and the same period's tariff and accrued-expense records. Compare modeled and measured kWh and costs for recorded durations before testing recommendations; then assess actual fulfillment and acceptability, essential shortfalls, and budget outcomes on independent households. No such field validation was performed.
 
 \textit{Reproducibility.} Repository inputs, reference witnesses, raw records and verifiers are mapped in the results-interpretation report. The historical sequential archive records publication commits and hashes but not its execution revision or environment. Archive checks establish internal consistency, not empirical validity.
 
@@ -558,6 +576,7 @@ Substitution raised exact attainable HAFI in eight of 15 matched cases, with two
 GA duration search has no global guarantee; synthetic profiles are not metered observations. Future work should collect household use, tariff, preference and bill data, test clock-time feasibility and measure comfort. A separate repair-ablation study is needed to isolate repair's contribution.
 \begingroup
 \footnotesize
+\raggedright
 \AddToHook{env/thebibliography/begin}{\interlinepenalty=10000}
 \begin{thebibliography}{10}
 
@@ -676,6 +695,62 @@ Philippine Statistics Authority.
 \newblock 2023 Household Energy Consumption Survey, Ref. no. 2025-101,
   May 27, 2025.
 \newblock \url{https://psa.gov.ph/content/percentage-households-using-electricity-increased}.
+
+\bibitem{psacph2023}
+Philippine Statistics Authority.
+\newblock More than 50 million have access to the internet (2020 Census of Population and Housing).
+\newblock Special release 2023-73, July 3, 2023, Table 3.
+\newblock \url{https://psa.gov.ph/system/files/phcd/SR%20on_Household%20Conveniences.pdf}.
+
+\bibitem{meralco2025}
+Manila Electric Company.
+\newblock Lower rates this May 2025.
+\newblock Advisory, May 13, 2025.
+\newblock \url{https://www.meralco.com.ph/media/advisories/lower-rates-may-2025}.
+
+\bibitem{midea2023}
+Midea Malaysia.
+\newblock Product catalogue, vol. 17, 2023, p. 27, MF-16FS10N.
+\newblock \url{https://www.midea.com/content/dam/midea-aem/my/catalogue/vol-17-2023/vol-17/Midea-Catalogue-Vol-17-SA-May-12-Lowres.pdf}.
+
+\bibitem{robinsonsac}
+Robinsons Appliances.
+\newblock Carrier WCARK006EECG product specifications.
+\newblock Accessed Dec. 17, 2026.
+\newblock \url{https://robinsonsappliances.com.ph/products/carrier-wcark006eecg}.
+
+\bibitem{doeac2024}
+Philippine Department of Energy.
+\newblock Issuance of energy label for air-conditioners, Jan.--June 2024, row 310.
+\newblock \url{https://legacy.doe.gov.ph/sites/default/files/pdf/pelp/Attachment_B_Air_Conditioners_Issuance_Reports_Jan-Jun_2024.pdf}.
+
+\bibitem{doeled2024}
+Philippine Department of Energy.
+\newblock Issuance of energy label for lighting products, July--Dec. 2024, row 612.
+\newblock \url{https://prod-cms.doe.gov.ph/documents/d/eumb/3-biannual-july-1-to-december-31-2024-lighting-products-pdf}.
+
+\bibitem{samsungtv}
+Samsung Philippines.
+\newblock 43-inch Full HD N5003 TV, UA43N5003ARXXP, power specifications.
+\newblock Accessed Dec. 17, 2026.
+\newblock \url{https://www.samsung.com/ph/business/tvs/full-hd-tv/n5003-43-inch-full-hd-tv-ua43n5003arxxp/}.
+
+\bibitem{abensonrice}
+Abenson.
+\newblock Hanabishi HJC-10SS rice cooker, SKU 168387.
+\newblock Accessed Dec. 17, 2026.
+\newblock \url{https://electroworld.abenson.com/hanabishi-hjc-10ss.html}.
+
+\bibitem{greatworldfridge}
+Great World Appliances Center.
+\newblock Condura CPR90TD personal refrigerator, product specifications.
+\newblock Accessed Dec. 17, 2026.
+\newblock \url{https://www.greatworldappliances.com/product/condura-cpr90td-personal-refrigerator-3-1-cu-ft/}.
+
+\bibitem{condurafridge}
+Condura.
+\newblock Personal refrigerator brochure, 2024, CPR90TD Blk.
+\newblock \url{https://condura.com/app/uploads/2024/08/2024-Condura-Brochure-Personal-Refrigerator.pdf}.
 
 \bibitem{gonzaga}
 M.~C.~E. Gonzaga and T.~Ihara.

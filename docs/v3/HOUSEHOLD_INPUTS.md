@@ -58,7 +58,7 @@ E_min = E0 + sum(P_i L_i/1000); E_des = E0 + sum(P_i T_i/1000) using original si
 
 ## Separate catalog illustration (not a fourth core household)
 
-Archived [catalog input](../../inputs/v3/catalog_household.json) and [sequential results](STEP4_RESULTS.md) document model labels from the provided appliance catalog. The archive declares these ratings or estimates, not measured demand. Manufacturer datasheets and measured use were not independently recovered in Step 2.
+Archived [catalog input](../../inputs/v3/catalog_household.json) and [sequential results](STEP4_RESULTS.md) document model labels from the provided appliance catalog. The archive declares these ratings or estimates, not measured demand. Manufacturer datasheets and measured use were not independently recovered in Step 2. Step 6 retrospectively checked published specifications, found two conflicting ratings, and documented the consequences without changing archived values: see [External Validity and Evidence Register](EXTERNAL_VALIDITY.md). The sources corroborate rating plausibility, not actual average draw.
 
 | Appliance | Model label recorded in Step 4 | Archived rating/estimate | Role | Resource cap h/day |
 |---|---|---|---|---:|
@@ -69,7 +69,7 @@ Archived [catalog input](../../inputs/v3/catalog_household.json) and [sequential
 | Rice cooker | Hanabishi HJC10SS | 400 W | Rice cooking | 1 |
 | Refrigerator | Condura CPR90TD | 0.54 kWh/day | Fixed | n/a |
 
-Cooling (4/8), lighting (3/5), entertainment (0/3), rice cooking (0.5/1) essential/desired hours per day are assumed. Fan method limit is 12 h but resource cap is 4 h; AC 4 h, LED 8 h, TV 5 h, rice cooker 1 h. Catalog budget PHP 650, 30 days and rate PHP 12/kWh are assumed. The refrigerator is represented only as fixed energy and is not credited as an adjustable activity. Catalog data do not validate the synthetic profiles or demonstrate real bill savings.
+Cooling (4/8), lighting (3/5), entertainment (0/3), rice cooking (0.5/1) essential/desired hours per day are assumed. Fan method limit is 12 h but resource cap is 4 h; AC 4 h, LED 8 h, TV 5 h, rice cooker 1 h. Catalog budget PHP 650, 30 days and rate PHP 12/kWh are assumed. The refrigerator is represented only as fixed energy and is not credited as an adjustable activity. The independently reviewed published values differ for the AC (465 W retailer vs. 460 W DOE/manufacturer) and refrigerator (0.54 vs. 0.47 kWh/day retailer/manufacturer). These discrepancies are explicitly retained in the evidence register. Catalog data do not validate the synthetic profiles or demonstrate real bill savings.
 
 ## Verification
 
