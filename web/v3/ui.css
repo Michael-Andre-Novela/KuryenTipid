@@ -127,7 +127,7 @@ summary::-webkit-details-marker{display:none}
 .plan-detail{background:none;border:none;padding:0}
 .plan-detail>h2,.mb-20,.research-grid,.steps{margin-bottom:18px}
 .plan-detail>p{margin:12px 0 18px}
-.comparison{scroll-margin-top:16px}
+.comparison{inline-size:100%;scroll-margin-top:16px;padding-top:24px}
 .comparison h3{font-size:20px;margin-bottom:16px}
 .comparison h4{font-size:16px;margin:24px 0 8px}
 .comparison-table{
@@ -135,17 +135,17 @@ summary::-webkit-details-marker{display:none}
   font-variant-numeric:tabular-nums;
 }
 .comparison-table :is(th,td){padding:12px 8px;text-align:right;border-bottom:1px solid var(--line)}
-.comparison-table :is(th,td):first-child{text-align:left;padding-left:0;width:31%}
+.comparison-table :is(th,td):first-child{text-align:left;padding-left:8px;width:31%}
 .comparison-table :is(th,td):last-child{padding-right:0}
 .comparison-table thead th,.comparison-start{color:var(--muted)}
-.comparison-table thead th{font-size:12px}
+.comparison-table thead th{font-size:12px;background:var(--raised)}
 .comparison-table tbody th{font-weight:400}
 .comparison-table tbody tr:last-child :is(th,td){border-bottom:0}
 .comparison-change{font-weight:700}
 .tone-neutral{color:var(--muted)}
 .tone-positive{color:var(--teal)}
 .tone-negative{color:var(--error)}
-.comparison-note{margin-top:16px;font-size:13px}
+.comparison-note{margin-top:12px;padding:10px 12px;border-radius:6px;background:var(--raised);font-size:13px}
 .notice,.pending-indicator:not(:empty){background:var(--raised);padding:15px;border-radius:10px;border-left:3px solid var(--blue);color:var(--ink)}
 [class*=SHORTFALL],.AGGREGATE_PHYSICAL_INFEASIBLE{border-color:var(--error)}
 .pending-indicator:not(:empty){margin-top:12px}
@@ -174,17 +174,21 @@ legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidd
   background:var(--card);border:1px solid var(--line);border-top-color:color-mix(in srgb,var(--muted) 45%,var(--line));
   border-radius:12px;padding:16px 24px;
 }
-.submit-summary{display:flex;flex-wrap:wrap;gap:8px 24px;min-width:0}
-.submit-summary div{min-width:0}
+.submit-summary{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+  width:100%;min-width:0;
+}
+.submit-summary div{min-width:0;padding-left:12px;border-left:2px solid var(--line)}
 .submit-summary dt{font-size:12px;color:var(--muted)}
 .submit-summary dd{font-weight:700}
 .submit-bar .button{flex:none;min-height:44px}
-#summary{min-width:0}
-#history{margin-top:16px}
-.saved-table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+#summary{flex:1;min-width:0}
+#history{width:100%;min-width:0;margin-top:16px}
+.saved-table-scroll{width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 .saved-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .saved-table :is(th,td){text-align:left;padding:12px;border-bottom:1px solid var(--line)}
 .saved-table thead{background:var(--raised);color:var(--muted)}
+.saved-table tbody tr:hover{background:var(--raised)}
 .saved-table tbody tr:last-child > *{border-bottom:0}
 .saved-table time{display:grid;gap:2px;white-space:nowrap}
 .saved-table time span+span{color:var(--muted);font-weight:400}
@@ -246,9 +250,12 @@ code{font-family:"JetBrains Mono",monospace;color:var(--teal);background:var(--r
  .activity-progress{grid-column:1/-1}
  .activity-info{flex-wrap:wrap;gap:3px}
  .submit-bar{align-items:stretch;flex-direction:column;gap:16px;padding:16px}
+ .submit-summary{gap:8px}
+ .submit-summary div{padding-left:8px}
  .comparison-table{font-size:12px}
  .comparison-table :is(th,td){padding:8px 4px}
  .comparison-table :is(th,td):last-child{width:26%}
+ .comparison h4 + .comparison-table :is(th,td):first-child{width:38%}
  .comparison-table thead th{font-size:11px}
  .theme-toggle{padding:6px;font-size:12px}
  .brand{font-size:19px;gap:6px}

@@ -311,9 +311,17 @@ def create_app(testing: bool = False, database_path: str | Path | None = None) -
         "saved": "records.html", "research": "research.html",
     }
 
+    versioned_assets = {"ui.css", "shell.js", "planner.js", "results.js"}
+
     def v3_asset(filename: str) -> str:
         revision = hashlib.sha256((WEB_ROOT / "v3" / filename).read_bytes()).hexdigest()[:16]
-        return f"/v3/{filename}?v={revision}"
+        return f"/v3/{revision}-{filename}"
+
+    @app.get("/v3/<revision>-<filename>")
+    def versioned_v3_asset(revision: str, filename: str):
+        if filename not in versioned_assets or not re.fullmatch(r"[a-f0-9]{16}", revision):
+            abort(404)
+        return send_from_directory(WEB_ROOT / "v3", filename, max_age=0)
 
     def v3_page(page: str):
         title = next(label for key, label, _ in navigation if key == page)
