@@ -1,0 +1,229 @@
+{
+  "archived_input_hashes": {
+    "inputs/v3/catalog_household.json": "7d3adf92a399525fcb1b38703545d23f65fa50602f45d921289d5e677924ade1",
+    "v3_results/sequential/catalog_trajectories.json": "4b2c27c02365bed0f53d8937e048be84799cf6d3ebd1cab6012dfb2f246ccd9b"
+  },
+  "budget_php": "650.00",
+  "cases": {
+    "archived": {
+      "ac_watts": "465",
+      "fixed_refrigerator_kwh_day": "27/50"
+    },
+    "both_alternative_ratings": {
+      "ac_watts": "460",
+      "fixed_refrigerator_kwh_day": "47/100"
+    },
+    "doe_ac_only": {
+      "ac_watts": "460",
+      "fixed_refrigerator_kwh_day": "27/50"
+    },
+    "manufacturer_refrigerator_only": {
+      "ac_watts": "465",
+      "fixed_refrigerator_kwh_day": "47/100"
+    }
+  },
+  "checkpoint_allocations": 27,
+  "results": [
+    {
+      "ac_hours_per_day_by_interval": [
+        "1/2",
+        "1/2",
+        "1/2"
+      ],
+      "cycle_cost_php": {
+        "archived": "593.10",
+        "both_alternative_ratings": "567.00",
+        "doe_ac_only": "592.20",
+        "manufacturer_refrigerator_only": "567.90"
+      },
+      "path": "control",
+      "policy": "static",
+      "seed": 0,
+      "within_budget": {
+        "archived": true,
+        "both_alternative_ratings": true,
+        "doe_ac_only": true,
+        "manufacturer_refrigerator_only": true
+      }
+    },
+    {
+      "ac_hours_per_day_by_interval": [
+        "1/2",
+        "1",
+        "1"
+      ],
+      "cycle_cost_php": {
+        "archived": "648.90",
+        "both_alternative_ratings": "622.20",
+        "doe_ac_only": "647.40",
+        "manufacturer_refrigerator_only": "623.70"
+      },
+      "path": "control",
+      "policy": "once",
+      "seed": 0,
+      "within_budget": {
+        "archived": true,
+        "both_alternative_ratings": true,
+        "doe_ac_only": true,
+        "manufacturer_refrigerator_only": true
+      }
+    },
+    {
+      "ac_hours_per_day_by_interval": [
+        "1/2",
+        "1",
+        "1"
+      ],
+      "cycle_cost_php": {
+        "archived": "648.90",
+        "both_alternative_ratings": "622.20",
+        "doe_ac_only": "647.40",
+        "manufacturer_refrigerator_only": "623.70"
+      },
+      "path": "control",
+      "policy": "repeated",
+      "seed": 0,
+      "within_budget": {
+        "archived": true,
+        "both_alternative_ratings": true,
+        "doe_ac_only": true,
+        "manufacturer_refrigerator_only": true
+      }
+    },
+    {
+      "ac_hours_per_day_by_interval": [
+        "1/2",
+        "1/2",
+        "1/2"
+      ],
+      "cycle_cost_php": {
+        "archived": "632.64",
+        "both_alternative_ratings": "604.80",
+        "doe_ac_only": "631.68",
+        "manufacturer_refrigerator_only": "605.76"
+      },
+      "path": "rate",
+      "policy": "static",
+      "seed": 0,
+      "within_budget": {
+        "archived": true,
+        "both_alternative_ratings": true,
+        "doe_ac_only": true,
+        "manufacturer_refrigerator_only": true
+      }
+    },
+    {
+      "ac_hours_per_day_by_interval": [
+        "1/2",
+        "0",
+        "0"
+      ],
+      "cycle_cost_php": {
+        "archived": "571.26",
+        "both_alternative_ratings": "544.08",
+        "doe_ac_only": "570.96",
+        "manufacturer_refrigerator_only": "544.38"
+      },
+      "path": "rate",
+      "policy": "once",
+      "seed": 0,
+      "within_budget": {
+        "archived": true,
+        "both_alternative_ratings": true,
+        "doe_ac_only": true,
+        "manufacturer_refrigerator_only": true
+      }
+    },
+    {
+      "ac_hours_per_day_by_interval": [
+        "1/2",
+        "0",
+        "1"
+      ],
+      "cycle_cost_php": {
+        "archived": "627.06",
+        "both_alternative_ratings": "599.28",
+        "doe_ac_only": "626.16",
+        "manufacturer_refrigerator_only": "600.18"
+      },
+      "path": "rate",
+      "policy": "repeated",
+      "seed": 0,
+      "within_budget": {
+        "archived": true,
+        "both_alternative_ratings": true,
+        "doe_ac_only": true,
+        "manufacturer_refrigerator_only": true
+      }
+    },
+    {
+      "ac_hours_per_day_by_interval": [
+        "1/2",
+        "1/2",
+        "1/2"
+      ],
+      "cycle_cost_php": {
+        "archived": "658.10",
+        "both_alternative_ratings": "632.00",
+        "doe_ac_only": "657.20",
+        "manufacturer_refrigerator_only": "632.90"
+      },
+      "path": "expense",
+      "policy": "static",
+      "seed": 0,
+      "within_budget": {
+        "archived": false,
+        "both_alternative_ratings": true,
+        "doe_ac_only": false,
+        "manufacturer_refrigerator_only": true
+      }
+    },
+    {
+      "ac_hours_per_day_by_interval": [
+        "1/2",
+        "1/2",
+        "1/2"
+      ],
+      "cycle_cost_php": {
+        "archived": "658.10",
+        "both_alternative_ratings": "632.00",
+        "doe_ac_only": "657.20",
+        "manufacturer_refrigerator_only": "632.90"
+      },
+      "path": "expense",
+      "policy": "once",
+      "seed": 0,
+      "within_budget": {
+        "archived": false,
+        "both_alternative_ratings": true,
+        "doe_ac_only": false,
+        "manufacturer_refrigerator_only": true
+      }
+    },
+    {
+      "ac_hours_per_day_by_interval": [
+        "1/2",
+        "1/2",
+        "0"
+      ],
+      "cycle_cost_php": {
+        "archived": "630.20",
+        "both_alternative_ratings": "604.40",
+        "doe_ac_only": "629.60",
+        "manufacturer_refrigerator_only": "605.00"
+      },
+      "path": "expense",
+      "policy": "repeated",
+      "seed": 0,
+      "within_budget": {
+        "archived": true,
+        "both_alternative_ratings": true,
+        "doe_ac_only": true,
+        "manufacturer_refrigerator_only": true
+      }
+    }
+  ],
+  "scope": "Fixed-plan arithmetic only: no reoptimization, no behavioral or field validation.",
+  "status": "PASS",
+  "trajectories": 9
+}

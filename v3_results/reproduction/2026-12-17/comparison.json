@@ -1,0 +1,42 @@
+{
+  "bundle_files_checked": 11,
+  "core": {
+    "allocations_checked": 247914,
+    "candidate_matrices": 310527,
+    "current_artifact_files": 38,
+    "exact_method_check_byte_identical": true,
+    "historical_artifact_files": 37,
+    "raw_check_counts_match_except_artifact_count": true,
+    "raw_records_verified": 1620,
+    "reference_scenarios": 27
+  },
+  "interval": {
+    "case_grid_cells": 16,
+    "distinct_matched_cases": 8,
+    "exact_matches_by_minutes": {
+      "15": 70,
+      "30": 73
+    },
+    "non_runtime_fields_equal": true,
+    "seed_runs": 160
+  },
+  "public_files_matched": 81,
+  "scope": "Saved fresh artifacts checked; no new optimizer calls in this verifier. Timing fields excluded from interval equality.",
+  "sequential": {
+    "both_ledgers_independently_verified": true,
+    "byte_identical_uncompressed_ledger": true,
+    "catalog_rows": 9,
+    "distinct_optimizer_calls": 197,
+    "historical_execution_metadata_unchanged": true,
+    "identical_design_summary_outages": true,
+    "outages": 20,
+    "rows": 279
+  },
+  "status": "PASS",
+  "supplementary": {
+    "budget_archive_verified_calls": 990,
+    "budget_feasible_exact": 900,
+    "catalog_rating_check_byte_identical": true,
+    "results_reaggregation_byte_identical": true
+  }
+}

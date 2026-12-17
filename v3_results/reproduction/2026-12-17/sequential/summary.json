@@ -1,0 +1,600 @@
+{
+  "trajectories": 279,
+  "optimizer_calls": 197,
+  "groups": [
+    {
+      "profile": "H01",
+      "path": "control",
+      "policy": "static",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 1539,
+        "denominator": 5
+      },
+      "mean_completed_hafi": {
+        "numerator": 5,
+        "denominator": 6
+      }
+    },
+    {
+      "profile": "H01",
+      "path": "control",
+      "policy": "once",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 1539,
+        "denominator": 5
+      },
+      "mean_completed_hafi": {
+        "numerator": 5,
+        "denominator": 6
+      }
+    },
+    {
+      "profile": "H01",
+      "path": "control",
+      "policy": "repeated",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 1539,
+        "denominator": 5
+      },
+      "mean_completed_hafi": {
+        "numerator": 5,
+        "denominator": 6
+      }
+    },
+    {
+      "profile": "H01",
+      "path": "rate",
+      "policy": "static",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 10,
+      "projected_breaches": 20,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 8208,
+        "denominator": 25
+      },
+      "mean_completed_hafi": {
+        "numerator": 5,
+        "denominator": 6
+      }
+    },
+    {
+      "profile": "H01",
+      "path": "rate",
+      "policy": "once",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 10,
+      "mean_completed_cost": {
+        "numerator": 7284,
+        "denominator": 25
+      },
+      "mean_completed_hafi": {
+        "numerator": 37,
+        "denominator": 54
+      }
+    },
+    {
+      "profile": "H01",
+      "path": "rate",
+      "policy": "repeated",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 10,
+      "mean_completed_cost": {
+        "numerator": 7704,
+        "denominator": 25
+      },
+      "mean_completed_hafi": {
+        "numerator": 41,
+        "denominator": 54
+      }
+    },
+    {
+      "profile": "H01",
+      "path": "expense",
+      "policy": "static",
+      "completed": 0,
+      "truncated": 10,
+      "terminal_breaches": 0,
+      "projected_breaches": 10,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": null,
+      "mean_completed_hafi": null
+    },
+    {
+      "profile": "H01",
+      "path": "expense",
+      "policy": "once",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 10,
+      "projected_breaches": 10,
+      "immediate_recoveries": 10,
+      "mean_completed_cost": {
+        "numerator": 8051,
+        "denominator": 25
+      },
+      "mean_completed_hafi": {
+        "numerator": 41,
+        "denominator": 54
+      }
+    },
+    {
+      "profile": "H01",
+      "path": "expense",
+      "policy": "repeated",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 20,
+      "mean_completed_cost": {
+        "numerator": 7736,
+        "denominator": 25
+      },
+      "mean_completed_hafi": {
+        "numerator": 19,
+        "denominator": 27
+      }
+    },
+    {
+      "profile": "H02",
+      "path": "control",
+      "policy": "static",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 3654,
+        "denominator": 5
+      },
+      "mean_completed_hafi": {
+        "numerator": 27,
+        "denominator": 32
+      }
+    },
+    {
+      "profile": "H02",
+      "path": "control",
+      "policy": "once",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 3654,
+        "denominator": 5
+      },
+      "mean_completed_hafi": {
+        "numerator": 27,
+        "denominator": 32
+      }
+    },
+    {
+      "profile": "H02",
+      "path": "control",
+      "policy": "repeated",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 3654,
+        "denominator": 5
+      },
+      "mean_completed_hafi": {
+        "numerator": 27,
+        "denominator": 32
+      }
+    },
+    {
+      "profile": "H02",
+      "path": "rate",
+      "policy": "static",
+      "completed": 0,
+      "truncated": 10,
+      "terminal_breaches": 0,
+      "projected_breaches": 10,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": null,
+      "mean_completed_hafi": null
+    },
+    {
+      "profile": "H02",
+      "path": "rate",
+      "policy": "once",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 10,
+      "mean_completed_cost": {
+        "numerator": 17211,
+        "denominator": 25
+      },
+      "mean_completed_hafi": {
+        "numerator": 59,
+        "denominator": 96
+      }
+    },
+    {
+      "profile": "H02",
+      "path": "rate",
+      "policy": "repeated",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 10,
+      "mean_completed_cost": {
+        "numerator": 18246,
+        "denominator": 25
+      },
+      "mean_completed_hafi": {
+        "numerator": 35,
+        "denominator": 48
+      }
+    },
+    {
+      "profile": "H02",
+      "path": "expense",
+      "policy": "static",
+      "completed": 0,
+      "truncated": 10,
+      "terminal_breaches": 0,
+      "projected_breaches": 10,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": null,
+      "mean_completed_hafi": null
+    },
+    {
+      "profile": "H02",
+      "path": "expense",
+      "policy": "once",
+      "completed": 0,
+      "truncated": 10,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 10,
+      "mean_completed_cost": null,
+      "mean_completed_hafi": null
+    },
+    {
+      "profile": "H02",
+      "path": "expense",
+      "policy": "repeated",
+      "completed": 0,
+      "truncated": 10,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 10,
+      "mean_completed_cost": null,
+      "mean_completed_hafi": null
+    },
+    {
+      "profile": "H03",
+      "path": "control",
+      "policy": "static",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 5139,
+        "denominator": 5
+      },
+      "mean_completed_hafi": {
+        "numerator": 451,
+        "denominator": 560
+      }
+    },
+    {
+      "profile": "H03",
+      "path": "control",
+      "policy": "once",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 5139,
+        "denominator": 5
+      },
+      "mean_completed_hafi": {
+        "numerator": 451,
+        "denominator": 560
+      }
+    },
+    {
+      "profile": "H03",
+      "path": "control",
+      "policy": "repeated",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 5139,
+        "denominator": 5
+      },
+      "mean_completed_hafi": {
+        "numerator": 451,
+        "denominator": 560
+      }
+    },
+    {
+      "profile": "H03",
+      "path": "rate",
+      "policy": "static",
+      "completed": 0,
+      "truncated": 10,
+      "terminal_breaches": 0,
+      "projected_breaches": 10,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": null,
+      "mean_completed_hafi": null
+    },
+    {
+      "profile": "H03",
+      "path": "rate",
+      "policy": "once",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 10,
+      "mean_completed_cost": {
+        "numerator": 4848,
+        "denominator": 5
+      },
+      "mean_completed_hafi": {
+        "numerator": 317,
+        "denominator": 560
+      }
+    },
+    {
+      "profile": "H03",
+      "path": "rate",
+      "policy": "repeated",
+      "completed": 10,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 10,
+      "mean_completed_cost": {
+        "numerator": 5136,
+        "denominator": 5
+      },
+      "mean_completed_hafi": {
+        "numerator": 11519,
+        "denominator": 16800
+      }
+    },
+    {
+      "profile": "H03",
+      "path": "expense",
+      "policy": "static",
+      "completed": 0,
+      "truncated": 10,
+      "terminal_breaches": 0,
+      "projected_breaches": 10,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": null,
+      "mean_completed_hafi": null
+    },
+    {
+      "profile": "H03",
+      "path": "expense",
+      "policy": "once",
+      "completed": 0,
+      "truncated": 10,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 10,
+      "mean_completed_cost": null,
+      "mean_completed_hafi": null
+    },
+    {
+      "profile": "H03",
+      "path": "expense",
+      "policy": "repeated",
+      "completed": 0,
+      "truncated": 10,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 10,
+      "mean_completed_cost": null,
+      "mean_completed_hafi": null
+    },
+    {
+      "profile": "catalog",
+      "path": "control",
+      "policy": "static",
+      "completed": 1,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 5931,
+        "denominator": 10
+      },
+      "mean_completed_hafi": {
+        "numerator": 57,
+        "denominator": 64
+      }
+    },
+    {
+      "profile": "catalog",
+      "path": "control",
+      "policy": "once",
+      "completed": 1,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 6489,
+        "denominator": 10
+      },
+      "mean_completed_hafi": {
+        "numerator": 173,
+        "denominator": 192
+      }
+    },
+    {
+      "profile": "catalog",
+      "path": "control",
+      "policy": "repeated",
+      "completed": 1,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 6489,
+        "denominator": 10
+      },
+      "mean_completed_hafi": {
+        "numerator": 173,
+        "denominator": 192
+      }
+    },
+    {
+      "profile": "catalog",
+      "path": "rate",
+      "policy": "static",
+      "completed": 1,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 1,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 15816,
+        "denominator": 25
+      },
+      "mean_completed_hafi": {
+        "numerator": 57,
+        "denominator": 64
+      }
+    },
+    {
+      "profile": "catalog",
+      "path": "rate",
+      "policy": "once",
+      "completed": 1,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 1,
+      "mean_completed_cost": {
+        "numerator": 28563,
+        "denominator": 50
+      },
+      "mean_completed_hafi": {
+        "numerator": 169,
+        "denominator": 192
+      }
+    },
+    {
+      "profile": "catalog",
+      "path": "rate",
+      "policy": "repeated",
+      "completed": 1,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 1,
+      "mean_completed_cost": {
+        "numerator": 31353,
+        "denominator": 50
+      },
+      "mean_completed_hafi": {
+        "numerator": 57,
+        "denominator": 64
+      }
+    },
+    {
+      "profile": "catalog",
+      "path": "expense",
+      "policy": "static",
+      "completed": 1,
+      "truncated": 0,
+      "terminal_breaches": 1,
+      "projected_breaches": 1,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 6581,
+        "denominator": 10
+      },
+      "mean_completed_hafi": {
+        "numerator": 57,
+        "denominator": 64
+      }
+    },
+    {
+      "profile": "catalog",
+      "path": "expense",
+      "policy": "once",
+      "completed": 1,
+      "truncated": 0,
+      "terminal_breaches": 1,
+      "projected_breaches": 1,
+      "immediate_recoveries": 0,
+      "mean_completed_cost": {
+        "numerator": 6581,
+        "denominator": 10
+      },
+      "mean_completed_hafi": {
+        "numerator": 57,
+        "denominator": 64
+      }
+    },
+    {
+      "profile": "catalog",
+      "path": "expense",
+      "policy": "repeated",
+      "completed": 1,
+      "truncated": 0,
+      "terminal_breaches": 0,
+      "projected_breaches": 0,
+      "immediate_recoveries": 1,
+      "mean_completed_cost": {
+        "numerator": 3151,
+        "denominator": 5
+      },
+      "mean_completed_hafi": {
+        "numerator": 85,
+        "denominator": 96
+      }
+    }
+  ]
+}

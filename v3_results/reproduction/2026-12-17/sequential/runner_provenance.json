@@ -1,0 +1,30 @@
+{
+  "run_source_commit": "66d7090b61677ca91db87ef38d3b72f22b872a44",
+  "working_tree_dirty_at_start": false,
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "dependencies": "Python standard library"
+  },
+  "settings": {
+    "population_size": 50,
+    "generations": 100,
+    "elite_count": 2,
+    "tournament_size": 3,
+    "mutation_probability": {
+      "numerator": 9,
+      "denominator": 50
+    },
+    "cache_capacity": 10000
+  },
+  "input_sha256": {
+    "inputs/v3/core_manifest.json": "5ae89ed2136922743e33f7d6ce0822640728e8fb677bcecd4367097f5e86c26a",
+    "inputs/v3/catalog_household.json": "7d3adf92a399525fcb1b38703545d23f65fa50602f45d921289d5e677924ade1"
+  },
+  "output_sha256": {
+    "design.json": "6f61ead64eac61598530cef88ecdc60fe40799d7db3a968a3ce955d98538ebed",
+    "outages.json": "7e0fb922afc3d79ebcbd9e62db8f8a4737465b5783f00a96a0f6465309397a6c",
+    "summary.json": "07fdb83c8f3354c208e0c0c8c3ca38782e1482df73c27b7bbb348e6224c21049",
+    "trajectories.jsonl": "f178bae874da48ea1f7084edd6a6503b0a836288e2c87a21a1ff9540ad20dd6b"
+  }
+}

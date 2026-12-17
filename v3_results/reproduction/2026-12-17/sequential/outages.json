@@ -1,0 +1,1782 @@
+[
+  {
+    "profile": "H02",
+    "seed": 0,
+    "incurred": {
+      "numerator": 1218,
+      "denominator": 5
+    },
+    "input_sha256": "56b403e2fce727568b693b0e2d0871db9a573fcad4c0b326fcb70e30a38678ed",
+    "reused": false,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 24439,
+        "denominator": 12000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 24439,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 22,
+        "delivered_units": 14,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 22,
+          "delivered_units": 14,
+          "cut_capacity_units": 14,
+          "unserved_units": 8,
+          "source_side_nodes": [
+            "a:study",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 8
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 6
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H02",
+    "seed": 1,
+    "incurred": {
+      "numerator": 1218,
+      "denominator": 5
+    },
+    "input_sha256": "56b403e2fce727568b693b0e2d0871db9a573fcad4c0b326fcb70e30a38678ed",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 24439,
+        "denominator": 12000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 24439,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 22,
+        "delivered_units": 14,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 22,
+          "delivered_units": 14,
+          "cut_capacity_units": 14,
+          "unserved_units": 8,
+          "source_side_nodes": [
+            "a:study",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 8
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 6
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H02",
+    "seed": 2,
+    "incurred": {
+      "numerator": 1218,
+      "denominator": 5
+    },
+    "input_sha256": "56b403e2fce727568b693b0e2d0871db9a573fcad4c0b326fcb70e30a38678ed",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 24439,
+        "denominator": 12000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 24439,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 22,
+        "delivered_units": 14,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 22,
+          "delivered_units": 14,
+          "cut_capacity_units": 14,
+          "unserved_units": 8,
+          "source_side_nodes": [
+            "a:study",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 8
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 6
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H02",
+    "seed": 3,
+    "incurred": {
+      "numerator": 1218,
+      "denominator": 5
+    },
+    "input_sha256": "56b403e2fce727568b693b0e2d0871db9a573fcad4c0b326fcb70e30a38678ed",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 24439,
+        "denominator": 12000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 24439,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 22,
+        "delivered_units": 14,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 22,
+          "delivered_units": 14,
+          "cut_capacity_units": 14,
+          "unserved_units": 8,
+          "source_side_nodes": [
+            "a:study",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 8
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 6
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H02",
+    "seed": 4,
+    "incurred": {
+      "numerator": 1218,
+      "denominator": 5
+    },
+    "input_sha256": "56b403e2fce727568b693b0e2d0871db9a573fcad4c0b326fcb70e30a38678ed",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 24439,
+        "denominator": 12000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 24439,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 22,
+        "delivered_units": 14,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 22,
+          "delivered_units": 14,
+          "cut_capacity_units": 14,
+          "unserved_units": 8,
+          "source_side_nodes": [
+            "a:study",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 8
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 6
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H02",
+    "seed": 5,
+    "incurred": {
+      "numerator": 1218,
+      "denominator": 5
+    },
+    "input_sha256": "56b403e2fce727568b693b0e2d0871db9a573fcad4c0b326fcb70e30a38678ed",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 24439,
+        "denominator": 12000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 24439,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 22,
+        "delivered_units": 14,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 22,
+          "delivered_units": 14,
+          "cut_capacity_units": 14,
+          "unserved_units": 8,
+          "source_side_nodes": [
+            "a:study",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 8
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 6
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H02",
+    "seed": 6,
+    "incurred": {
+      "numerator": 1218,
+      "denominator": 5
+    },
+    "input_sha256": "56b403e2fce727568b693b0e2d0871db9a573fcad4c0b326fcb70e30a38678ed",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 24439,
+        "denominator": 12000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 24439,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 22,
+        "delivered_units": 14,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 22,
+          "delivered_units": 14,
+          "cut_capacity_units": 14,
+          "unserved_units": 8,
+          "source_side_nodes": [
+            "a:study",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 8
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 6
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H02",
+    "seed": 7,
+    "incurred": {
+      "numerator": 1218,
+      "denominator": 5
+    },
+    "input_sha256": "56b403e2fce727568b693b0e2d0871db9a573fcad4c0b326fcb70e30a38678ed",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 24439,
+        "denominator": 12000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 24439,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 22,
+        "delivered_units": 14,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 22,
+          "delivered_units": 14,
+          "cut_capacity_units": 14,
+          "unserved_units": 8,
+          "source_side_nodes": [
+            "a:study",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 8
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 6
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H02",
+    "seed": 8,
+    "incurred": {
+      "numerator": 1218,
+      "denominator": 5
+    },
+    "input_sha256": "56b403e2fce727568b693b0e2d0871db9a573fcad4c0b326fcb70e30a38678ed",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 24439,
+        "denominator": 12000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 24439,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 22,
+        "delivered_units": 14,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 22,
+          "delivered_units": 14,
+          "cut_capacity_units": 14,
+          "unserved_units": 8,
+          "source_side_nodes": [
+            "a:study",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 8
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 6
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H02",
+    "seed": 9,
+    "incurred": {
+      "numerator": 1218,
+      "denominator": 5
+    },
+    "input_sha256": "56b403e2fce727568b693b0e2d0871db9a573fcad4c0b326fcb70e30a38678ed",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 24439,
+        "denominator": 12000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 24439,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 22,
+        "delivered_units": 14,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 22,
+          "delivered_units": 14,
+          "cut_capacity_units": 14,
+          "unserved_units": 8,
+          "source_side_nodes": [
+            "a:study",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 8
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 6
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H03",
+    "seed": 0,
+    "incurred": {
+      "numerator": 1713,
+      "denominator": 5
+    },
+    "input_sha256": "d118a2485697a466be483d519c3c74090370814358865cf511e2dd64e3c3dd8f",
+    "reused": false,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 11423,
+        "denominator": 4000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 34269,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 24,
+        "delivered_units": 18,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 24,
+          "delivered_units": 18,
+          "cut_capacity_units": 18,
+          "unserved_units": 6,
+          "source_side_nodes": [
+            "a:study_work",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study_work"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 10
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 8
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H03",
+    "seed": 1,
+    "incurred": {
+      "numerator": 1713,
+      "denominator": 5
+    },
+    "input_sha256": "d118a2485697a466be483d519c3c74090370814358865cf511e2dd64e3c3dd8f",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 11423,
+        "denominator": 4000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 34269,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 24,
+        "delivered_units": 18,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 24,
+          "delivered_units": 18,
+          "cut_capacity_units": 18,
+          "unserved_units": 6,
+          "source_side_nodes": [
+            "a:study_work",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study_work"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 10
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 8
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H03",
+    "seed": 2,
+    "incurred": {
+      "numerator": 1713,
+      "denominator": 5
+    },
+    "input_sha256": "d118a2485697a466be483d519c3c74090370814358865cf511e2dd64e3c3dd8f",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 11423,
+        "denominator": 4000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 34269,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 24,
+        "delivered_units": 18,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 24,
+          "delivered_units": 18,
+          "cut_capacity_units": 18,
+          "unserved_units": 6,
+          "source_side_nodes": [
+            "a:study_work",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study_work"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 10
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 8
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H03",
+    "seed": 3,
+    "incurred": {
+      "numerator": 1713,
+      "denominator": 5
+    },
+    "input_sha256": "d118a2485697a466be483d519c3c74090370814358865cf511e2dd64e3c3dd8f",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 11423,
+        "denominator": 4000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 34269,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 24,
+        "delivered_units": 18,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 24,
+          "delivered_units": 18,
+          "cut_capacity_units": 18,
+          "unserved_units": 6,
+          "source_side_nodes": [
+            "a:study_work",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study_work"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 10
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 8
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H03",
+    "seed": 4,
+    "incurred": {
+      "numerator": 1713,
+      "denominator": 5
+    },
+    "input_sha256": "d118a2485697a466be483d519c3c74090370814358865cf511e2dd64e3c3dd8f",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 11423,
+        "denominator": 4000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 34269,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 24,
+        "delivered_units": 18,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 24,
+          "delivered_units": 18,
+          "cut_capacity_units": 18,
+          "unserved_units": 6,
+          "source_side_nodes": [
+            "a:study_work",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study_work"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 10
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 8
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H03",
+    "seed": 5,
+    "incurred": {
+      "numerator": 1713,
+      "denominator": 5
+    },
+    "input_sha256": "d118a2485697a466be483d519c3c74090370814358865cf511e2dd64e3c3dd8f",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 11423,
+        "denominator": 4000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 34269,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 24,
+        "delivered_units": 18,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 24,
+          "delivered_units": 18,
+          "cut_capacity_units": 18,
+          "unserved_units": 6,
+          "source_side_nodes": [
+            "a:study_work",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study_work"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 10
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 8
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H03",
+    "seed": 6,
+    "incurred": {
+      "numerator": 1713,
+      "denominator": 5
+    },
+    "input_sha256": "d118a2485697a466be483d519c3c74090370814358865cf511e2dd64e3c3dd8f",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 11423,
+        "denominator": 4000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 34269,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 24,
+        "delivered_units": 18,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 24,
+          "delivered_units": 18,
+          "cut_capacity_units": 18,
+          "unserved_units": 6,
+          "source_side_nodes": [
+            "a:study_work",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study_work"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 10
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 8
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H03",
+    "seed": 7,
+    "incurred": {
+      "numerator": 1713,
+      "denominator": 5
+    },
+    "input_sha256": "d118a2485697a466be483d519c3c74090370814358865cf511e2dd64e3c3dd8f",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 11423,
+        "denominator": 4000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 34269,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 24,
+        "delivered_units": 18,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 24,
+          "delivered_units": 18,
+          "cut_capacity_units": 18,
+          "unserved_units": 6,
+          "source_side_nodes": [
+            "a:study_work",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study_work"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 10
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 8
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H03",
+    "seed": 8,
+    "incurred": {
+      "numerator": 1713,
+      "denominator": 5
+    },
+    "input_sha256": "d118a2485697a466be483d519c3c74090370814358865cf511e2dd64e3c3dd8f",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 11423,
+        "denominator": 4000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 34269,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 24,
+        "delivered_units": 18,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 24,
+          "delivered_units": 18,
+          "cut_capacity_units": 18,
+          "unserved_units": 6,
+          "source_side_nodes": [
+            "a:study_work",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study_work"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 10
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 8
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  },
+  {
+    "profile": "H03",
+    "seed": 9,
+    "incurred": {
+      "numerator": 1713,
+      "denominator": 5
+    },
+    "input_sha256": "d118a2485697a466be483d519c3c74090370814358865cf511e2dd64e3c3dd8f",
+    "reused": true,
+    "old_plan_executable": false,
+    "diagnostic": {
+      "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+      "minimum_energy_kwh": null,
+      "minimum_cost_php": null,
+      "shortfall_php": null,
+      "daily_allowance_kwh": {
+        "numerator": 11423,
+        "denominator": 4000
+      },
+      "hafi_floor": null,
+      "remaining_budget_php": {
+        "numerator": 34269,
+        "denominator": 50
+      },
+      "completed_cost_php": null,
+      "completed_overrun_php": null,
+      "decode_result": {
+        "status": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "requested_units": 24,
+        "delivered_units": 18,
+        "allocation_units": [],
+        "total_energy_kwh": null,
+        "adjustable_energy_kwh": null,
+        "hafi": null,
+        "hafi_floor": null,
+        "projected_cost_php": null,
+        "within_budget": null,
+        "appliance_units": [],
+        "certificate": {
+          "requested_units": 24,
+          "delivered_units": 18,
+          "cut_capacity_units": 18,
+          "unserved_units": 6,
+          "source_side_nodes": [
+            "a:study_work",
+            "d:laptop",
+            "m:laptop_55w",
+            "source"
+          ],
+          "affected_activity_ids": [
+            "study_work"
+          ],
+          "cut_edges": [
+            {
+              "arc_id": "capacity:laptop",
+              "kind": "appliance_capacity",
+              "tail": "d:laptop",
+              "head": "sink",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:cooling",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:cooling",
+              "capacity_units": 10
+            },
+            {
+              "arc_id": "demand:entertainment",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:entertainment",
+              "capacity_units": 0
+            },
+            {
+              "arc_id": "demand:lighting",
+              "kind": "activity_demand",
+              "tail": "source",
+              "head": "a:lighting",
+              "capacity_units": 8
+            }
+          ]
+        },
+        "augmentations": 2,
+        "error": null
+      },
+      "error": null
+    }
+  }
+]

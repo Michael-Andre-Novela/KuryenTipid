@@ -393,7 +393,25 @@ Count proposals, decoder calls, cache hits, repair deletions, and elapsed planni
 
 \subsubsection{Seeds, archived inputs, verification, and provenance}
 
-The KuryenTipid repository archives inputs, settings, seed-level runs, exact witnesses, ledgers, and verification scripts. The original sequential run's exact execution revision and environment are unrecorded.
+Code and data are available at \url{https://github.com/Michael-Andre-Novela/KuryenTipid}. Table~\ref{tab:artifacts} maps the archived evidence. The reproducibility report (\url{docs/v3/REPRODUCIBILITY.md} in the repository) pins the public source revision \texttt{c7a3edc3fc82}, lists execution settings, source and output hashes, and gives commands for fresh outputs in separate directories. The original sequential execution revision and environment were not recorded; the dated reproduction preserves this fact.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Repository evidence paths (relative to root)}\label{tab:artifacts}
+\begin{tabular}{@{}ll@{}}
+\hline
+Artifact & Repository path\\
+\hline
+Frozen inputs & \url{inputs/v3/}\\
+Core records & \url{v3_results/core/}\\
+Sequential ledgers & \url{v3_results/sequential/}\\
+Interval results & \url{v3_results/interval_sensitivity/}\\
+Budget sweep & \url{v3_results/budget_sensitivity/}\\
+Fresh replay and provenance & \url{v3_results/reproduction/}\\
+Runner and verifier scripts & \url{experiments/v3/}, \url{tools/}\\
+\hline
+\end{tabular}
+\end{table}
 
 \section{RESULTS AND DISCUSSION}
 
@@ -401,7 +419,7 @@ The KuryenTipid repository archives inputs, settings, seed-level runs, exact wit
 
 The 15 matched cases comprise 30 model cells but only 27 distinct inputs: the three unchanged H01 cases reuse their original approvals. With 30 seeds per input per arm, there are 1,620 actual core calls (810 per arm), plus 180 reused logical run labels. Repeated seeds estimate solver variability, not additional household observations.
 
-All 1,620 actual final plans passed the archived essential, capacity, and budget checks. The independent reference audit enumerated 310,527 candidate method matrices before filtering and agreed with the 27 exact references; the raw-output verifier checked 247,914 allocations, a separate quantity. A read-only results reaggregation checks the published archive hashes, reference witnesses, scalar objectives and denominators. The sequential archive also passes the independent ledger verifier for 270 core and nine catalog trajectories. Reuse of identical states and seeds resulted in 197 distinct GA calls across those trajectories. Neither reuse nor verification creates new household observations.
+All 1,620 actual final plans passed the archived essential, capacity, and budget checks. Fresh independent enumeration of 310,527 candidate method matrices before shared-capacity filtering agreed with the 27 exact references; the fresh raw-output audit checked 247,914 recorded allocations and 38 artifact hashes. These are archive checks, not a full core search rerun. A dated sequential replay using the byte-matched public research files in a clean local checkout (Python 3.12.16) regenerated all 279 uncompressed JSONL ledger rows byte-for-byte, along with the design, summary, and 20 outage diagnostics. Both ledgers independently passed verification. Each replay comprised 270 core and nine catalog trajectories with 197 distinct GA calls due to reuse. A separate interval replay agreed on all 160 seed-level results and 16 case/grid records excluding elapsed seconds. The budget archive verifier rechecked all 990 calls without re-executing them. Neither reuse, repetition nor verification generates new household observations.
 
 \subsection{Effect of approved appliance alternatives}
 
@@ -559,7 +577,7 @@ Across the 33 supplementary inputs, all 90 calls at $\alpha=-0.10$ returned esse
 
 \textit{Service and external validity.} HAFI gives shorter targets greater marginal credit per interval. Essential minima are protected, but optional service can fall for an activity even as mean HAFI rises (binding H03). This is neither a fairness nor a welfare index. Approval assumes acceptability, not equivalent measured service quality. Research on Philippine cooling illustrates why comfort also depends on the method and building conditions~\cite{gonzaga}. The three synthetic profiles, power and availability assumptions, fixed loads, uniform effective rates and simulated financial paths do not represent a field sample. External sources establish category relevance and rating plausibility only; they cannot calibrate $L_i$, $T_i$, capacity, fixed loads, allowances or preferences. Validation would require consented device inventories and nameplate/energy-label records, daily activity and device availability logs, plug-meter or bill energy readings over a billing cycle, and the same period's tariff and accrued-expense records. Compare modeled and measured kWh and costs for recorded durations before testing recommendations; then assess actual fulfillment and acceptability, essential shortfalls, and budget outcomes on independent households. No such field validation was performed.
 
-\textit{Reproducibility.} Repository inputs, reference witnesses, raw records and verifiers are mapped in the results-interpretation report. The historical sequential archive records publication commits and hashes but not its execution revision or environment. Archive checks establish internal consistency, not empirical validity.
+\textit{Reproducibility.} The dated replay and provenance are separate from historical sequential artifacts. Exact agreement on the current verified source does not recover the original execution commit or environment, nor establish an equivalent runtime. All recorded evidence is synthetic: repeatability and archive checks support internal consistency, not empirical validity.
 
 \section{CONCLUSION}
 
