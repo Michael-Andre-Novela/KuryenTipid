@@ -1,5 +1,6 @@
 \documentclass[a4paper,10pt,twocolumn]{article}
 \usepackage[margin=1in,left=.5in,right=.5in,columnsep=.5in]{geometry}
+\usepackage{amsmath}
 \usepackage{mathptmx,graphicx,url}
 \urlstyle{same}
 \pagestyle{myheadings}
@@ -77,58 +78,87 @@ Section II defines the model, algorithm, and experiments. Section III presents o
 
 A GA evolves a population of candidate solutions. Selection favors fit candidates, crossover combines genes, mutation introduces variation, and elitism carries the strongest candidates forward~\cite{russell,katoch,chaudhary}, it uses a fixed generation limit. Its GA proposes activity durations and an exact minimum-cost flow decoder assigns approved appliances for those durations~\cite{korte}.
 
-\subsection{household model}
+\subsection{Household model}
 
 \subsubsection{Activities, targets, and essential minimums}
 
-Let $y_{ij}$ count half-hours assigned to activity $i$ through method $j$. Daily activity hours satisfy
+Let $i$ index $n$ adjustable activities, $j$ their operating methods, and $k$ physical appliance resources. The duration interval is $\Delta\in\{0.25,0.5\}$ hours (15 or 30 minutes). The core and sequential experiments use $\Delta=0.5$; the interval sensitivity study tests both. Each activity has on-grid essential and desired hours $0\le L_i\le T_i\le24$, $T_i>0$. Define $l_i=L_i/\Delta$ and $t_i=T_i/\Delta$. For nonnegative integer allocation counts $y_{ij}$, define
 \[
- A_i=0.5\sum_j y_{ij},\qquad L_i\le A_i\le T_i,
+ z_i=\sum_j y_{ij},\quad x_{ij}=\Delta y_{ij},\quad A_i=\Delta z_i,
 \]
-where $L_i$ is the essential minimum and $T_i$ is the positive target.
+\[
+ l_i\le z_i\le t_i\quad\Longleftrightarrow\quad L_i\le A_i\le T_i.
+\]
+Here $x_{ij}$ is daily method duration and $A_i$ is total daily service. Each service interval is credited to one approved method; there is no duplicate duration credit for concurrent methods.
 
 \subsubsection{Approved appliance methods and method limits}
 
-Each method maps an activity to one physical resource and has a cap $u_{ij}$ in half-hour units. The allocation obeys $0\le y_{ij}\le u_{ij}$. Unapproved methods have zero capacity.
+An approval indicator $b_{ij}\in\{0,1\}$ and on-grid method availability $0\le U_{ij}\le24$ hours/day define
+\[
+ u_{ij}=b_{ij}U_{ij}/\Delta,\qquad y_{ij}\in\mathbf{Z}_{\ge0},\quad y_{ij}\le u_{ij}.
+\]
+Thus unapproved methods have zero capacity, even if their declared availability is nonzero. Each method uses one identified resource $k(i,j)$.
 
 \subsubsection{Shared appliance capacities}
 
-If $k(i,j)$ identifies the appliance used by a method, then $\sum_{i,j:\,k(i,j)=k} y_{ij}\le c_k$ for each resource $k$. The capacity $c_k$ counts available half-hours across appliance units after deducting reserved use.
+For a resource with $Q_k$ interchangeable units, gross availability $H_k$ hours/day per unit, and $r_k$ reserved device-hours/day, set
+\[
+ c_k=\frac{Q_kH_k-r_k}{\Delta},\qquad
+ \sum_{i,j:\,k(i,j)=k} y_{ij}\le c_k.
+\]
+Here $Q_k$ is a nonnegative integer, $0\le H_k\le24$, and $0\le r_k\le Q_kH_k$. Availability and reservations must be on the interval grid. Each service interval consumes one device interval; physical unit identities cannot be counted twice. These are aggregate daily limits, not a clock-time schedule. Approval means the household accepts the method for duration credit, not equal measured service quality.
 
 \subsubsection{Fixed, committed, and adjustable energy}
 
-Daily energy in kWh is
+For nonnegative average method power $P_{ij}$ in watts, total daily energy (kWh) is
 \[
- E(y)=E_0+E_{\mathrm{cyc}}+\sum_{i,j}\frac{P_{ij}}{2000}y_{ij}.
+ E(y)=E_0+E_{\mathrm{cyc}}+
+ \sum_{i,j}\frac{P_{ij}\Delta}{1000}y_{ij}.
 \]
-$E_0$ is fixed daily consumption, $E_{\mathrm{cyc}}$ is the daily equivalent of remaining committed energy, and $P_{ij}$ is method power in watts. Each term accounts for distinct consumption.
+$E_0$ is fixed daily energy and $E_{\mathrm{cyc}}$ is the daily equivalent of remaining committed energy. If $K$ kWh of future committed cycles is declared, the equivalent is $K/D$ for $D>0$. All three components are disjoint; shared fixed or committed uses also require reserved device-hours, or exclusion of those devices from adjustable inventory.
 
 \subsubsection{HAFI and lexicographic fitness}
 
-For $n$ adjustable activities, the Household Activity Fulfillment Index (HAFI) and its essential floor are
+For $n>0$, the fulfillment ratio of activity $i$ is $F_i=A_i/T_i=z_i/t_i$. The Household Activity Fulfillment Index (HAFI) and its essential floor are
 \[
- V=\frac{1}{n}\sum_i\frac{A_i}{T_i},\qquad
- V_{\min}=\frac{1}{n}\sum_i\frac{L_i}{T_i}.
+ V(z)=\frac1n\sum_i\frac{z_i}{t_i},\qquad
+ V_{\min}=\frac1n\sum_i\frac{l_i}{t_i}.
 \]
-Fitness is $(V,-E)$. A feasible plan with higher HAFI ranks first, and lower energy breaks exact HAFI ties.
+The objective is lexicographic: maximize $V$ first, and minimize $E$ only among plans tied in $V$. No weighted-sum trade-off can sacrifice higher HAFI for lower energy. The index gives equal weight to normalized activity durations; it is not a measured welfare or comfort score. One interval added to activity $i$ changes HAFI by $\Delta/(nT_i)$.
 
 \subsubsection{Budget equation and remaining-budget calculation}
 
-The plan must satisfy $C=C_a+DRE\le B$, where $C_a$ is accrued expense, $D$ is remaining days, $R$ is the prospective effective rate, and $B$ is the cycle budget. For $D,R>0$, available daily energy is $(B-C_a)/(DR)$.
+Let $B\ge0$ be total cycle budget (PHP), $C_a\ge0$ accrued expense, $D$ remaining whole days and $R$ the assumed prospective rate (PHP/kWh). For active planning ($D,R>0$), require
+\[
+ C(y)=C_a+DRE(y)\le B,\qquad
+ a=\frac{B-C_a}{DR}.
+\]
+The energy allowance $a$ is total daily kWh; equivalently $E(y)\le a$. It may be negative when accrued expense exceeds budget. Fixed and committed energy must not be deducted twice. Let $Y$ be the allocations satisfying the integer, activity, method, resource, and budget constraints above. When $Y$ is nonempty, the problem is
+\[
+ \underset{y\in Y}{\operatorname{lex\,maximize}}\;
+ (V(z(y)),-E(y)).
+\]
 
 \subsection{Essential feasibility and shortfall diagnosis}
 
 \subsubsection{Physical feasibility through the flow network}
 
-Request the essential duration of each activity through approved method edges and shared appliance nodes. If feasible flow cannot cover the full request, appliance availability makes essentials physically infeasible.
+Let $f(z)$ be the minimum total daily energy over physically feasible method allocations with $\sum_j y_{ij}=z_i$, with $f(z)=+\infty$ when no such allocation exists. First request $z=l=(l_i)_i$. A feasible full flow must satisfy every essential duration; a smaller maximum flow and its minimum cut certify aggregate physical infeasibility.
 
 \subsubsection{Minimum essential energy and cost}
 
-For a full essential flow, the decoder minimizes energy $E_{\mathrm{ess}}$. Minimum projected essential cost is $C_{\mathrm{ess}}=C_a+DRE_{\mathrm{ess}}$.
+From any allocation meeting all minima, delete optional intervals until the activity totals equal $l$. The upper constraints remain satisfied, and nonnegative power ensures energy cannot increase. Hence feasibility of the essential vector is necessary for any feasible plan, and its minimum-energy assignment attains the least energy needed to meet all minima. If the flow exists,
+\[
+ E_{\mathrm{ess}}=f(l),\qquad C_{\mathrm{ess}}=C_a+DR E_{\mathrm{ess}}.
+\]
 
 \subsubsection{Financial shortfall calculation}
 
-The shortfall is $\max(0,C_{\mathrm{ess}}-B)$ when essentials can be assigned physically. Search begins only when the essential allocation is feasible and affordable.
+When essentials are physically feasible, define
+\[
+ S=\max(0,C_{\mathrm{ess}}-B).
+\]
+The essential assignment itself is affordable if and only if $S=0$, so physical feasibility and $S=0$ are jointly necessary and sufficient for a feasible plan under these constraints. If physical feasibility fails, $S$ is undefined; additional funds alone do not resolve the capacity failure. Computation errors are distinct from either diagnosis. At $D=0$, report the completed ledger and overrun $\max(0,C_a-B)$ without a new plan or dividing by zero. With $n=0$ and $D>0$, evaluate baseline affordability without HAFI or GA. With $l=t$, return the affordable essential plan without optional search.
 
 \subsection{Algorithm and data transformation}
 
@@ -136,13 +166,13 @@ The shortfall is $\max(0,C_{\mathrm{ess}}-B)$ when essentials can be assigned ph
 
 Validate appliance identities, method references, duration bounds, capacities, and financial inputs before constructing the model.
 
-\subsubsection{Conversion of hours to half-hour units}
+\subsubsection{Conversion of hours to interval units}
 
-Multiply on-grid durations and capacities in hours by two and store the results as integers. Each chromosome gene stores an activity's total half-hours.
+Divide on-grid durations and capacities by $\Delta$ and store the results as integers. Reject off-grid bounds rather than rounding. Each chromosome gene is an integer activity-total count $z_i\in[l_i,t_i]$.
 
 \subsubsection{Conversion of appliance power to energy}
 
-Convert each declared $P_{ij}$ watts to $P_{ij}/2000$ kWh per half-hour~\cite{grisso}. Use exact rational arithmetic for feasibility and fitness comparisons.
+Convert each declared $P_{ij}$ watts to $e_{ij}=P_{ij}\Delta/1000$ kWh per interval~\cite{grisso}, i.e., $P_{ij}/2000$ for 30 minutes and $P_{ij}/4000$ for 15 minutes. Use exact rational arithmetic for feasibility and fitness comparisons.
 
 \subsubsection{Essential precheck}
 
@@ -150,15 +180,22 @@ Decode the essential vector first. Return the physical or financial diagnosis wh
 
 \subsubsection{GA population initialization}
 
-Use 50 candidates: the essential seed, the repaired target vector, and 48 repaired random vectors. Apply tournaments of three, uniform crossover, and mutation with probability 0.18 per gene using steps of $\pm$1 or $\pm$2 half-hours. Keep two elites and generate 48 proposals per generation for 100 generations.
+Use 50 candidates: the essential seed, the repaired target vector, and 48 repaired random vectors. Apply tournaments of three, uniform crossover, and mutation with probability 0.18 per gene using steps of $\pm$1 or $\pm$2 interval units. Keep two elites and generate 48 proposals per generation for 100 generations.
 
 \subsubsection{Flow decoding of appliance assignments}
 
-Send the proposed half-hours from a source through activities, approved methods, and appliance resources to a sink. Charge each method its energy per half-hour. A full minimum-cost flow gives the least-energy assignment for those totals~\cite{williamson}. This guarantee applies to a fixed vector of activity totals. The GA can miss the best vector.
+For a fixed $z$, request $M=\sum_i z_i$ units of flow. Capacities on source--activity, activity--method, method--resource, and resource--sink arcs are $z_i,u_{ij},u_{ij},c_k$, respectively. Charge $e_{ij}$ on activity--method arcs and zero on other arcs. A full flow saturates all source--activity arcs. Integral capacities admit integral minimum-cost assignments~\cite{williamson}; the implementation scales rational costs to integers exactly. Adding baseline energy gives $f(z)$.
+
+Replacing any physically feasible allocation by the cheapest assignment of its same totals preserves HAFI and weakly lowers energy and expense. Every affordable decoded vector is itself a feasible allocation. Therefore the best attainable lexicographic objective is unchanged by using activity-total chromosomes:
+\[
+ \underset{\substack{l_i\le z_i\le t_i,\ z_i\in\mathbf{Z}\\ f(z)\le a}}{\operatorname{lex\,maximize}}
+ \;(V(z),-f(z)).
+\]
+The exact guarantee covers assignment conditional on $z$, not the GA's search for the globally best $z$.
 
 \subsubsection{Repair of capacity and budget violations}
 
-Clip the gene bounds first. When assignment fails, use the limiting cut to identify activities and remove a discretionary half-hour with the smallest HAFI loss. When cost exceeds budget, favor the smallest loss per guaranteed positive energy saving, with a smallest-loss fallback if necessary. Each deletion preserves essentials. Losing a half-hour of activity $i$ reduces HAFI by $0.5/(nT_i)$.
+Clip the gene bounds first. When assignment fails, use the limiting cut to identify activities and remove a discretionary interval with the smallest HAFI loss. When cost exceeds budget, favor the smallest loss per guaranteed positive energy saving, with a smallest-loss fallback if necessary. Each deletion preserves essentials. Losing an interval of activity $i$ reduces HAFI by $g_i=\Delta/(nT_i)=1/(nt_i)$.
 
 \subsubsection{Fitness evaluation and independent verification}
 
@@ -166,7 +203,11 @@ Rank feasible candidates by HAFI and energy. Recompute final allocations, bounds
 
 \subsubsection{Updating accrued expense, remaining days, and prospective rate}
 
-Carry forward the expense already recorded, reduce the remaining days, and apply the current rate prospectively. Repeat the essential check and replan when the policy calls for an update.
+Let $s$ be elapsed billing days and $N$ the cycle length, so $D_s=N-s$. After a simulated or observed day of energy $E_s^{\mathrm{act}}$ at actual rate $R_s^{\mathrm{act}}$, with disjoint observed expense adjustment $b_s$, update
+\[
+ C_{a,s+1}=C_{a,s}+R_s^{\mathrm{act}}E_s^{\mathrm{act}}+b_s.
+\]
+An expense observed before planning is added before that decision and never charged again. Replan only at the policy's checkpoints, assuming the currently observed prospective rate for remaining days; accrued expense is not repriced. This is repeated planning without foresight, not stochastic control.
 
 \par\smallskip\noindent\begin{minipage}{\linewidth}\footnotesize\raggedright\hrule\smallskip
 \textbf{Algorithm 1 planning and adaptive updates}\par
@@ -174,12 +215,13 @@ Carry forward the expense already recorded, reduce the remaining days, and apply
 \hspace*{1.4em}Validate inputs and normalize units\par
 \hspace*{1.4em}If days = 0, return final ledger status\par
 \hspace*{1.4em}If no activities, return baseline affordability\par
-\hspace*{1.4em}Set L and T to minimum and target half-hour totals\par
-\hspace*{1.4em}e $\gets$ MinCostFlow(L) over approved appliances\par
+\hspace*{1.4em}Set $l$ and $t$ to minimum and target interval totals\par
+\hspace*{1.4em}$e_y\gets$ MinCostFlow($l$) over approved appliances\par
 \hspace*{1.4em}If flow incomplete, return physical infeasibility\par
-\hspace*{1.4em}cost $\gets$ spending + days $\times$ rate $\times$ dailyEnergy(e)\par
+\hspace*{1.4em}cost $\gets$ spending + days $\times$ rate $\times$ dailyEnergy($e_y$)\par
 \hspace*{1.4em}If cost $>$ budget, return shortfall(cost $-$ budget)\par
-\hspace*{1.4em}P $\gets$ [e, Evaluate(T)] plus 48 evaluated random vectors\par
+\hspace*{1.4em}If $l=t$, verify and return the essential plan\par
+\hspace*{1.4em}$P\gets$ [$(l,e_y)$, Evaluate($t$)] plus 48 evaluated random vectors\par
 \hspace*{1.4em}Repeat 100 generations\par
 \hspace*{4.2em}Q $\gets$ best 2 of P by (HAFI, $-$energy)\par
 \hspace*{4.2em}Repeat 48 times\par
@@ -191,7 +233,7 @@ Carry forward the expense already recorded, reduce the remaining days, and apply
 \hspace*{4.2em}P $\gets$ Q\par
 \hspace*{1.4em}Independently verify best(P) and return its plan\par
 \hspace*{0.0em}\textbf{EVALUATE(z)}\par
-\hspace*{1.4em}Clip activity totals to [L, T]\par
+\hspace*{1.4em}Clip activity totals to $[l,t]$\par
 \hspace*{1.4em}Repeat\par
 \hspace*{4.2em}y $\gets$ MinCostFlow(z) over approved appliances\par
 \hspace*{4.2em}If full and affordable, return (z, y) ranked by\par
@@ -199,7 +241,7 @@ Carry forward the expense already recorded, reduce the remaining days, and apply
 \hspace*{4.2em}If flow incomplete, select a cut-limited activity\par
 \hspace*{7.0em}with least HAFI loss above its minimum\par
 \hspace*{4.2em}Else select by the budget repair rule in II.D.7\par
-\hspace*{4.2em}Remove one discretionary half-hour and retry\par
+\hspace*{4.2em}Remove one discretionary interval and retry\par
 \hspace*{0.0em}\textbf{UPDATE(household, ledger, days left, current rate)}\par
 \hspace*{1.4em}Return PLAN(household, ledger.spent, days left, current rate)\par
 \smallskip\hrule\end{minipage}\par
@@ -280,7 +322,7 @@ Run each policy and path once at seed 0 with the archived catalog-based inputs: 
 
 \subsubsection{Time interval sensitivity}
 
-Compare 30-minute and 15-minute duration increments in eight archived cases. Use tight and moderate budgets for each profile, with extended approvals and binding laptop capacities for H02 and H03. Also include H03 at the moderate and full-desired budgets with loose laptop capacity. Hold each case's inputs fixed across intervals. For interval length $\Delta$ hours, express durations and capacities as integer multiples of $\Delta$ and charge $P_{ij}\Delta/1000$ kWh per method unit. Enumerate all activity-total vectors for an exact reference and run the GA with seeds 0--9 and 4,800 new proposals per run. Keep mutation steps fixed in units, so a move covers half as many minutes on the finer grid.
+Compare 30-minute and 15-minute duration increments in eight archived cases. Use tight and moderate budgets for each profile, with extended approvals and binding laptop capacities for H02 and H03. Also include H03 at the moderate and full-desired budgets with loose laptop capacity. Hold each case's inputs fixed across intervals. For interval length $\Delta$ hours, express durations and capacities as integer multiples of $\Delta$ and charge $P_{ij}\Delta/1000$ kWh per method unit. Enumerate all activity-total vectors for an exact reference and run the GA with seeds 0--9 and 4,800 new proposals per run. Keep mutation steps fixed in units, so a move covers half as many minutes on the finer grid. For identical on-grid inputs, doubling every 30-minute allocation count gives a 15-minute allocation with identical energy, fulfillment, and cost; the exact optimum cannot worsen on the finer grid. This inclusion does not guarantee an improved GA result.
 
 \subsubsection{Supplementary budget sensitivity}
 After the core study, a separate sweep varied $\alpha$ over $-0.10$, $0$, $0.10$, $0.18$, $0.25$, $0.40$, $0.55$, $0.70$, $0.85$, $1.00$, and $1.10$. H01 was unchanged; H02 and H03 retained extended approvals and loose 11-hour laptop capacities to isolate financial constraints. All other inputs, the 30-minute interval, GA settings, and seeds 0--29 stayed fixed. The 33 inputs yielded 990 attempted planner calls; essential shortfalls were diagnosed before evolution. Independent enumeration of approved method allocations supplied exact reference objectives. The sweep is a post-core sensitivity analysis, not a test of the empirical validity of the chosen factors.

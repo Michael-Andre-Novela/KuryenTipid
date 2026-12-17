@@ -1,6 +1,6 @@
 # Version 3 mathematical model and derivation
 
-**Phase 4.4 model specification, 12 December 2026.** This document defines the V3 model implemented in Steps 1 and 2 and evaluated in [Step 3](STEP3_RESULTS.md) and [Step 4](STEP4_RESULTS.md). Its physical claims concern declared daily aggregate capacities. Its financial claims concern the stated constant effective-rate approximation.
+**Phase 4.4 model specification, 12 December 2026; interval-aware clarification, 17 December 2026.** The original core and sequential experiments use 30-minute units; the interval sensitivity experiment also uses 15-minute units. This document defines the V3 model implemented in Steps 1 and 2 and evaluated in [Step 3](STEP3_RESULTS.md) and [Step 4](STEP4_RESULTS.md). Its physical claims concern declared daily aggregate capacities. Its financial claims concern the stated constant effective-rate approximation.
 
 ## 1. Definitions and assumptions
 
@@ -10,19 +10,20 @@ An **activity-hour** is one hour of an activity receiving service from exactly o
 |---|---|---|
 | `i`, `j`, `k` | Activity, method for activity, physical appliance/pool | Stable identifiers |
 | `n` | Number of adjustable activities | Positive integer |
-| `Delta` | Duration increment | 0.5 h |
+| `Delta` | Duration increment | 0.25 or 0.5 h (default 0.5 h) |
 | `L_i`, `T_i` | Essential minimum and desired activity duration | h/day; `0 <= L_i <= T_i <= 24`, `T_i > 0` |
-| `U_ij`, `P_ij` | Approved method's duration cap and average power | h/day, W; nonnegative |
+| `b_ij` | Household approval indicator | 0 or 1 |
+| `U_ij`, `P_ij` | Declared method duration cap and average power | h/day in `[0,24]`, W nonnegative |
 | `k(i,j)` | Physical resource used by a method | Exactly one resource |
 | `Q_k`, `H_k` | Quantity and gross availability per identical unit | Nonnegative integer, h/day in `[0,24]` |
-| `h_k,res` | Device-hours already reserved for disjoint fixed/committed uses | Device-hours/day, between 0 and `Q_k H_k` |
-| `c_k` | Net shared resource capacity | `(Q_k H_k - h_k,res)/Delta` half-hours |
+| `r_k` | Device-hours already reserved for disjoint fixed/committed uses | Device-hours/day, between 0 and `Q_k H_k` |
+| `c_k` | Net shared resource capacity | `(Q_k H_k - r_k)/Delta` interval counts |
 | `E_0`, `E_cyc` | Disjoint fixed and committed-cycle energy | kWh/day, nonnegative |
 | `B`, `C_a` | Total cycle budget and already incurred expense | PHP, nonnegative |
-| `D`, `R` | Remaining days and prospective effective rate | Positive integer days, PHP/kWh with `R > 0` |
-| `y_ij` | Method allocation decision | Nonnegative integer half-hours |
+| `D`, `R` | Remaining days and prospective effective rate | Nonnegative integer days; PHP/kWh with `R > 0` while planning |
+| `y_ij` | Method allocation decision | Nonnegative integer interval counts |
 
-An unapproved method has `U_ij = 0`. Off-grid duration bounds are rejected rather than silently rounded. Define integer counts `l_i=L_i/Delta`, `t_i=T_i/Delta`, and `u_ij=U_ij/Delta`; resource capacities `c_k` must also be integers. Fractional wattage, rates, energy and money use exact decimal-to-rational conversion. The half-hour grid is a modeling choice, not a physical law.
+An unapproved method has an effective capacity of zero even if its raw `U_ij` is nonzero. Off-grid duration bounds are rejected rather than silently rounded. Define integer counts `l_i=L_i/Delta`, `t_i=T_i/Delta`, and `u_ij=b_ij U_ij/Delta`; resource capacities `c_k` must also be integers. Fractional wattage, rates, energy and money use exact decimal-to-rational conversion. The 15- or 30-minute grid is a modeling choice, not a physical law. Each declared duration or reservation must lie on the chosen grid; no automatic rounding is performed.
 
 Pooling is allowed only when units are interchangeable for the declared methods, power and availability assumptions. Otherwise use separate resource IDs. The same physical unit must not appear in two independently available pools. Approval means the household accepts duration credit from either method; it does not assert equal thermal comfort or task quality.
 
@@ -36,7 +37,7 @@ l_i\leq\sum_j y_{ij}\leq t_i,\qquad
 0\leq y_{ij}\leq u_{ij}.
 $$
 
-One allocated half-hour consumes one half-hour from its physical resource. Summing those uses gives the resource-conservation constraint
+One allocated interval consumes one interval from its physical resource. Summing those uses gives the resource-conservation constraint
 
 $$
 \sum_{i,j:k(i,j)=k}y_{ij}\leq c_k.
@@ -44,18 +45,18 @@ $$
 
 Quantity increases available device-hours, not the fulfillment credited for a single activity-hour. These constraints establish feasibility in this aggregate model only. Two activities needing the same laptop during the same two-hour window could pass a four-device-hour daily check yet be impossible to schedule. Such windows are not inputs to this model; no clock-time schedule is returned.
 
-If fixed or committed loads use a resource also offered to adjustable activities, reserve their hours in `h_k,res` as well as accounting for their energy. Otherwise exclude that resource from adjustable inventory. Gross and net availability must not both be deducted.
+If fixed or committed loads use a resource also offered to adjustable activities, reserve their hours in `r_k` as well as accounting for their energy. Otherwise exclude that resource from adjustable inventory. Gross and net availability must not both be deducted.
 
 ## 3. Energy, cost and remaining allowance
 
-Power multiplied by operating time gives watt-hours; division by 1,000 gives kWh. Therefore one half-hour of method `(i,j)` consumes `P_ij/2000` kWh [M1], and
+Power multiplied by operating time gives watt-hours; division by 1,000 gives kWh. Therefore one interval of method `(i,j)` consumes `P_ij Delta/1000` kWh [M1] (i.e., `P_ij/2000` at 30 minutes or `P_ij/4000` at 15 minutes), and
 
 $$
 E(y)=E_0+E_{\mathrm{cyc}}+
 \sum_{i,j}\frac{P_{ij}\Delta}{1000}y_{ij}.
 $$
 
-Average watts are an explicit approximation for variable-power devices. Nameplate ratings or foreign household profiles do not validate a chosen average. Fixed energy, committed cycles, and adjustable methods must account for disjoint consumption. For example, if remaining committed cycles consume a total of `K` kWh, their horizon-average contribution is `E_cyc=K/D`; multiplying by `D` charges `K` once. It does not predict which day each cycle runs. Sequential accounting needs the separately declared cycle ledger, not repeated recharging of completed cycles.
+Average watts are an explicit approximation for variable-power devices. Nameplate ratings or foreign household profiles do not validate a chosen average. Fixed energy, committed cycles, and adjustable methods must account for disjoint consumption. For example, if remaining committed cycles consume a total of `K` kWh, their horizon-average contribution is `E_cyc=K/D`; multiplying by `D` charges `K` once. The implementation accepts the daily equivalent directly; it does not infer it from a cycle total. It does not predict which day each cycle runs. Sequential accounting needs the separately declared cycle ledger, not repeated recharging of completed cycles.
 
 Under a repeated daily plan and one assumed prospective rate, remaining expense is `D R E(y)`. Add sunk expense to obtain
 
@@ -83,24 +84,24 @@ V=\frac1n\sum_i F_i,\qquad
 \text{maximize lexicographically }(V,-E).
 $$
 
-This is a project-defined objective inherited from V2, not a validated comfort or welfare scale. Essential minimums are hard constraints; above them, equal weights do not give essential activities extra priority. A half-hour of activity `i` changes HAFI by
+This is a project-defined objective inherited from V2, not a validated comfort or welfare scale. Essential minimums are hard constraints; above them, equal weights do not give essential activities extra priority. An interval of activity `i` changes HAFI by
 
 $$
 g_i=\frac{\Delta}{nT_i}=\frac1{nt_i}.
 $$
 
-Consequently, short targets receive more marginal HAFI per additional half-hour. Low-energy optional entertainment may be funded before extra cooling. Report the essential floor `V_floor=(1/n) sum_i L_i/T_i` beside HAFI. Optional gain above the floor is `(V-V_floor)/(1-V_floor)`, defined only when `V_floor<1`.
+Consequently, short targets receive more marginal HAFI per additional interval. Low-energy optional entertainment may be funded before extra cooling. Report the essential floor `V_floor=(1/n) sum_i L_i/T_i` beside HAFI. Optional gain above the floor is `(V-V_floor)/(1-V_floor)`, defined only when `V_floor<1`.
 
-V3 will compare exact rational HAFI and energy values; display rounding will not decide feasibility or fitness ties. This differs intentionally from V2's preserved 12-decimal numerical key. Stable identifier ordering makes equivalent results reproducible without claiming a unique optimum.
+V3 compares exact rational HAFI and energy values; display rounding will not decide feasibility or fitness ties. This differs intentionally from V2's preserved 12-decimal numerical key. Stable identifier ordering makes equivalent results reproducible without claiming a unique optimum.
 
 ## 5. Exact flow for a fixed activity vector
 
 Let `z_i=sum_j y_ij` be a candidate activity-total vector. Build this network:
 
-| Arc | Capacity in half-hours | Energy cost per unit of flow |
+| Arc | Capacity in interval counts | Energy cost per unit of flow |
 |---|---:|---:|
 | Source to activity `i` | `z_i` | 0 |
-| Activity `i` to its method `(i,j)` | `u_ij` | `P_ij/2000` kWh |
+| Activity `i` to its method `(i,j)` | `u_ij` | `P_ij Delta/1000` kWh |
 | Method `(i,j)` to resource `k(i,j)` | `u_ij` | 0 |
 | Resource `k` to sink | `c_k` | 0 |
 
@@ -118,7 +119,7 @@ If flow is insufficient, retain a maximum-flow value and a minimum cut. A cut's 
 
 ## 6. Why checking the essential vector is sufficient
 
-Let `l=(l_1,...,l_n)`. From any allocation with activity totals at least `l`, remove optional half-hours until the totals equal `l`. This preserves approval and upper-capacity constraints and cannot increase energy because powers are nonnegative. Thus:
+Let `l=(l_1,...,l_n)`. From any allocation with activity totals at least `l`, remove optional intervals until the totals equal `l`. This preserves approval and upper-capacity constraints and cannot increase energy because powers are nonnegative. Thus:
 
 1. If `l` cannot be supplied, no allocation meeting all essentials exists in this model.
 2. If it can be supplied, its cheapest decoded allocation is the minimum-energy plan satisfying essentials, not merely a convenient seed.
@@ -141,6 +142,10 @@ Take any feasible method allocation `y` and its totals `z`. Replacing it by a mi
 
 This is our deduction from the stated model, not a result claimed by an energy-management paper. It justifies the smaller GA chromosome. It does **not** prove GA reaches that optimum: the exact decoder solves appliance assignment conditional on totals, while GA searches those totals. Method-dependent quality, bundles, switching costs, or extra objectives would require a new proof and possibly a different decoder.
 
+Formally, let the feasible set Y contain method allocations satisfying all integer, activity, approval, shared-resource and budget constraints. The optimization is lexicographic maximization of `(V(z(y)), -E(y))` over Y. The equivalent duration problem maximizes `(V(z), -f(z))` over integer vectors `l <= z <= t` with `f(z) <= a`. Neither form asserts that the stochastic GA always finds the global optimum.
+
+For otherwise identical physical and financial inputs on the 30-minute grid, doubling every method count embeds that allocation in the 15-minute grid. Hours, energy, cost and HAFI remain equal. Consequently the exact 15-minute optimum cannot be lexicographically worse than the exact 30-minute optimum when the latter is feasible. The same implication is not guaranteed for independently run finite GA searches. The fine grid can have strictly better attainable HAFI.
+
 ## 8. Sequential state and rate changes
 
 Let `s` be the number of completed days, starting at zero, in an `N`-day cycle. At the next planning checkpoint, `D_s=N-s`; planning applies for `s=0,...,N-1`, and `s=N` is the completed-cycle state. Recalculation uses only observed incurred cost `C_a,s`, current prospective rate `R_s`, current capacities and current requirements. Apply the selected plan to the next simulated day; record actual or explicitly simulated energy `E_s,actual` and any disjoint expense adjustment `b_s`. Update
@@ -158,7 +163,7 @@ The model also distinguishes a consumption error from a rate change. If only adj
 | Condition | Required interpretation |
 |---|---|
 | Nonfinite values, negative physical inputs, bad references, off-grid durations | Invalid input; do not optimize. |
-| `D=0` | Completed cycle: report incurred expense/budget comparison, no daily allowance or new GA plan. |
+| `D=0` | Completed cycle: report incurred expense/budget comparison, no daily allowance or new GA plan. A rate is not required; if supplied, it must remain valid. |
 | `D<0`, noninteger days, `R<=0` | Invalid for this planning mode; no division or silent replacement. |
 | `C_a>B` | Valid exhausted-budget state; report essential financial shortfall when physical essentials are possible. |
 | No adjustable activities | Explicit baseline-only cost/affordability response; HAFI is not defined, GA not invoked. |
@@ -168,16 +173,20 @@ The model also distinguishes a consumption error from a rate change. If only adj
 
 ## 10. Hand-checkable design fixture
 
-Two activities each have `L=0.5 h`, `T=1 h`. Each accepts either a shared 60 W resource or a shared alternative consuming 120 W for activity 1 and 180 W for activity 2. Each resource has 1 device-hour available; each method cap is 1 h. Baseline energy is zero. These are arbitrary numerical fixtures, not Philippine appliance measurements.
+Two activities each have `L=0.5 h`, `T=1 h`. Each accepts either a shared 60 W resource or a shared alternative consuming 120 W for activity 1 and 180 W for activity 2. Each resource has 1 device-hour available; each method cap is 1 h. Baseline energy is zero. These are arbitrary numerical fixtures, not Philippine appliance measurements. The following table uses the 30-minute grid explicitly.
 
-| Totals `z`, in half-hours | Minimum energy, kWh/day | HAFI | Cheapest method counts `(1 cheap, 1 alternative, 2 cheap, 2 alternative)` |
+| Totals `z`, in interval counts | Minimum energy, kWh/day | HAFI | Cheapest method counts `(1 cheap, 1 alternative, 2 cheap, 2 alternative)` |
 |---|---:|---:|---|
 | `(1,1)` | 0.06 | 0.50 | `(1,0,1,0)` |
 | `(1,2)` | 0.12 | 0.75 | `(0,1,2,0)` |
 | `(2,1)` | 0.12 | 0.75 | `(1,1,1,0)` |
 | `(2,2)` | 0.18 | 1.00 | `(0,2,2,0)` |
 
-At allowance 0.15 kWh/day, both middle rows are equivalent optima. At 0.059 kWh/day, essentials are unaffordable; at `D=30`, `R=12`, the required extra amount is `(0.060-0.059)*30*12 = PHP 0.36`. Reducing combined resource availability below the required one device-hour makes essentials physically impossible instead. Direct rational enumeration checks this fixture; it is not a V3 performance experiment.
+At allowance 0.15 kWh/day, both middle rows are equivalent optima. At 0.059 kWh/day, essentials are unaffordable; at `D=30`, `R=12`, the required extra amount is `(0.060-0.059)*30*12 = PHP 0.36`. Reducing combined resource availability below the required one device-hour makes essentials physically impossible instead. At the same 0.15 kWh/day allowance, the finer 15-minute grid attains HAFI 0.875 at 0.15 kWh/day. Direct rational enumeration checks these fixtures, not a new V3 performance experiment.
+
+At exactly the minimum essential cost, HAFI is not necessarily limited to the essential floor if an additional zero-power method interval can be supplied. The precheck certifies affordability, not optimal discretionary fulfillment.
+
+See [mathematical formulation verification](MATH_FORMULATION_VERIFICATION.json) and the read-only verifier `tools/verify_v3_math_formulation.py` for independent tiny-instance enumeration, boundary tests, archive arithmetic and interval embedding checks. The verification does not rerun the archived GA experiments.
 
 ## Sources for mathematical foundations
 

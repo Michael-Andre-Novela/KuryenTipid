@@ -1,0 +1,171 @@
+{
+  "archive_checks": {
+    "core_essential_prechecks_both_intervals": 54,
+    "core_reference_allocation_witnesses": 27,
+    "core_reference_witnesses_embedded_in_15_min_grid": 27,
+    "interval_ga_archived_scalar_records": 160,
+    "interval_pairs_nonworsening": 8,
+    "interval_reference_vectors_redecoded": 16
+  },
+  "boundary_checks": [
+    "30: completed-cycle/no division",
+    "30: baseline-only equality and shortfall",
+    "30: exhausted-budget negative allowance",
+    "30: off-grid rejection",
+    "30: no optional duration, no evolution",
+    "15: completed-cycle/no division",
+    "15: baseline-only equality and shortfall",
+    "15: exhausted-budget negative allowance",
+    "15: off-grid rejection",
+    "15: no optional duration, no evolution"
+  ],
+  "input_and_engine_sha256": {
+    "inputs/v3/core_manifest.json": "5ae89ed2136922743e33f7d6ce0822640728e8fb677bcecd4367097f5e86c26a",
+    "kuryentipid_v3/__init__.py": "f3f31e37217779d854c62233a9946c52e5a9984e1257baab60d8c79fdc3cdc91",
+    "kuryentipid_v3/__main__.py": "6c11586deec92e581ace1e678fb9a7b683b23919a905f215ce7e93149f06243e",
+    "kuryentipid_v3/cli.py": "68763c29859b42c882281244b5eed0b84d5dc859dcbb636dd1dafc1cddd84849",
+    "kuryentipid_v3/decoder.py": "86dcf791830c46beb13c1f5d3d1c6630e4bbf3bf937fa21ba0fcef74bbc53220",
+    "kuryentipid_v3/flow.py": "0bf9a88e8a4062ca47afb2076e877f260d1c200f45d6581f69720dc4897c01e6",
+    "kuryentipid_v3/model.py": "a96130f39e1c2c5e03f6427a35ac1bdd024570064a8e15ac2e6a542e4f689a56",
+    "kuryentipid_v3/search.py": "589b0aacdb59f8c25d44cc55cd7536f3b199be3995cab9b6b5c063eed8b971cf",
+    "kuryentipid_v3/search_cli.py": "06d8f96e4d36e42d6bda3b4c569d4cd7494dd69c8c9ad8888a888e16c72a4dfc",
+    "kuryentipid_v3/search_support.py": "5334eacefe19da84f230c35d6371ed988f14cecfa31611ae32070df8f0eed272",
+    "kuryentipid_v3/verify.py": "85b9ea9c000d74aed4bfd0ca8ff1cbe10512ae29b4c9b2ac2d5767fed0b40bf5",
+    "v3_results/core/references.jsonl": "c15ac033e57e1da856404a7ea10e15869f51ac2cda0271186388b8e06d6f362c",
+    "v3_results/interval_sensitivity/results.jsonl": "988fe5aff57370eac4efe02c38fff7cc319894dd9351e785decd3507eb25a562"
+  },
+  "status": "PASS",
+  "tiny_fixture_interval_combinations": 14,
+  "tiny_matrices_checked": 4388,
+  "tiny_results": {
+    "base": {
+      "15": {
+        "best_fitness": [
+          "7/8",
+          "-3/20"
+        ],
+        "matrices": 625,
+        "precheck": "FEASIBLE",
+        "vectors": 9
+      },
+      "30": {
+        "best_fitness": [
+          "3/4",
+          "-3/25"
+        ],
+        "matrices": 81,
+        "precheck": "FEASIBLE",
+        "vectors": 4
+      }
+    },
+    "exact_essential_budget": {
+      "15": {
+        "best_fitness": [
+          "1/2",
+          "-3/50"
+        ],
+        "matrices": 625,
+        "precheck": "FEASIBLE",
+        "vectors": 9
+      },
+      "30": {
+        "best_fitness": [
+          "1/2",
+          "-3/50"
+        ],
+        "matrices": 81,
+        "precheck": "FEASIBLE",
+        "vectors": 4
+      }
+    },
+    "fixed_committed_reserved": {
+      "15": {
+        "best_fitness": [
+          "3/4",
+          "-3/10"
+        ],
+        "matrices": 625,
+        "precheck": "FEASIBLE",
+        "vectors": 9
+      },
+      "30": {
+        "best_fitness": [
+          "3/4",
+          "-3/10"
+        ],
+        "matrices": 81,
+        "precheck": "FEASIBLE",
+        "vectors": 4
+      }
+    },
+    "one_cent_below": {
+      "15": {
+        "best_fitness": null,
+        "matrices": 625,
+        "precheck": "ESSENTIAL_SHORTFALL",
+        "vectors": 9
+      },
+      "30": {
+        "best_fitness": null,
+        "matrices": 81,
+        "precheck": "ESSENTIAL_SHORTFALL",
+        "vectors": 4
+      }
+    },
+    "physical_shortage": {
+      "15": {
+        "best_fitness": null,
+        "matrices": 625,
+        "precheck": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "vectors": 9
+      },
+      "30": {
+        "best_fitness": null,
+        "matrices": 81,
+        "precheck": "AGGREGATE_PHYSICAL_INFEASIBLE",
+        "vectors": 4
+      }
+    },
+    "unapproved": {
+      "15": {
+        "best_fitness": [
+          "3/4",
+          "-3/20"
+        ],
+        "matrices": 125,
+        "precheck": "FEASIBLE",
+        "vectors": 9
+      },
+      "30": {
+        "best_fitness": [
+          "3/4",
+          "-3/20"
+        ],
+        "matrices": 27,
+        "precheck": "FEASIBLE",
+        "vectors": 4
+      }
+    },
+    "zero_watt": {
+      "15": {
+        "best_fitness": [
+          "3/4",
+          "0"
+        ],
+        "matrices": 625,
+        "precheck": "FEASIBLE",
+        "vectors": 9
+      },
+      "30": {
+        "best_fitness": [
+          "3/4",
+          "0"
+        ],
+        "matrices": 81,
+        "precheck": "FEASIBLE",
+        "vectors": 4
+      }
+    }
+  },
+  "tiny_total_vectors_checked": 91
+}
