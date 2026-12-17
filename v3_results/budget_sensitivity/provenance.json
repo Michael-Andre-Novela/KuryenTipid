@@ -1,0 +1,29 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "settings": {
+    "cache_capacity": 10000,
+    "elite_count": 2,
+    "generations": 100,
+    "mutation_probability": "9/50",
+    "population_size": 50,
+    "tournament_size": 3
+  },
+  "sha256": {
+    "inputs/v3/core_manifest.json": "5ae89ed2136922743e33f7d6ce0822640728e8fb677bcecd4367097f5e86c26a",
+    "kuryentipid_v3/__init__.py": "f3f31e37217779d854c62233a9946c52e5a9984e1257baab60d8c79fdc3cdc91",
+    "kuryentipid_v3/__main__.py": "6c11586deec92e581ace1e678fb9a7b683b23919a905f215ce7e93149f06243e",
+    "kuryentipid_v3/cli.py": "68763c29859b42c882281244b5eed0b84d5dc859dcbb636dd1dafc1cddd84849",
+    "kuryentipid_v3/decoder.py": "86dcf791830c46beb13c1f5d3d1c6630e4bbf3bf937fa21ba0fcef74bbc53220",
+    "kuryentipid_v3/flow.py": "0bf9a88e8a4062ca47afb2076e877f260d1c200f45d6581f69720dc4897c01e6",
+    "kuryentipid_v3/model.py": "a96130f39e1c2c5e03f6427a35ac1bdd024570064a8e15ac2e6a542e4f689a56",
+    "kuryentipid_v3/search.py": "589b0aacdb59f8c25d44cc55cd7536f3b199be3995cab9b6b5c063eed8b971cf",
+    "kuryentipid_v3/search_cli.py": "06d8f96e4d36e42d6bda3b4c569d4cd7494dd69c8c9ad8888a888e16c72a4dfc",
+    "kuryentipid_v3/search_support.py": "5334eacefe19da84f230c35d6371ed988f14cecfa31611ae32070df8f0eed272",
+    "kuryentipid_v3/verify.py": "85b9ea9c000d74aed4bfd0ca8ff1cbe10512ae29b4c9b2ac2d5767fed0b40bf5",
+    "original_pilot/scenarios.csv": "6b2e8c592929fbd896dea9fa3c2719b5eb3f87c1c8f5ae3b4d902ad8758a3f1f",
+    "run_budget_sensitivity.py": "38b22a4afd5084726015a685b93cacc9bfc449d23f15ec485200b4156c2a9e00",
+    "v3_results/core/references.jsonl": "c15ac033e57e1da856404a7ea10e15869f51ac2cda0271186388b8e06d6f362c"
+  },
+  "workers": 6
+}

@@ -208,7 +208,26 @@ Carry forward the expense already recorded, reduce the remaining days, and apply
 
 \subsubsection{Synthetic profiles and input assumptions}
 
-Three synthetic profiles (H01--H03) declare appliance powers, fixed energy, activity targets and minimums, and a base effective rate of PHP 12/kWh.
+Three synthetic profiles (H01--H03) declare appliance powers, fixed energy, activity targets and minimums, and a base effective rate of PHP 12/kWh. Each core cycle starts with zero accrued expense and committed energy and spans 30 days. Let $E_{\min}^{(0)}$ and $E_{\mathrm{des}}^{(0)}$ denote the essential and full-desired daily energy of the original restricted profile, including fixed consumption. Budgets are calculated in PHP and rounded to cents:
+\[
+ B(\alpha)=DR\left[E_{\min}^{(0)}+
+ \alpha(E_{\mathrm{des}}^{(0)}-E_{\min}^{(0)})\right].
+\]
+The archived essential/desired energies (kWh/day) are 0.627/1.055, 1.667/2.335, and 2.355/3.265 for H01--H03. The factor $\alpha$ is the fraction of the energy gap between essentials and desired activities made affordable beyond essentials. The original experimental levels are 0.18 (tight), 0.55 (moderate), and 1.10 (full-desired plus a margin of 10\% of the gap). These are illustrative sensitivity settings, not empirical income categories or measured household budgets. V3 retains the archived budget amounts (Table~\ref{tab:budgets}) for both approval models and all capacity regimes; a binding capacity can prevent full fulfillment even when the corresponding financial allowance is sufficient.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Archived 30-day budget allowances (PHP)}\label{tab:budgets}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\hline
+Profile & Tight & Moderate & Full-desired\\
+\hline
+H01 & 253.45 & 310.46 & 395.21\\
+H02 & 643.41 & 732.38 & 864.65\\
+H03 & 906.77 & 1,027.98 & 1,208.16\\
+\hline
+\end{tabular*}
+\end{table}
 
 \subsubsection{Matched appliance-approval cases}
 
@@ -233,6 +252,9 @@ Run each policy and path once at seed 0 with catalog-based appliance inputs, a P
 \subsubsection{Time interval sensitivity}
 
 Compare 30-minute and 15-minute duration increments in eight archived cases. Use tight and moderate budgets for each profile, with extended approvals and binding laptop capacities for H02 and H03. Also include H03 at the moderate and full-desired budgets with loose laptop capacity. Hold each case's inputs fixed across intervals. For interval length $\Delta$ hours, express durations and capacities as integer multiples of $\Delta$ and charge $P_{ij}\Delta/1000$ kWh per method unit. Enumerate all activity-total vectors for an exact reference and run the GA with seeds 0--9 and 4,800 new proposals per run. Keep mutation steps fixed in units, so a move covers half as many minutes on the finer grid.
+
+\subsubsection{Supplementary budget sensitivity}
+After the core study, a separate sweep varied $\alpha$ over $-0.10$, $0$, $0.10$, $0.18$, $0.25$, $0.40$, $0.55$, $0.70$, $0.85$, $1.00$, and $1.10$. H01 was unchanged; H02 and H03 retained extended approvals and loose 11-hour laptop capacities to isolate financial constraints. All other inputs, the 30-minute interval, GA settings, and seeds 0--29 stayed fixed. The 33 inputs yielded 990 attempted planner calls; essential shortfalls were diagnosed before evolution. Independent enumeration of approved method allocations supplied exact reference objectives. The sweep is a post-core sensitivity analysis, not a test of the empirical validity of the chosen factors.
 
 \subsection{Measures and reproducibility}
 
@@ -366,6 +388,15 @@ On the two-expense path, the repeated policy removed half an hour of optional AC
 \subsection{Time interval sensitivity}
 
 The 15-minute plans added 15 daily entertainment minutes in all three tight cases. Other activity durations were unchanged. HAFI rose by 2.78, 2.08, and 1.56 percentage points for H01, H02, and H03, respectively. Projected 30-day spending rose by PHP 6.30, 4.95, and 8.10 and stayed within budget. Exact HAFI and spending tied in the other five cases. The GA matched the exact objective in 73 of 80 runs at 30 minutes and 70 of 80 at 15 minutes. All three misses added by the finer grid occurred in the H03 moderate case with binding laptop capacity. This comparison covers the selected synthetic cases, and the GA comparison reflects both the finer grid and shorter mutation moves in minutes.
+
+\subsection{Budget sensitivity}
+Across the 33 supplementary inputs, all 90 calls at $\alpha=-0.10$ returned essential shortfalls of PHP 15.41, 24.05, and 32.76 for H01--H03, respectively, before evolution. The remaining 900 GA runs were feasible and matched both components of the independent exact reference. At $\alpha=0$, HAFI equaled the essential floor (36.67\%, 40.00\%, and 37.50\%). Exact HAFI was nondecreasing across the tested allowances (Fig.~\ref{fig:budget}). All profiles attained full fulfillment at $\alpha=1.00$; H03 already reached it at the sampled level $0.85$ because the extended approval permits lower-energy entertainment. The original budget points agreed with the core exact references for the same configurations. These results show feasibility and objective attainment across a broader range of financial conditions, without establishing the empirical prevalence of any budget factor. The sweep retains loose laptop capacity, so its GA results do not replace the binding-capacity misses in the core study.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/ktfig_budget.png}
+\caption{Exact HAFI at sampled budget factors in three synthetic profiles. Dashed connecting lines guide the eye; values between samples are not measured. Vertical dotted lines mark the original factors. Negative allowance factors tested here yielded essential shortfalls.}\label{fig:budget}
+\end{figure}
 
 \subsection{Discussion of findings and limitations}
 
@@ -509,3 +540,4 @@ M.~C.~E. Gonzaga and T.~Ihara.
 \end{thebibliography}
 \endgroup
 \end{document}
+
