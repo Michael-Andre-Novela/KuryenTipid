@@ -1,4 +1,4 @@
-\documentclass[a4paper,10pt,twocolumn]{article}
+\documentclass[a4paper,9pt,twocolumn]{extarticle}
 \usepackage[margin=1in,left=.5in,right=.5in,columnsep=.5in]{geometry}
 \usepackage{amsmath}
 \usepackage{mathptmx,graphicx,url,flushend}
@@ -6,20 +6,21 @@
 \pagestyle{myheadings}
 \markright{\hfill CSC 171\hfill}
 \makeatletter
-\def\@oddhead{\hfil\small CSC 171\hfil}
+\def\@oddhead{\hfil\normalsize CSC 171 -- Introduction to Artificial Intelligence\hfil}
 \let\@evenhead\@oddhead
+\def\@oddfoot{}\let\@evenfoot\@oddfoot
 \renewcommand\thesection{\Roman{section}}
 \renewcommand\thesubsection{\Alph{subsection}}
 \renewcommand\thesubsubsection{\arabic{subsubsection})}
 \def\@seccntformat#1{\csname the#1\endcsname\ifnum\pdfstrcmp{#1}{subsubsection}=0\else.\fi\enspace}
-\renewcommand\section{\@startsection{section}{1}{0pt}{-8pt}{4pt}{\centering\large\bfseries}}
+\renewcommand\section{\@startsection{section}{1}{0pt}{-8pt}{4pt}{\centering\fontsize{12}{14}\selectfont\normalfont}}
 \renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-5pt}{2pt}{\normalsize\itshape}}
 \renewcommand\subsubsection{\@startsection{subsubsection}{3}{0pt}{-3pt}{1pt}{\normalsize\bfseries}}
 \renewcommand\thetable{\Roman{table}}
 \renewcommand\tablename{TABLE}
 \renewcommand\figurename{Fig.}
 \renewcommand\refname{REFERENCES}
-\long\def\@makecaption#1#2{\smallskip{\footnotesize\raggedright #1. #2\par}\smallskip}
+\long\def\@makecaption#1#2{\smallskip{\fontsize{8}{9.5}\selectfont\raggedright #1. #2\par}\smallskip}
 \makeatother
 \raggedbottom
 \setlength{\emergencystretch}{1.5em}
@@ -28,15 +29,17 @@
 \begin{document}
 \twocolumn[{
 \centering
-{\fontsize{23}{26}\selectfont An Adaptive Genetic Algorithm-Based Approach to Household Energy Optimization Under Financial Constraints\par}
+{\fontsize{24}{27}\selectfont An Adaptive Genetic Algorithm-Based Approach to Household Energy Optimization Under Financial Constraints\par}
 \medskip
-{\large Michael Andre L. Novela \par
-Mindanao State University - Iligan Institute of Technology, Iligan City, Philippines\enspace\textbar\enspace michaelandre.novela@g.msuiit.edu.ph\par}
+{\fontsize{11}{13}\selectfont Michael Andre L. Novela$^{1,a,*}$ \par
+$^{1}$Mindanao State University - Iligan Institute of Technology, Iligan City, Philippines\par
+$^{a}$michaelandre.novela@g.msuiit.edu.ph\par
+{\normalsize * Corresponding author\par}}
 \bigskip
 }]
-{\small\bfseries\textit{Abstract}---KuryenTipid allocates daily electricity-dependent activity hours under a remaining household budget. A genetic algorithm (GA) searches activity durations, while minimum-cost flow assigns approved appliances and checks essential feasibility. In 15 matched cases from three synthetic household profiles, added appliance approval raised maximum attainable fulfillment in eight cases. The GA matched the exact lexicographic objective in 790/810 runs; a matched internal sampling control matched it in 810/810, with higher measured decoder work and runtime. Replanning at two checkpoints completed 70/90 simulated cycles within budget; the remaining 20 stopped at an essential shortfall. Shared appliance capacity constrained fulfillment gains. These controlled synthetic results support model feasibility and illustrate adaptive recovery, not measured household savings or general GA superiority.\par}
+{\normalsize\bfseries\textit{Abstract}---KuryenTipid allocates daily electricity-dependent activity hours under a remaining household budget. A genetic algorithm (GA) searches activity durations, while minimum-cost flow assigns approved appliances and checks essential feasibility. In 15 matched cases from three synthetic household profiles, added appliance approval raised maximum attainable fulfillment in eight cases. The GA matched the exact lexicographic objective in 790/810 runs; a matched internal sampling control matched it in 810/810, with higher measured decoder work and runtime. Replanning at two checkpoints completed 70/90 simulated cycles within budget; the remaining 20 stopped at an essential shortfall. Shared appliance capacity constrained fulfillment gains. These controlled synthetic results support model feasibility and illustrate adaptive recovery, not measured household savings or general GA superiority.\par}
 
-{\small\bfseries\textit{Keywords}---genetic algorithm, household energy management, activity fulfillment, appliance substitution, budget recovery\par}
+{\normalsize\bfseries\textit{Keywords}---genetic algorithm, household energy management, activity fulfillment, appliance substitution, budget recovery\par}
 
 \section{INTRODUCTION}
 
@@ -69,59 +72,59 @@ Budget-aware scheduling, category-level GA optimization, device priorities and r
 \subsection{Household allocation model}
 
 Let $i$ index $n$ adjustable activities, $j$ their methods and $k$ physical resources. Use interval $\Delta\in\{0.25,0.5\}$ hours, with 30 minutes primary. Declare on-grid essential and target hours $0\le L_i\le T_i\le24$, $T_i>0$, and $l_i=L_i/\Delta$, $t_i=T_i/\Delta$. For integer method counts $y_{ij}$:
-\[
+\begin{equation}
  z_i=\sum_j y_{ij},\quad x_{ij}=\Delta y_{ij},\quad A_i=\Delta z_i,
-\]
-\[
+\end{equation}
+\begin{equation}
  l_i\le z_i\le t_i\quad\Longleftrightarrow\quad L_i\le A_i\le T_i.
-\]
+\end{equation}
 Each service interval credits one approved method. For indicator $b_{ij}\in\{0,1\}$ and on-grid availability $U_{ij}$ (hours/day), method bounds are
-\[
+\begin{equation}
  u_{ij}=b_{ij}U_{ij}/\Delta,\qquad y_{ij}\in\mathbf{Z}_{\ge0},\quad y_{ij}\le u_{ij}.
-\]
+\end{equation}
 With $Q_k$ interchangeable units, per-unit availability $H_k$ and reserved device-hours $r_k$, enforce
-\[
+\begin{equation}
  c_k=\frac{Q_kH_k-r_k}{\Delta},\qquad
  \sum_{i,j:\,k(i,j)=k}y_{ij}\le c_k.
-\]
+\end{equation}
 Here $Q_k$ is a nonnegative integer, $0\le U_{ij},H_k\le24$, $0\le r_k\le Q_kH_k$, and all capacities and reservations are on-grid. No physical unit is counted twice. These are aggregate daily bounds, not a clock-time schedule.
 
 For mean input power $P_{ij}\ge0$ watts, each interval uses $e_{ij}=P_{ij}\Delta/1000$ kWh~\cite{grisso}. Daily energy is
-\[
+\begin{equation}
  E(y)=E_0+E_{\mathrm{cyc}}+\sum_{i,j}e_{ij}y_{ij},
-\]
+\end{equation}
 where $E_0$ is fixed daily energy and $E_{\mathrm{cyc}}=K/D$ is daily equivalent committed energy for $K$ remaining kWh and $D>0$ remaining days. Components are disjoint; fixed/committed shared-device use requires reserved hours or exclusion from adjustable inventory.
 
 For $n>0$, the Household Activity Fulfillment Index (HAFI) and essential floor are
-\[
+\begin{equation}
  V(z)=\frac1n\sum_i\frac{z_i}{t_i},\qquad
  V_{\min}=\frac1n\sum_i\frac{l_i}{t_i}.
-\]
+\end{equation}
 Let $B\ge0$ be total budget, $C_a\ge0$ accrued expense (both PHP), $D$ remaining whole days, and $R>0$ prospective PHP/kWh. With $D>0$ require
-\[
+\begin{equation}
  C(y)=C_a+DRE(y)\le B,\qquad a=\frac{B-C_a}{DR}.
-\]
+\end{equation}
 The daily allowance $a$ includes baseline energy and may be negative. Let $Y$ contain allocations satisfying all constraints. The objective is
-\[
+\begin{equation}
  \underset{y\in Y}{\operatorname{lex\,maximize}}\;(V(z(y)),-E(y)).
-\]
+\end{equation}
 Higher HAFI always wins; lower energy breaks HAFI ties. This is a duration index, not a measured comfort or welfare score.
 
 \subsection{Exact decoder and essential feasibility}
 
 For a requested vector $z$, a flow network requests $\sum_i z_i$ units. Source--activity, activity--method, method--resource and resource--sink capacities are $z_i,u_{ij},u_{ij},c_k$; charge $e_{ij}$ on activity--method arcs only. The implementation uses exact rational/integer costs (scaled by least common denominator), successive shortest augmenting paths (Bellman--Ford), verifies capacity, conservation, cost and residual optimality, and uses a failed minimum cut as the physical infeasibility certificate. Let $f(z)$ be minimum daily energy of the full flow including baseline, or $+\infty$ for incomplete flow. Since a cheapest assignment preserves duration totals, the equivalent chromosome objective is
-\[
+\begin{equation}
  \underset{\substack{l_i\le z_i\le t_i,\ z_i\in\mathbf{Z}\\f(z)\le a}}{\operatorname{lex\,maximize}}\;(V(z),-f(z)).
-\]
+\end{equation}
 Every affordable decoded vector is itself feasible, and replacing a feasible method assignment by a least-energy one with identical activity totals cannot harm HAFI or affordability. The assignment guarantee is conditional on $z$, not global GA optimality.
 
 Decode $l$ first. Deleting optional intervals from any feasible allocation preserves upper bounds and cannot raise energy, so a full essential flow is necessary. If it exists, its minimum cost is
-\[
+\begin{equation}
  E_{\mathrm{ess}}=f(l),\qquad C_{\mathrm{ess}}=C_a+DR E_{\mathrm{ess}},
-\]
-\[
+\end{equation}
+\begin{equation}
  S=\max(0,C_{\mathrm{ess}}-B).
-\]
+\end{equation}
 Physical feasibility and $S=0$ are jointly necessary and sufficient for an affordable essential plan. Without essential flow, shortfall is undefined and money alone cannot solve the resource failure. Computation errors are separate. At $D=0$, return ledger status without division; $n=0$ evaluates baseline affordability without HAFI, and $l=t$ returns the verified essential plan without search.
 
 \subsection{Genetic algorithm and repair}
@@ -129,9 +132,9 @@ Physical feasibility and $S=0$ are jointly necessary and sufficient for an affor
 Each gene is an integer activity-total count; validate IDs, bounds, grids, powers and ledger before normalization. Initialize 50 candidates with the essential vector, repaired desired vector and 48 independently sampled/repaired vectors. Each generation retains two elites, uses independent size-three tournaments (with replacement, first drawn winner for ties), uniform per-gene crossover ($1/2$), and per-gene mutation probability $0.18$ with uniform step from $\{-2,-1,1,2\}$. Clip and repair 48 offspring; 100 generations yield 4,800 new proposals. Settings are fixed, not tuned optima; independent initialization/search streams derive from SHA-256 of seed and role. Retain exact pairs $(V,-f)$; ties use stable vector/allocation order. Use a cold 10,000-entry LRU decoder cache per arm/input.
 
 Repair clips genes to $[l_i,t_i]$. Let $I=\{i:z_i>l_i\}$ and marginal HAFI loss $g_i=1/(nt_i)$. If flow fails, delete one interval with least $g_i$ among optional activities on the failed cut; an eligible activity exists because essentials fit. For an over-budget full assignment compute
-\[
+\begin{equation}
  q_i=\max(\{e_{ij}:y_{ij}>0\}\cup\{0\}).
-\]
+\end{equation}
 Delete from the minimum $g_i/q_i$ among positive $q_i$; if none, minimize $g_i$. Deleting the allocated highest-energy method interval gives a feasible assignment to the reduced vector; re-decoding can save more. A zero-energy deletion may free capacity for a cheaper method elsewhere. Stable ID breaks ties. The optional count decreases once per deletion, so the certified essential witness guarantees termination in at most the initial optional count plus one decoder request, not optimal repair. Independent final verification checks durations, approval, shared bounds, energy, HAFI and cost. Elitism makes the best retained fitness nondecreasing. Store raw/clipped/repaired proposals, repair reasons, first attainment, cache statistics and elapsed time; actual decoder invocations equal precheck calls plus cache misses. Missing certificates, computation or verification failures abort.
 
 \par\smallskip\noindent\begin{minipage}{\linewidth}\footnotesize\raggedright\hrule\smallskip
@@ -168,16 +171,16 @@ Delete from the minimum $g_i/q_i$ among positive $q_i$; if none, minimize $g_i$.
 \subsection{Adaptive remaining-budget planning}
 
 After day $s$ of an $N$-day cycle, remaining days are $D_s=N-s$. Update accrued expense using actual daily energy/rate and disjoint expense adjustment $b_s$:
-\[
+\begin{equation}
  C_{a,s+1}=C_{a,s}+R_s^{\mathrm{act}}E_s^{\mathrm{act}}+b_s.
-\]
+\end{equation}
 Record a checkpoint expense once before planning; do not reprice prior days. Each policy prechecks essentials at checkpoints and stops if infeasible. At an update, rerun GA with current ledger, prospective rate and remaining days; otherwise retain the prior plan and record projected breaches. Policies accrue their own simulated expenses, without future-rate knowledge.
 
 \subsection{Synthetic inputs and budgets}
 
 The three frozen, illustrative profiles H01 (basic), H02 (student), and H03 (family) use fixed loads 0.40, 1.20 and 1.85 kWh/day. Table~\ref{tab:householdinputs} gives original methods. All devices have one unit and zero reserved hours. Entertainment has no essential minimum; positive minima protect cooling, lighting and study/work within the assumed preferences. Laundry is excluded because weekly cycle energy needs separate modeling. Fixed energy is counted once without service credit; no measured component breakdown is available. These are neither observed households nor calibrated income classes.
 
-\begin{table}[htbp]
+\begin{table}[!tb]
 \centering\footnotesize
 \caption{Frozen original activity and appliance inputs}\label{tab:householdinputs}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrr@{}}
@@ -203,12 +206,12 @@ H03 & Cooling & Fan & 60 & 5/10 & 14\\
 \end{table}
 
 A core cycle spans 30 days with zero accrued/committed energy and assumed PHP 12/kWh. For context, Meralco reported PHP 13.0127 and 12.2628/kWh in April and May 2025~\cite{meralco2025}; the assumed rate is not an Iligan tariff estimate. Restricted-profile minimum and full-desired daily energies $E_{\min}^{(0)},E_{\mathrm{des}}^{(0)}$ include fixed energy. Budgets, rounded to cents, are
-\[
+\begin{equation}
  B(\alpha)=DR[E_{\min}^{(0)}+\alpha(E_{\mathrm{des}}^{(0)}-E_{\min}^{(0)})].
-\]
+\end{equation}
 These energy pairs (kWh/day) are 0.627/1.055, 1.667/2.335 and 2.355/3.265 for H01--H03. For example, H01 essentials require $0.40+50(4)/1000+9(3)/1000=0.627$ kWh/day. Factors $\alpha=0.18,0.55,1.10$ afford respectively 18\%, 55\%, and 110\% of the discretionary gap beyond essentials; they are illustrative settings, not measured budget classes. V3 holds the original allowances fixed across both approval arms and capacity regimes (Table~\ref{tab:budgets}); a binding capacity may prevent full fulfillment even when enough energy is affordable.
 
-\begin{table}[htbp]
+\begin{table}[!tb]
 \centering\footnotesize
 \caption{Archived 30-day budget allowances (PHP)}\label{tab:budgets}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
@@ -230,7 +233,7 @@ H03 & 906.77 & 1,027.98 & 1,208.16\\
 
 \textit{Catalog check:} A separate PHP 650, PHP 12/kWh scenario runs seed 0 across all paths/policies. Fan/AC each have a four-hour resource cap; essential/desired hours are 4/8 cooling, 3/5 lighting, 0/3 entertainment and 0.5/1 rice cooking. Table~\ref{tab:catalog} records retrospective rating cross-checks; the TV rating is maximum input, AC/cooker may cycle, and refrigerator energy is counted once. The Midea catalog is Malaysian. Exact LED SKU was not archived; usage, power, approval and financial inputs remain assumed.
 
-\begin{table}[htbp]
+\begin{table}[!tb]
 \centering\footnotesize
 \caption{Supplementary appliance specifications: archived and cross-checked}\label{tab:catalog}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
@@ -289,13 +292,13 @@ The minimum essential costs were PHP 225.72/600.12/847.80 for H01--H03, unaffect
 
 Target repair alone matched the exact objective in 20/27 inputs. Identical initialization was exact in 706/810 actual pairs (87.16\%) and improved on deterministic target repair in 165 pairs; these gains precede evolution. Evolution improved HAFI in 93 runs (84 reached exact, nine remained suboptimal); 11 initially suboptimal runs ended unchanged; none improved energy alone at equal HAFI. Final GA matched both objective components in 790/810 (97.53\%) vs 810/810 for the sampling control (Fig.~\ref{fig:2}); 790 paired ties, 20 control wins, no GA wins. All GA misses occurred in moderate H03 extended/binding, by 0.1786 pp (12 runs) or 0.3571 pp (eight), at reference energy 2.855 kWh/day. They remained feasible.
 
-\begin{figure}[htbp]
+\begin{figure}[!tb]
 \centering
 \includegraphics[width=\linewidth]{figures/ktfig2.png}
 \caption{Exact matches across 810 runs per arm on synthetic inputs. Both HAFI and energy must equal the reference. Seeds repeat the same 27 inputs.}\label{fig:2}
 \end{figure}
 
-\begin{table}[htbp]
+\begin{table}[!tb]
 \centering\footnotesize
 \caption{Final attainment and mean work per actual core run}\label{tab:searchwork}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
@@ -318,7 +321,7 @@ Both arms had equal proposal counts, not equal computational work. Table~\ref{ta
 
 Figure~\ref{fig:3} reports the three mutually exclusive outcomes. Static, one-update and repeated policies complete within budget in 30/90, 60/90 and 70/90 trajectories, respectively. They stop at essential shortfall in 50, 20 and 20 cases; over-budget completions are 10, 10 and zero. The repeated policy's 100\% compliance applies to 70 completed cycles, not 90 starts.
 
-\begin{figure}[htbp]
+\begin{figure}[!tb]
 \centering
 \includegraphics[width=\linewidth]{figures/ktfig3.png}
 \caption{Simulated outcomes for 90 trajectories per policy. Segments show completed within budget, completed over budget, or stopped at an essential shortfall; each trajectory contributes to exactly one segment.}\label{fig:3}
@@ -334,7 +337,7 @@ Fifteen-minute grids add 15 entertainment minutes in three tight cases; exact HA
 
 Of 990 budget calls on 33 inputs, all 90 at $\alpha=-0.10$ return essential shortfalls (PHP 15.41/24.05/32.76); all remaining 900 attain both exact components. At $\alpha=0$, HAFI equals the essential floor (36.67\%/40.00\%/37.50\%). Exact HAFI is nondecreasing across sampled factors (Fig.~\ref{fig:budget}); all attain full fulfillment at $1.00$, H03 at the earlier sampled $0.85$ with extended approval. These are sampled levels, not exact or empirical thresholds. Loose caps do not replace the binding-capacity GA misses.
 
-\begin{figure}[htbp]
+\begin{figure}[!tb]
 \centering
 \includegraphics[width=\linewidth]{figures/ktfig_budget.png}
 \caption{Exact HAFI at sampled budget factors in three synthetic profiles. Dashed connecting lines guide the eye; values between samples are not measured. Vertical dotted lines mark the original factors. Negative allowance factors tested here yielded essential shortfalls.}\label{fig:budget}
@@ -349,7 +352,7 @@ The study separates modeled feasibility and attainable fulfillment from search p
 Under declared constraints, alternative appliances can raise attainable fulfillment or lower energy at equal fulfillment, subject to shared device capacity. The essential check distinguishes physical failure from financial shortfall. GA attains 790/810 exact objectives with less measured work but lower exact attainment than its matched control; repeated replanning completes 70/90 starts within budget, with 20 essential-shortfall stops. These controlled simulations support the model and demonstrate limits on recovery, not general GA superiority or measured savings. Future work should test distinct repair effects, clock-time feasibility and actual household consumption and service needs.
 
 \begingroup
-\footnotesize
+\fontsize{8}{9.5}\selectfont
 \raggedright
 \AddToHook{env/thebibliography/begin}{\interlinepenalty=10000}
 \begin{thebibliography}{99}
