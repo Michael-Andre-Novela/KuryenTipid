@@ -1,19 +1,26 @@
-# KuryenTipid V3 paper (Draft)
+# KuryenTipid V3 research paper
 
-Open this folder in Code-OSS. Build from this directory with pdfLaTeX via latexmk.
+The canonical, condensed seven-page, self-contained LaTeX manuscript is `main.tex`. It includes the Introduction, dedicated Review of Related Literature (Section II), Methodology (Section III), Results and Discussion (Section IV), Conclusion (Section V), and 28 numbered references. References are embedded with `thebibliography` and `bibitem`; no separate BibTeX build or separate RRL file is needed. Edit the RRL within the section beginning `\section{REVIEW OF RELATED LITERATURE}`.
 
-~~~sh
+Keep the unchanged `figures/` directory next to the manuscript. Build from this directory:
+
+```sh
 latexmk -pdf main.tex
-~~~
+```
 
-Open main.pdf for the result. In LaTeX Workshop, select main.tex and run **Build LaTeX project**. Run latexmk -c to remove intermediate files while keeping the PDF.
+Or compile twice directly:
 
-On Arch Linux the following packages cover the engine, fonts and build tools.
+```sh
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+```
 
-~~~sh
+In LaTeX Workshop, select main.tex and run **Build LaTeX project**. Open main.pdf for the result; `latexmk -c` removes intermediate files and keeps the PDF. On Arch Linux:
+
+```sh
 sudo pacman -S --needed texlive-latex texlive-latexrecommended texlive-fontsrecommended texlive-binextra
-~~~
+```
 
-Edit the title, authors, manuscript, and references directly in main.tex. The article class follows the supplied A4 two-column layout. The bibliography uses thebibliography and bibitem in citation order. No separate BibTeX file is required. Keep the figures/ directory beside main.tex. Changes here do not sync with Google Docs.
+The original 10 pt A4 two-column course-paper format and margins are retained. The paper is seven pages including references. Detailed verification and duplicate result tabulations remain in repository evidence documents; five essential tables, four figures, and two algorithm summaries remain in the manuscript. The four figures use archived model comparisons, actual GA/control runs, sequential summaries (three mutually exclusive outcomes), and the supplementary budget sweep. The sequential figure excludes the nine catalog trajectories; it counts all 90 starts per core policy. These are synthetic results, not field-measured savings.
 
-The three figures use the repository archives v3_results/core/model_comparison.csv, v3_results/core/actual_runs.csv and v3_results/sequential/summary.json, respectively. The last figure excludes the supplementary catalog runs. Over-budget completions are a subset of all completions.
+For audit evidence and defense preparation, see [final research audit](../FINAL_RESEARCH_AUDIT.md), [defense guide](../DEFENSE_GUIDE.md), [results interpretation](../RESULTS_INTERPRETATION.md), [external validity](../EXTERNAL_VALIDITY.md), and [reproducibility](../REPRODUCIBILITY.md). Changes here do not sync with Google Docs.
