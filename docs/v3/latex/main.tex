@@ -37,9 +37,9 @@ $^{a}$michaelandre.novela@g.msuiit.edu.ph\par
 }
 \bigskip
 }]
-{\normalsize\bfseries\textit{*Abstract*}--- KuryenTipid allocates daily electricity-dependent activity hours under a constrained household electricity budget. A genetic algorithm (GA) searches activity durations, while minimum-cost flow assigns approved appliances and checks essential feasibility. In 15 matched cases from three synthetic household profiles, adding appliance approval increased maximum attainable fulfillment in 8 cases. The GA matched the exact lexicographic objective in 790 of 810 runs, while a matched internal sampling control matched it in all 810 runs, though with higher runtime and measured decoder work. During replanning at two checkpoints, 70 of 90 simulated cycles were completed within budget, while the remaining 20 were halted because of an essential shortfall. Shared appliance capacity constrained fulfillment gains. These controlled synthetic results illustrate adaptive recovery and support model feasibility, but do not demonstrate measured household savings or general GA superiority.\par}
+{\normalsize\bfseries\textit{Abstract}--- KuryenTipid allocates daily electricity-dependent activity hours under a constrained household electricity budget. A genetic algorithm (GA) searches activity durations, while minimum-cost flow assigns approved appliances and checks essential feasibility. In 15 matched cases from three synthetic household profiles, adding appliance approval increased maximum attainable fulfillment in 8 cases. The GA matched the exact lexicographic objective in 790 of 810 runs, while a matched internal sampling control matched it in all 810 runs, though with higher runtime and measured decoder work. During replanning at two checkpoints, 70 of 90 simulated cycles were completed within budget, while the remaining 20 were halted because of an essential shortfall. Shared appliance capacity constrained fulfillment gains. These controlled synthetic results illustrate adaptive recovery and support model feasibility, but do not demonstrate measured household savings or general GA superiority.\par}
 
-{\normalsize\bfseries\textit{*Keywords*}--- genetic algorithm, household energy management, activity fulfillment, appliance substitution, budget recovery\par}
+{\normalsize\bfseries\textit{Keywords}--- genetic algorithm, household energy management, activity fulfillment, appliance substitution, budget recovery\par}
 
 \section{INTRODUCTION}
 
@@ -67,6 +67,15 @@ Repeated appliance advice has precedent in Malakhatka et al.'s dishwasher study,
 What are already established are category-level GA optimization, budget-aware scheduling, recurring recommendations, and device priorities. The research gap addressed in this study is the joint consideration of an activity-centered formulation with approved appliance alternatives sharing physical capacity, separate physical and financial diagnoses, certified essential affordability, and repeated planning from an updated remaining budget. We test how these assumptions change attainable fulfillment separately from evolutionary search performance. This bounded review motivates the question; it does not establish that no prior work combines these features.
 
   \section{METHODOLOGY}
+
+Figure~\ref{fig:workflow} shows how our system works, from the declared household inputs to a verified allocation. The essential precheck used here distinguishes unavailable physical resources from an unaffordable essential plan. Only feasible and affordable cases proceed to the search. When an update occurs, the system uses the validated model with the current financial state.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/system_workflow.pdf}
+\caption{KuryenTipid system workflow. The dashed path represents adaptive replanning when an update is requested. Trivial cases bypass search; invalid inputs and computational or verification failures abort.}\label{fig:workflow}
+\end{figure}
+
 
 \subsection{Household allocation model}
 
@@ -111,11 +120,17 @@ Higher HAFI always wins; lower energy breaks HAFI ties. This is a duration index
 
 \subsection{Exact decoder and essential feasibility}
 
-For a requested vector $z$, the flow network requests a total of $\sum_i z_i$ units. The capacities of the source--activity, activity--method, method--resource, and resource--sink arcs are $z_i,u_{ij},u_{ij},c_k$, respectively. The cost $e_{ij}$ is only charged on the activity--method arcs. In this implementation, exact rational/integer costs are used (scaled by the least common denominator (LCD)), along with successive shortest augmenting paths (Bellman--Ford). Conservation, cost, capacity, and residual optimality are verified, while a failed minimum cut is used as the physical infeasibility certificate. Let $f(z)$ be the minimum daily energy of the full flow, including baseline, or $+\infty$ if the flow is incomplete. Since the cheapest assignment preserves the duration totals, the equivalent chromosome objective is
+For a requested vector $z$, the flow network requests a total of $\sum_i z_i$ units. The capacities of the source--activity, activity--method, method--resource, and resource--sink arcs are $z_i,u_{ij},u_{ij},c_k$, respectively. The cost $e_{ij}$ is only charged on the activity--method arcs. In this implementation, exact rational/integer costs are used (scaled by the least common multiple of the cost denominators), along with successive shortest augmenting paths (Bellman--Ford). Conservation, cost, capacity, and residual optimality are verified, while a failed minimum cut is used as the physical infeasibility certificate. Let $f(z)$ be the minimum daily energy of the full flow, including baseline, or $+\infty$ if the flow is incomplete. Since the cheapest assignment preserves the duration totals, the equivalent chromosome objective is
 
 \begin{equation}
-\underset{\substack{l_i\le z_i\le t_i,\ z_i\in\mathbf{Z}\\
-f(z)\le a}}{\operatorname{lex\,maximize}}\;(V(z),-f(z)).
+\begin{aligned}
+\operatorname{lex\,max}_{z}\quad
+& (V(z),-f(z))\\
+\text{subject to}\quad
+& l_i\leq z_i\leq t_i,\quad \forall i,\\
+& z_i\in\mathbf{Z},\quad \forall i,\\
+& f(z)\leq a.
+\end{aligned}
 \end{equation}
 
 Each affordable decoded vector is itself feasible. Replacing a feasible method assignment with a least-energy one that has identical activity totals cannot harm the HAFI or affordability. The assignment guarantee here is conditional on $z$, not on global GA optimality.
@@ -143,7 +158,7 @@ The repair process clips the genes to $[l_i,t_i]$. Let $I=\{i:z_i>l_i\}$ and the
 q_i=\max(\{e_{ij}:y_{ij}>0\}\cup\{0\}).
 \end{equation}
 
-An interval is deleted from the activity with the minimum $g_i/q_i$ among positive $q_i$; if none are positive, the $g_i$ is minimized instead. Deleting the allocated highest-energy method interval gives a feasible assignment to the reduced vector, while re-decoding can save more energy. A zero-energy deletion may also free capacity for a cheaper method elsewhere. Stable ID is used to break ties. The optional count will decrease once per deletion, so the certified essential witness guarantees termination in at most the initial optional count plus one decoder request, but does not guarantee optimal repair. Independent final verification checks approval, durations, shared bounds, HAFI, energy, and cost. Elitism here makes the best retained fitness nondecreasing. Raw/clipped/repaired proposals, repair reasons, first attainment, cache statistics, and elapsed time are recorded. The actual decoder invocations equal the precheck calls plus cache misses. Missing certificates, computation errors, or verification failures cause the process to abort.
+An interval is deleted from the optional activity $i\in I$ with the minimum $g_i/q_i$ among positive $q_i$; if none are positive, $g_i$ is minimized over $I$ instead. Deleting the allocated highest-energy method interval gives a feasible assignment to the reduced vector, while re-decoding can save more energy. A zero-energy deletion may also free capacity for a cheaper method elsewhere. Stable ID is used to break ties. The optional count will decrease once per deletion, so the certified essential witness guarantees termination in at most the initial optional count plus one decoder request, but does not guarantee optimal repair. Independent final verification checks approval, durations, shared bounds, HAFI, energy, and cost. Elitism here makes the best retained fitness nondecreasing. Raw/clipped/repaired proposals, repair reasons, first attainment, cache statistics, and elapsed time are recorded. The actual decoder invocations equal the precheck calls plus cache misses. Missing certificates, computation errors, or verification failures cause the process to abort.
 \par\smallskip\noindent\begin{minipage}{\linewidth}\footnotesize\raggedright\hrule\smallskip
 \textbf{Algorithm 1. GA planning with certified repair}\par
 \hspace*{1em}Validate and normalize; handle $D=0$ or $n=0$\par
@@ -169,15 +184,15 @@ An interval is deleted from the activity with the minimum $g_i/q_i$ among positi
 \hspace*{2em}If full and affordable, return $(z,y)$\par
 \hspace*{2em}If incomplete, restrict $I$ to failed-cut source side;\par
 \hspace*{3em}choose minimum $g_i$ in $I$\par
-\hspace*{2em}Otherwise, choose minimum $g_i/q_i$ for $q_i>0$;\par
-\hspace*{3em}if none positive, choose minimum $g_i$\par
+\hspace*{2em}Otherwise, choose minimum $g_i/q_i$ for $i\in I$, $q_i>0$;\par
+\hspace*{3em}if none positive, choose minimum $g_i$ in $I$\par
 \hspace*{2em}If no valid deletion, abort; break ties by stable ID\par
 \hspace*{2em}$z_i\gets z_i-1$; record deletion and retry\par
 \smallskip\hrule\end{minipage}\par\smallskip
 
 \subsection{Adaptive remaining-budget planning}
 
-After day $s$ of an $N$-day cycle, remaining days are $D_s=N-s$. Update accrued expense using actual daily energy/rate and disjoint expense adjustment $b_s$:
+Let $C_{a,s}$ represent the accrued expenses at the beginning of day $s$ of an $N$-day cycle. After day $s$, the remaining days are $D_s=N-s$. The accrued expenses are updated using the actual daily energy, actual rate, and disjoint expense adjustment $b_s$:
 \begin{equation}
  C_{a,s+1}=C_{a,s}+R_s^{\mathrm{act}}E_s^{\mathrm{act}}+b_s.
 \end{equation}
@@ -333,7 +348,7 @@ Median elapsed (s) & 0.224 & 0.946\\
 \end{tabular*}
 \end{table}
 
-Both arms had equal proposal counts, but they did not have equal computational work. Table~\ref{tab:searchwork} shows that the GA had fewer decoder calls and repair deletions, with a mean measured runtime approximately 4.5 times shorter than that of the sampling control. These measurements were obtained using the archived Python 3.12.16 AMD EPYC single-worker setup (planning including validation, but excluding file I/O and reporting). Neither of the two arms exceeded the five-second target. However, the control attained more exact objectives. What is demonstrated here is a case-specific quality--work trade-off, not general GA superiority or a repair-versus-no-repair ablation.
+Both arms had equal proposal counts, but they did not have equal computational work. Table~\ref{tab:searchwork} shows that the GA had fewer decoder calls and repair deletions, with a mean measured runtime approximately 77.88\% lower than that of the sampling control. These measurements were obtained using the archived Python 3.12.16 AMD EPYC single-worker setup (planning including validation, but excluding file I/O and reporting). Neither of the two arms exceeded the five-second target. However, the control attained more exact objectives. What is demonstrated here is a case-specific quality--work trade-off, not general GA superiority or a repair-versus-no-repair ablation.
 
 \subsection{Sequential replanning}
 
