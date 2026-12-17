@@ -4,7 +4,7 @@ const byId = id => document.getElementById(id);
 const form = byId("planner");
 const page = document.body.dataset.page;
 const statusLine = byId("status");
-const {storageKey, readRecords, applianceLabel, fixedAppliances, appendPlan} = window.KuryenTipidV3Results;
+const {storageKey, readRecords, applianceLabel, fixedAppliances, appendPlan, icon} = window.KuryenTipidV3Results;
 let fixedLoads = [];
 let scenario;
 let example;
@@ -170,8 +170,9 @@ function renderFixedLoads() {
 function summarize() {
   if (!form || !scenario) return;
   const listed = fixedLoads.reduce((sum, item) => sum + Number(item.energy), 0);
-  byId("summary").textContent = money(scenario.budget_php) + " budget · " +
-    scenario.remaining_days + " days · " + scenario.activities.length + " activities";
+  byId("submit-budget").textContent = money(scenario.budget_php);
+  byId("submit-days").textContent = scenario.remaining_days;
+  byId("submit-activities").textContent = scenario.activities.length;
   if (page !== "setup") return;
   byId("listed").textContent = Number(listed.toFixed(6)) + " of " +
     scenario.fixed_energy_kwh_day + " kWh/day itemized. Listed appliances are included in the fixed total.";
@@ -283,64 +284,105 @@ function renderForm() {
   summarize();
 }
 
+function comparisonRow(label, starting, revised, format, options) {
+  const difference = Math.round((revised - starting) * 10 ** options.places) / 10 ** options.places;
+  const direction = difference > 0 ? "+" : difference < 0 ? "−" : "";
+  const change = format(Math.abs(difference), true);
+  const tone = !difference ? "neutral" : options.better * difference > 0 ? "positive" : "negative";
+  return {label, starting: format(starting), revised: format(revised), change: direction + change, tone};
+}
+
+function comparisonTable(rows, firstColumn = "Measure") {
+  const table = node("table", null, "comparison-table");
+  const heading = table.createTHead().insertRow();
+  for (const label of [firstColumn, "Starting plan", "Revised plan", "Change"]) {
+    const cell = node("th", label);
+    cell.scope = "col";
+    heading.append(cell);
+  }
+  const body = table.createTBody();
+  for (const {label, starting, revised, change, tone} of rows) {
+    const row = body.insertRow();
+    const measure = node("th", label);
+    measure.scope = "row";
+    row.append(measure, node("td", starting, "comparison-start"), node("td", revised),
+      node("td", change, "comparison-change tone-" + tone));
+  }
+  return table;
+}
+
+function appendComparison(section, original, record) {
+  const before = original.output.summary;
+  const after = record.output.summary;
+  const spare = (plan, summary) => plan.input.budget_php - summary.projected_cost_php;
+  const decimal = (value, min, max) => Number(value).toLocaleString("en-PH", {
+    minimumFractionDigits: min, maximumFractionDigits: max,
+  });
+  const hours = value => decimal(value, 0, 2);
+  const metrics = [
+    comparisonRow("Projected cost", before.projected_cost_php, after.projected_cost_php, money, {places: 2, better: -1}),
+    comparisonRow("HAFI", 100 * before.hafi, 100 * after.hafi,
+      (value, delta) => decimal(value, 2, 2) + (delta ? " pp" : "%"), {places: 2, better: 1}),
+    comparisonRow("Energy", before.total_energy_kwh_day, after.total_energy_kwh_day,
+      (value, delta) => decimal(value, 3, 6) + (delta ? "" : " kWh/day"), {places: 6, better: -1}),
+    comparisonRow("Budget left", spare(original, before), spare(record, after), money, {places: 2, better: 1}),
+    {label: "Essentials", starting: "Met", revised: "Met", change: "Unchanged", tone: "neutral"},
+  ];
+  const startingHours = new Map(before.activity_hours_day.map(item => [item.activity_id, item.hours_day]));
+  const activities = after.activity_hours_day.filter(item => startingHours.has(item.activity_id)).map(item =>
+    comparisonRow(name(item.activity_id), startingHours.get(item.activity_id), item.hours_day,
+      hours, {places: 2, better: 1}));
+
+  // Several approved methods can use the same appliance for one activity.
+  const applianceHours = summary => {
+    const totals = new Map();
+    for (const method of summary.positive_method_allocations) {
+      const key = JSON.stringify([method.activity_id, method.appliance_id]);
+      totals.set(key, (totals.get(key) || 0) + Number(method.hours_day));
+    }
+    return totals;
+  };
+  const startingAppliances = applianceHours(before);
+  const revisedAppliances = applianceHours(after);
+  const appliances = [];
+  for (const key of new Set([...startingAppliances.keys(), ...revisedAppliances.keys()])) {
+    const starting = startingAppliances.get(key) || 0;
+    const revised = revisedAppliances.get(key) || 0;
+    if (starting === revised) continue;
+    const [activity, appliance] = JSON.parse(key);
+    const label = name(activity) + " · " + applianceLabel(appliance, record.input);
+    const change = (revised > starting ? "+" : "−") + hours(Math.abs(revised - starting));
+    appliances.push({label, starting: hours(starting), revised: hours(revised), change, tone: "neutral"});
+  }
+
+  const compare = node("section", null, "panel comparison");
+  compare.id = "comparison";
+  compare.append(node("h3", "Changes from the previous plan"), comparisonTable(metrics));
+  if ([...metrics, ...activities].every(row => row.tone === "neutral") && !appliances.length) {
+    compare.append(node("p", "No changes from the starting plan.", "comparison-note"));
+  }
+  const continued = Number(record.input.incurred_php) + record.input.remaining_days *
+    record.input.rate_php_per_kwh * before.total_energy_kwh_day;
+  const excess = continued - record.input.budget_php;
+  compare.append(node("p", "Estimated cost at the new rate and spending with unchanged use: " +
+    money(continued) + (excess > 0 ? " · " + money(excess) + " over budget" : " · within budget"), "comparison-note"));
+  if (activities.length) {
+    compare.append(node("h4", "Activity durations (hours/day)"), comparisonTable(activities, "Activity"));
+  }
+  compare.append(node("h4", "Appliance changes (hours/day)"), appliances.length ?
+    comparisonTable(appliances, "Activity and appliance") : node("p", "Daily appliance allocations stayed the same."));
+  section.append(compare);
+}
+
 function renderPlan(record) {
   const container = byId("result");
-  const {summary} = record.output;
   const section = node("section", null, "panel plan-detail");
   section.append(node("h2", page === "recovery" ? "Starting plan" :
     record.previousId ? "Revised plan" : "Plan results"));
   appendPlan(section, record);
   const original = records.find(item => item.id === record.previousId);
   if (original?.output.status === "FEASIBLE" && record.output.status === "FEASIBLE") {
-    const beforeSummary = original.output.summary;
-    const compare = node("section", null, "panel comparison");
-    compare.id = "comparison";
-    compare.append(node("h3", "Changes from the previous plan"));
-    function pair(label, left, right) {
-      const line = node("div", null, "pair");
-      const numeric = v => parseFloat(String(v).replace(/[₱,]/g, ""));
-      const delta = numeric(right) - numeric(left);
-      const direction = Number.isNaN(delta) ? "" : delta > 0 ? "↑ " : delta < 0 ? "↓ " : "= ";
-      line.append(node("span", label), node("strong", left), node("strong", direction + right));
-      compare.append(line);
-    }
-    const percent = value => (100 * value).toFixed(2) + "%";
-    pair("Measure", "Starting plan", "Revised plan");
-    pair("Projected cost", money(beforeSummary.projected_cost_php), money(summary.projected_cost_php));
-    pair("HAFI", percent(beforeSummary.hafi), percent(summary.hafi));
-    pair("Energy (kWh/day)", Number(beforeSummary.total_energy_kwh_day), Number(summary.total_energy_kwh_day));
-    pair("Budget left", money(original.input.budget_php - beforeSummary.projected_cost_php),
-      money(record.input.budget_php - summary.projected_cost_php));
-    pair("Essentials", "Met", "Met");
-    for (const activity of summary.activity_hours_day) {
-      const old = beforeSummary.activity_hours_day.find(a => a.activity_id === activity.activity_id);
-      if (old) pair(name(activity.activity_id), old.hours_day + " h", activity.hours_day + " h");
-    }
-    const continued = Number(record.input.incurred_php) + record.input.remaining_days *
-      record.input.rate_php_per_kwh * beforeSummary.total_energy_kwh_day;
-    const excess = continued - record.input.budget_php;
-    compare.append(node("p", "Estimated cost at the new rate and spending with unchanged use: " +
-      money(continued) + (excess > 0 ? " · " + money(excess) + " over budget" : " · within budget"), "hint"));
-    compare.append(node("h3", "Appliance changes"));
-    section.append(compare);
-    // An activity can have multiple methods on one appliance.
-    const totals = item => {
-      const values = new Map();
-      for (const m of item.output.summary.positive_method_allocations) {
-        const key = JSON.stringify([m.activity_id, m.appliance_id]);
-        values.set(key, (values.get(key) || 0) + Number(m.hours_day));
-      }
-      return values;
-    };
-    const before = totals(original), after = totals(record);
-    const list = node("ul");
-    for (const key of new Set([...before.keys(), ...after.keys()])) {
-      const oldHours = before.get(key) || 0, newHours = after.get(key) || 0;
-      if (oldHours === newHours) continue;
-      const [activity, appliance] = JSON.parse(key);
-      list.append(node("li", `${name(activity)} on ${applianceLabel(appliance, record.input)} · ${oldHours} → ${newHours} h/day`));
-    }
-    compare.append(list.childElementCount ? list : node("p", "Daily appliance allocations stayed the same."));
+    appendComparison(section, original, record);
   }
   if (page !== "recovery" && record.input.remaining_days > 0) {
     const actions = node("div", null, "form-actions");
@@ -363,23 +405,55 @@ function loadRecord(record) {
 }
 
 function renderHistory() {
-  const actions = records.map(record => {
+  const badges = {
+    FEASIBLE: "Feasible",
+    ESSENTIAL_SHORTFALL: "Essential shortfall",
+    BASELINE_ONLY_SHORTFALL: "Baseline shortfall",
+    AGGREGATE_PHYSICAL_INFEASIBLE: "Infeasible",
+    COMPLETED_CYCLE: "Cycle complete",
+    BASELINE_ONLY_FEASIBLE: "Baseline feasible",
+  };
+  const cards = records.map(record => {
     const {input, output: {summary, status}} = record;
-    const action = button("", () => {
+    const date = new Date(record.created);
+    const dateLabel = date.toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"});
+    const timeLabel = date.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit", second: "2-digit"});
+    const card = node("article", null, "saved-card");
+    const header = node("header", null, "saved-card-header");
+    const time = node("time");
+    time.dateTime = record.created;
+    time.append(node("span", dateLabel), node("span", timeLabel));
+    const feasible = status === "FEASIBLE" || status === "BASELINE_ONLY_FEASIBLE";
+    const tone = feasible ? "positive" : status === "COMPLETED_CYCLE" ? "neutral" : "negative";
+    header.append(time, node("span", badges[status] ?? name(status).toLowerCase(), "saved-badge tone-" + tone));
+    const cost = node("div", null, "saved-card-cost");
+    cost.append(node("p", "Projected electricity cost"),
+      node("strong", summary.projected_cost_php == null ? "—" : money(summary.projected_cost_php)),
+      node("p", "of " + money(input.budget_php) + " budget"));
+    const metrics = node("dl", null, "saved-card-metrics");
+    for (const [label, value] of [
+      ["HAFI", summary.hafi == null ? "—" : (100 * summary.hafi).toFixed(2) + "%"],
+      ["Remaining days", String(input.remaining_days)],
+      ["Interval", (input.interval_minutes ?? defaultInterval) + " min"],
+    ]) {
+      const metric = node("div");
+      metric.append(node("dt", label), node("dd", value));
+      metrics.append(metric);
+    }
+    const footer = node("footer", null, "saved-card-footer");
+    const action = button("View plan", () => {
       if (!busy) {
         loadRecord(record);
         byId("result").scrollIntoView({block: "start"});
       }
     });
-    action.append(node("strong", new Date(record.created).toLocaleString()),
-      node("span", input.remaining_days + " days left · " + (input.interval_minutes ?? 30) + " min"),
-      node("span", (summary.projected_cost_php == null ? "—" : money(summary.projected_cost_php)) +
-        " / " + money(input.budget_php)),
-      node("span", summary.hafi == null ? "" : (100 * summary.hafi).toFixed(2) + "% HAFI"),
-      node("span", name(status).toLowerCase() + " ↗"));
-    return action;
+    action.setAttribute("aria-label", "View plan saved " + dateLabel + " at " + timeLabel);
+    action.append(icon("arrow"));
+    footer.append(action);
+    card.append(header, cost, metrics, footer);
+    return card;
   });
-  byId("history").replaceChildren(...(actions.length ? actions : [node("p", "No saved plans yet.")]));
+  byId("history").replaceChildren(...(cards.length ? cards : [node("p", "No saved plans yet.")]));
 }
 
 form?.addEventListener("submit", async event => {

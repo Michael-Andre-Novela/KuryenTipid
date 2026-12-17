@@ -53,13 +53,15 @@
     return details;
   }
 
-  function fixedCategory(record) {
+  function fixedCategory(record, includeCommitted = false) {
     const total = Number(record.input.fixed_energy_kwh_day);
     const appliances = fixedAppliances(record);
     const entries = appliances.map(appliance => [appliance.name, dailyEnergy(appliance.energy)]);
     const unlisted = total - appliances.reduce((sum, appliance) => sum + Number(appliance.energy), 0);
     if (unlisted > 1e-9) entries.push(["Unitemized fixed load", dailyEnergy(unlisted)]);
-    return category("Fixed load", dailyEnergy(total), entries, "No fixed electricity use entered.");
+    const committed = includeCommitted ? Number(record.input.committed_energy_kwh_day ?? 0) : 0;
+    if (committed > 0) entries.push(["Other committed use", dailyEnergy(committed)]);
+    return category("Fixed load", dailyEnergy(total + committed), entries, "No fixed electricity use entered.");
   }
 
   function icon(id) {
@@ -136,67 +138,76 @@
     }
   }
 
-  function budgetPanel(record) {
+  function budgetPanel(record, estimate = false) {
     const {input, output: {summary}} = record;
-    const budget = Number(input.budget_php);
-    const projected = Number(summary.projected_cost_php);
+    const toCents = value => Math.round(Number(value ?? 0) * 100);
+    const budget = toCents(input.budget_php);
+    const projected = toCents(estimate ? summary.minimum_cost_php : summary.projected_cost_php);
+    const energy = estimate ? summary.minimum_energy_kwh_day : summary.total_energy_kwh_day;
     const multiplier = Number(input.remaining_days) * Number(input.rate_php_per_kwh);
-    const fixed = Number(input.fixed_energy_kwh_day) * multiplier;
-    const committed = Number(input.committed_energy_kwh_day) * multiplier;
-    const spent = Number(input.incurred_php);
-    const activities = Math.max(0, projected - spent - fixed - committed);
+    const baseline = Number(input.fixed_energy_kwh_day ?? 0) + Number(input.committed_energy_kwh_day ?? 0);
+    // Use the displayed currency precision so the legend sums to the plotted total.
+    const spent = Math.min(projected, toCents(input.incurred_php));
+    const fixed = Math.min(projected - spent, toCents(baseline * multiplier));
+    const activities = projected - spent - fixed;
     const unspent = Math.max(0, budget - projected);
     const segments = [
-      ["Fixed load", fixed, "var(--volt)"],
-      ["Activities", activities, "var(--teal)"],
-      ...(committed > 0 ? [["Committed use", committed, "var(--blue)"]] : []),
-      ...(spent > 0 ? [["Already spent", spent, "var(--amber)"]] : []),
-      ["Unspent", unspent, "var(--neutral)"],
+      ["Fixed load", fixed, "var(--budget-fixed)"],
+      ["Activities", activities, "var(--budget-activities)"],
+      ["Already spent", spent, "var(--budget-spent)"],
+      ["Unspent budget", unspent, "var(--budget-unspent)"],
     ];
     const section = node("section", null, "panel budget-panel");
-    const heading = node("div", null, "panel-heading");
-    const title = node("div");
-    title.append(node("h2", "Where the budget goes"),
-      node("p", dailyEnergy(summary.total_energy_kwh_day) + " · " + money(input.rate_php_per_kwh) + "/kWh", "panel-subtitle"));
-    heading.append(title);
+    section.append(node("h2", "Where the budget goes"),
+      node("p", dailyEnergy(energy) + " · " + money(input.rate_php_per_kwh) + "/kWh", "panel-subtitle"));
     const ring = node("div", null, "budget-ring");
-    ring.setAttribute("aria-hidden", "true");
-    const total = segments.reduce((sum, [, amount]) => sum + amount, 0);
-    let end = 0;
-    const stops = segments.map(([, amount, color]) => {
-      const start = end;
-      end += total ? (amount / total) * 360 : 0;
-      return color + " " + start + "deg " + end + "deg";
+    const total = Math.max(budget, projected);
+    const visible = segments.filter(([, amount]) => amount > 0);
+    let cumulative = 0;
+    const stops = visible.map(([, amount, color], index) => {
+      const start = cumulative / total * 100;
+      cumulative += amount;
+      const end = index === visible.length - 1 ? 100 : cumulative / total * 100;
+      return color + " " + start + "% " + end + "%";
     });
-    ring.style.background = total ? "conic-gradient(" + stops.join(",") + ")" : "var(--track)";
+    if (stops.length) ring.style.setProperty("--budget-fill", "conic-gradient(" + stops.join(",") + ")");
+
     const label = node("div", null, "ring-label");
-    label.append(node("small", "Projected cost"), node("strong", money(projected)), node("span", "within " + money(budget)));
+    label.append(node("small", estimate ? "Minimum required cost" : "Projected cost"),
+      node("strong", money(projected / 100)), node("span", "Budget " + money(budget / 100)));
     ring.append(label);
+
     const breakdown = node("div", null, "budget-breakdown");
-    function costRow(label, amount, color) {
+    function costRow(label, cents, color) {
       const row = node("div", null, "cost-row");
       const caption = node("span");
       if (color) {
         const swatch = node("i");
-        swatch.style.background = color;
+        swatch.setAttribute("aria-hidden", "true");
+        swatch.style.backgroundColor = color;
+        if (!cents) swatch.className = "empty-swatch";
         caption.append(swatch);
       }
       caption.append(label);
-      row.title = label + " · " + money(amount);
-      row.append(caption, node("strong", money(amount)));
+      row.append(caption, node("strong", money(cents / 100)));
       return row;
     }
-    const fixedDetails = fixedCategory(record);
+    const fixedDetails = fixedCategory(record, true);
     fixedDetails.classList.add("fixed-cost-details");
     const fixedHeading = fixedDetails.querySelector("summary");
     fixedHeading.className = "cost-row";
-    fixedHeading.replaceChildren(...costRow(...segments[0]).children, fixedHeading.lastChild);
+    fixedHeading.replaceChildren(...costRow(...segments[0]).children, fixedHeading.lastElementChild);
     breakdown.append(fixedDetails);
     for (const segment of segments.slice(1)) breakdown.append(costRow(...segment));
-    const totalRow = costRow("Cycle budget", budget);
-    totalRow.classList.add("total");
-    breakdown.append(totalRow);
-    section.append(heading, ring, breakdown);
+    const over = projected - budget;
+    if (over > 0) {
+      const overage = costRow("Over budget", over);
+      overage.classList.add("total", "tone-negative");
+      breakdown.append(overage);
+    } else if (total === 0) {
+      breakdown.append(node("p", "There is no budget or cost to distribute.", "budget-note"));
+    }
+    section.append(ring, breakdown);
     return section;
   }
 
@@ -289,7 +300,11 @@
       if (Number(summary.shortfall_php) > 0) section.append(node("strong", `Additional funds needed: ${money(summary.shortfall_php)}`));
       if (summary.completed_cost_php != null) section.append(node("p", `Final cost ${money(summary.completed_cost_php)}`));
     }
-    section.append(fixedCategory(record));
+    if (summary.minimum_cost_php != null && summary.minimum_energy_kwh_day != null) {
+      section.append(budgetPanel(record, true));
+    } else {
+      section.append(fixedCategory(record));
+    }
   }
 
   const dashboard = document.getElementById("v3-latest-plan");
@@ -313,5 +328,5 @@
     }
   }
 
-  window.KuryenTipidV3Results = {storageKey, readRecords, applianceLabel, fixedAppliances, appendPlan};
+  window.KuryenTipidV3Results = {storageKey, readRecords, applianceLabel, fixedAppliances, appendPlan, icon};
 })();
