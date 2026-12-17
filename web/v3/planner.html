@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 {% block scripts %}
-<script src="/v3/results.js" defer></script>
-<script src="/v3/planner.js" defer></script>
+<script src="{{ v3_asset('results.js') }}" defer></script>
+<script src="{{ v3_asset('planner.js') }}" defer></script>
 {% endblock %}
 {% block content %}
 <div class="page-heading">
@@ -21,11 +21,7 @@
   </section>
   {% if page == 'setup' %}<div id="configuration"></div>{% endif %}
   <footer class="submit-bar">
-    <dl class="submit-summary">
-      <div><dt>Cycle budget</dt><dd id="submit-budget"></dd></div>
-      <div><dt>Remaining days</dt><dd id="submit-days"></dd></div>
-      <div><dt>Activities</dt><dd id="submit-activities"></dd></div>
-    </dl>
+    <div id="summary"></div>
     <button class="button button-primary" type="submit">{{ 'Calculate and save plan' if page == 'setup' else 'Recalculate and compare' }}</button>
   </footer>
 </form>

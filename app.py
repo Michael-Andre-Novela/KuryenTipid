@@ -47,6 +47,7 @@ class ApiProblem(Exception):
 def create_app(testing: bool = False, database_path: str | Path | None = None) -> Flask:
     """Create a same-origin app; testing defaults never use the household store."""
     app = Flask(__name__, static_folder=None, template_folder=str(WEB_ROOT / "v3"))
+    app.config["TEMPLATES_AUTO_RELOAD"] = True
     temporary_database = None
     if database_path is None:
         if testing:
@@ -310,12 +311,18 @@ def create_app(testing: bool = False, database_path: str | Path | None = None) -
         "saved": "records.html", "research": "research.html",
     }
 
+    def v3_asset(filename: str) -> str:
+        revision = hashlib.sha256((WEB_ROOT / "v3" / filename).read_bytes()).hexdigest()[:16]
+        return f"/v3/{filename}?v={revision}"
+
     def v3_page(page: str):
         title = next(label for key, label, _ in navigation if key == page)
-        return render_template(
-            templates[page], title=title, page=page, navigation=navigation,
+        html = render_template(
+            templates[page], title=title, page=page, navigation=navigation, v3_asset=v3_asset,
             source="https://github.com/Michael-Andre-Novela/KuryenTipid/blob/main/docs/v3",
         )
+
+        return html, 200, {"Cache-Control": "no-cache"}
 
     for page, _, path in navigation:
         app.add_url_rule(path, endpoint=f"v3_page_{page}", view_func=v3_page,

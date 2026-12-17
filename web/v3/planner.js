@@ -170,9 +170,17 @@ function renderFixedLoads() {
 function summarize() {
   if (!form || !scenario) return;
   const listed = fixedLoads.reduce((sum, item) => sum + Number(item.energy), 0);
-  byId("submit-budget").textContent = money(scenario.budget_php);
-  byId("submit-days").textContent = scenario.remaining_days;
-  byId("submit-activities").textContent = scenario.activities.length;
+  const summary = node("dl", null, "submit-summary");
+  for (const [label, value] of [
+    ["Cycle budget", money(scenario.budget_php)],
+    ["Remaining days", scenario.remaining_days],
+    ["Activities", scenario.activities.length],
+  ]) {
+    const item = node("div");
+    item.append(node("dt", label), node("dd", value));
+    summary.append(item);
+  }
+  byId("summary").replaceChildren(summary);
   if (page !== "setup") return;
   byId("listed").textContent = Number(listed.toFixed(6)) + " of " +
     scenario.fixed_energy_kwh_day + " kWh/day itemized. Listed appliances are included in the fixed total.";
@@ -413,34 +421,32 @@ function renderHistory() {
     COMPLETED_CYCLE: "Cycle complete",
     BASELINE_ONLY_FEASIBLE: "Baseline feasible",
   };
-  const cards = records.map(record => {
+  const rows = records.map(record => {
     const {input, output: {summary, status}} = record;
     const date = new Date(record.created);
     const dateLabel = date.toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"});
     const timeLabel = date.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit", second: "2-digit"});
-    const card = node("article", null, "saved-card");
-    const header = node("header", null, "saved-card-header");
+    const row = node("tr");
     const time = node("time");
     time.dateTime = record.created;
     time.append(node("span", dateLabel), node("span", timeLabel));
+    const saved = node("th");
+    saved.scope = "row";
+    saved.append(time);
     const feasible = status === "FEASIBLE" || status === "BASELINE_ONLY_FEASIBLE";
     const tone = feasible ? "positive" : status === "COMPLETED_CYCLE" ? "neutral" : "negative";
-    header.append(time, node("span", badges[status] ?? name(status).toLowerCase(), "saved-badge tone-" + tone));
-    const cost = node("div", null, "saved-card-cost");
-    cost.append(node("p", "Projected electricity cost"),
-      node("strong", summary.projected_cost_php == null ? "—" : money(summary.projected_cost_php)),
-      node("p", "of " + money(input.budget_php) + " budget"));
-    const metrics = node("dl", null, "saved-card-metrics");
-    for (const [label, value] of [
-      ["HAFI", summary.hafi == null ? "—" : (100 * summary.hafi).toFixed(2) + "%"],
-      ["Remaining days", String(input.remaining_days)],
-      ["Interval", (input.interval_minutes ?? defaultInterval) + " min"],
+    const badge = node("td");
+    badge.append(node("span", badges[status] ?? name(status).toLowerCase(), "saved-badge tone-" + tone));
+    row.append(saved, badge);
+    for (const value of [
+      summary.projected_cost_php == null ? "—" : money(summary.projected_cost_php),
+      money(input.budget_php),
+      summary.hafi == null ? "—" : (100 * summary.hafi).toFixed(2) + "%",
+      String(input.remaining_days),
+      (input.interval_minutes ?? defaultInterval) + " min",
     ]) {
-      const metric = node("div");
-      metric.append(node("dt", label), node("dd", value));
-      metrics.append(metric);
+      row.append(node("td", value, "saved-number"));
     }
-    const footer = node("footer", null, "saved-card-footer");
     const action = button("View plan", () => {
       if (!busy) {
         loadRecord(record);
@@ -449,11 +455,31 @@ function renderHistory() {
     });
     action.setAttribute("aria-label", "View plan saved " + dateLabel + " at " + timeLabel);
     action.append(icon("arrow"));
-    footer.append(action);
-    card.append(header, cost, metrics, footer);
-    return card;
+    const actions = node("td");
+    actions.append(action);
+    row.append(actions);
+    return row;
   });
-  byId("history").replaceChildren(...(cards.length ? cards : [node("p", "No saved plans yet.")]));
+  const history = byId("history");
+  if (!rows.length) {
+    history.replaceChildren(node("p", "No saved plans yet."));
+    return;
+  }
+  const table = node("table", null, "saved-table");
+  table.setAttribute("aria-label", "Saved plans");
+  const heading = table.createTHead().insertRow();
+  for (const label of ["Saved", "Status", "Projected cost", "Budget", "HAFI", "Days left", "Interval", "Open"]) {
+    const cell = node("th", label);
+    cell.scope = "col";
+    heading.append(cell);
+  }
+  table.createTBody().append(...rows);
+  const scroll = node("div", null, "saved-table-scroll");
+  scroll.tabIndex = 0;
+  scroll.setAttribute("role", "region");
+  scroll.setAttribute("aria-labelledby", "history-title");
+  scroll.append(table);
+  history.replaceChildren(scroll);
 }
 
 form?.addEventListener("submit", async event => {

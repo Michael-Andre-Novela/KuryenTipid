@@ -24,7 +24,7 @@ body.compact{--rail:74px}
 a{color:var(--volt);text-decoration:none}
 a:hover{text-decoration:underline}
 h1,h2,h3,h4,p,ul,dl,dd{margin:0}
-h1,h2,h3,h4,.brand,.stat-number,.ring-label strong,.saved-card-cost strong{font-family:var(--display);letter-spacing:-.035em;line-height:1.16}
+h1,h2,h3,h4,.brand,.stat-number,.ring-label strong{font-family:var(--display);letter-spacing:-.035em;line-height:1.16}
 h1{font-size:clamp(28px,3vw,36px)}
 h2{font-size:21px}h3{font-size:17px}
 p,small,.hint,.stat-sub,.legend,.activity-meta,.breadcrumb,.activity-info>span,.ring-label span{color:var(--muted)}
@@ -176,32 +176,29 @@ legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidd
 }
 .submit-summary{display:flex;flex-wrap:wrap;gap:8px 24px;min-width:0}
 .submit-summary div{min-width:0}
-.submit-summary dt,.saved-card dt{font-size:12px;color:var(--muted)}
+.submit-summary dt{font-size:12px;color:var(--muted)}
 .submit-summary dd{font-weight:700}
 .submit-bar .button{flex:none;min-height:44px}
-.saved-plans{container-type:inline-size}
-#history{display:grid;gap:16px;margin-top:16px}
-.saved-card{
-  display:flex;flex-direction:column;gap:16px;min-width:0;padding:16px 16px 12px;
-  background:var(--raised);border:1px solid var(--line);border-radius:10px;
-}
-.saved-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.saved-card time{display:grid;font-size:13px;font-weight:700;white-space:nowrap}
-.saved-card time span+span{color:var(--muted);font-size:12px;font-weight:400}
+#summary{min-width:0}
+#history{margin-top:16px}
+.saved-table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.saved-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.saved-table :is(th,td){text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+.saved-table thead{background:var(--raised);color:var(--muted)}
+.saved-table tbody tr:last-child > *{border-bottom:0}
+.saved-table time{display:grid;gap:2px;white-space:nowrap}
+.saved-table time span+span{color:var(--muted);font-weight:400}
+.saved-table .saved-number,.saved-table thead th:nth-child(n+3):nth-child(-n+7){text-align:right;white-space:nowrap}
+.saved-table .button{white-space:nowrap}
 .saved-badge{
-  background:color-mix(in srgb,currentColor 10%,var(--raised));border-radius:5px;
-  font-size:11px;font-weight:700;padding:4px 8px;text-align:center;
+  display:inline-block;background:color-mix(in srgb,currentColor 10%,var(--raised));
+  border-radius:5px;font-size:11px;font-weight:700;padding:4px 8px;
 }
-.saved-card-cost p{font-size:12px}
-.saved-card-cost strong{display:block;font-size:clamp(24px,3.5cqw,30px);margin:4px 0}
-.saved-card-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:4px}
-.saved-card dd{font-size:13px;font-weight:700;white-space:nowrap}
-.saved-card-footer{border-top:1px solid var(--line);padding-top:8px;margin-top:auto}
-.saved-card-footer .button{width:100%;justify-content:space-between;border-color:transparent;background:transparent;padding-inline:8px}
-.saved-card-footer .button:hover{background:var(--hover)}
-.saved-card-footer .icon{width:16px;height:16px;color:var(--teal)}
-@container (min-width:35rem){#history{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container (min-width:53rem){#history{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){
+  .saved-table :is(th,td){padding:8px}
+  .saved-table tbody th{position:sticky;left:0;background:var(--card)}
+  .saved-table thead th:first-child{position:sticky;left:0;background:var(--raised)}
+}
 .research-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .research-card{display:flex;flex-direction:column;gap:16px}
 .research-card a{margin-top:auto}

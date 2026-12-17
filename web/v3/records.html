@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 {% block scripts %}
-<script src="/v3/results.js" defer></script>
-<script src="/v3/planner.js" defer></script>
+<script src="{{ v3_asset('results.js') }}" defer></script>
+<script src="{{ v3_asset('planner.js') }}" defer></script>
 {% endblock %}
 {% block content %}
 <div class="page-heading">
