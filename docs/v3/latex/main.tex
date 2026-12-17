@@ -36,7 +36,7 @@
 Mindanao State University - Iligan Institute of Technology, Iligan City, Philippines\enspace\textbar\enspace michaelandre.novela@g.msuiit.edu.ph\par}
 \bigskip
 }]
-{\small\bfseries\textit{Abstract}---KuryenTipid allocates daily electricity-dependent activity hours under a household budget. A genetic algorithm (GA) searches activity durations, while a minimum-cost flow decoder assigns approved appliances and checks whether essentials are physically possible and affordable. Across 15 matched cases from three synthetic profiles, an added appliance approval increased attainable fulfillment in eight cases. The GA matched the exact objective in 790 of 810 runs. Replanning at two checkpoints completed 70 of 90 simulated cycles within budget. The other 20 stopped at an essential shortfall. Shared appliance capacity limited gains, and budget recovery depended on the cost of protecting essential hours.\par}
+{\small\bfseries\textit{Abstract}---KuryenTipid allocates daily electricity-dependent activity hours under a remaining household budget. A genetic algorithm (GA) searches activity durations, while minimum-cost flow assigns approved appliances and checks essential feasibility. In 15 matched cases from three synthetic household profiles, added appliance approval raised maximum attainable fulfillment in eight cases. The GA matched the exact lexicographic objective in 790/810 runs; a matched internal sampling control matched it in 810/810, with higher measured decoder work and runtime. Replanning at two checkpoints completed 70/90 simulated cycles within budget; the remaining 20 stopped at an essential shortfall. Shared appliance capacity constrained fulfillment gains. These controlled synthetic results support model feasibility and illustrate adaptive recovery, not measured household savings or general GA superiority.\par}
 
 {\small\bfseries\textit{Keywords}---genetic algorithm, household energy management, activity fulfillment, appliance substitution, budget recovery\par}
 
@@ -62,11 +62,11 @@ Studies of flexible loads schedule appliances at specific times~\cite{makroum},~
 
 \subsection{Research gap and research question}
 
-The reviewed studies leave open what fraction of its activity targets a household can meet when several activities compete for the same appliance under a remaining budget. For example, allowing a laptop to replace a television for entertainment can save energy but leave fewer laptop hours for study. We ask how approved alternatives and shared capacity affect attainable fulfillment and essential affordability, how much the GA improves on initialization and repair, and when repeated planning can protect essential hours after changes in spending or rates.
+Within the reviewed literature, we investigate the joint effect of household-approved appliance substitutions and shared device-hour limits on essential-protected activity fulfillment under a remaining budget. For example, allowing a laptop to replace a television for entertainment can save energy but leave fewer laptop hours for study. We ask how approved alternatives and shared capacity affect attainable fulfillment and essential affordability, how much the GA improves on initialization and repair, and when repeated planning can protect essential hours after changes in spending or rates.
 
 \subsection{Research objectives and contributions}
 
-The study formulates an activity allocation model with approved substitutions and shared capacities, distinguishes physical infeasibility from financial shortfall, measures GA performance against exact references and a matched internal control, and evaluates repeated replanning in simulated billing cycles.
+The study formulates an activity allocation model with approved substitutions and shared capacities, distinguishes physical infeasibility from financial shortfall, measures objective attainment and additional search contribution against exact references and a matched internal control, and evaluates repeated replanning in simulated billing cycles. The contribution is the combined model and planning procedure, not a claim that GA is necessary or universally superior.
 
 \subsection{Paper organization}
 
@@ -381,11 +381,13 @@ The KuryenTipid repository archives inputs, settings, seed-level runs, exact wit
 
 \subsection{Verification and experiment coverage}
 
-All 1,620 core final plans met essential, capacity, and budget constraints. The independent enumeration checked 310,527 candidate method matrices and agreed with all 27 exact references. The sequential archive passed verification for 270 core and nine catalog trajectories. Reuse across identical states and seeds yielded 197 distinct GA calls in that archive.
+The 15 matched cases comprise 30 model cells but only 27 distinct inputs: the three unchanged H01 cases reuse their original approvals. With 30 seeds per input per arm, there are 1,620 actual core calls (810 per arm), plus 180 reused logical run labels. Repeated seeds estimate solver variability, not additional household observations.
+
+All 1,620 actual final plans passed the archived essential, capacity, and budget checks. The independent reference audit enumerated 310,527 candidate method matrices before filtering and agreed with the 27 exact references; the raw-output verifier checked 247,914 allocations, a separate quantity. A read-only results reaggregation checks the published archive hashes, reference witnesses, scalar objectives and denominators. The sequential archive also passes the independent ledger verifier for 270 core and nine catalog trajectories. Reuse of identical states and seeds resulted in 197 distinct GA calls across those trajectories. Neither reuse nor verification creates new household observations.
 
 \subsection{Effect of approved appliance alternatives}
 
-Exact attainable HAFI rose in 8 of 15 matched cases (Fig.~\ref{fig:1}). At equal HAFI, two cases saved energy (0.045 and 0.140 kWh/day) and five tied on both objectives.
+Adding approval preserves the original feasible allocations with all other inputs fixed, so the exact optimum cannot worsen. In the archived cases, exact HAFI rose in 8 of 15 matched pairs (Fig.~\ref{fig:1}); two tied in HAFI while using less energy (0.045 and 0.140 kWh/day), and five tied in both objective components, including the three unchanged H01 controls. The two energy reductions occur at full fulfillment with loose capacity, equivalent to PHP 16.20 and 50.40 over 30 days at the assumed rate. These are modeled costs, not observed bill savings. Exact optima describe model attainability, not GA performance.
 
 \begin{figure}[htbp]
 \centering
@@ -395,33 +397,52 @@ Exact attainable HAFI rose in 8 of 15 matched cases (Fig.~\ref{fig:1}). At equal
 
 \subsection{Shared appliance capacity and the H03 example}
 
-At a PHP 1,027.98 budget, approving laptop entertainment raised HAFI from 80.36\% to 88.75\% at 11 laptop hours per day. Both plans projected PHP 1,027.80. Switching four entertainment hours from TV to laptop freed energy for two more study hours and half an hour of cooling. With five laptop hours, the gain fell to 0.36 percentage points. Study fell from five to three hours, its essential minimum, while cooling rose from five to eight hours.
+At a PHP 1,027.98 budget, approving laptop entertainment raised HAFI from 80.36\% to 88.75\% at 11 available laptop hours per day (8.39 percentage points). Both plans project PHP 1,027.80 and consume 2.855 kWh/day. Switching four entertainment hours from the 90 W TV to the 55 W laptop frees 140 Wh/day; two more study hours consume 110 Wh and half an hour of cooling consumes 30 Wh. The extended plan therefore uses the same total energy to deliver a higher HAFI.
+
+With five available laptop hours, the gain shrinks to 0.36 percentage points. As Table~\ref{tab:h03tradeoff} shows, study falls from five to three hours, its essential minimum, while cooling rises from five to eight hours. This is a trade-off among discretionary services, not an increase in every activity. A binding capacity can limit service even at the full-desired budget.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{H03 moderate budget: exact daily allocations (hours)}\label{tab:h03tradeoff}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\hline
+Activity & Original$^1$ & Extended 11 h & Extended 5 h\\
+\hline
+Cooling & 5 & 5.5 & 8\\
+Entertainment & 4 & 4 & 4\\
+Lighting & 7 & 7 & 7\\
+Study/work & 5 & 7 & 3\\
+HAFI (\%) & 80.36 & 88.75 & 80.71\\
+\hline
+\end{tabular*}
+\par\raggedright $^1$ Original approvals give the same optimum for both caps. All three plans cost PHP 1,027.80 over 30 days; all essential minima hold.
+\end{table}
 
 \subsection{Essential affordability and physical infeasibility}
 
-The 30-day essential costs were PHP 225.72, 600.12, and 847.80 for H01--H03. All core inputs could afford essentials. Removing the laptop made essential study physically infeasible in both distinct outage states, represented by 20 seed-indexed diagnostics.
+The 30-day minimum essential costs were PHP 225.72, 600.12, and 847.80 for H01--H03, unchanged by the extra entertainment approval because entertainment has zero essential demand. All 27 core inputs could afford essentials; these runs alone do not test household shortfall recovery. Removing laptop capacity made essential study physically infeasible in two distinct outage states (20 seed-indexed diagnostics). The prior allocations were unexecutable. Additional money alone cannot remedy an unavailable approved resource; the separate financial shortfall cases instead quantify the amount required while essential service remains physically possible.
 
 \subsection{GA performance and contribution}
 
 \subsubsection{Initial population results}
 
-Repair of the target vector matched the optimum in 20/27 inputs. The shared initial population contained an exact plan in 706/810 pairs.
+Repair of the target vector alone matched the exact objective in 20/27 distinct inputs. Using the identical repaired initialization for each arm produced an exact initial best in 706/810 actual seed pairs (87.16\%). Initialization improved on deterministic target repair in 165 pairs. These gains precede evolution.
 
 \subsubsection{GA improvement over initialization}
 
-Evolution raised HAFI in 93/810 runs. Of those, 84 reached the optimum.
+Evolution raised HAFI in 93/810 actual GA runs; 84 of those reached the exact objective and nine improved without reaching it. Among the 104 runs with initially suboptimal fitness, 11 ended unchanged. None improved energy alone at equal HAFI. Thus evolution added value on some starting populations, but most runs had an exact plan before evolution.
 
 \subsubsection{Exact-reference attainment}
 
-The final GA matched both objective components in 790/810 runs (97.53\%, Fig.~\ref{fig:2}).
+The final GA matched both objective components in 790/810 actual runs (97.53\%, Fig.~\ref{fig:2}). This is exact attainment on the selected synthetic cases, not a probability of success in a new household; the exact reference is a correctness reference rather than a deployed optimizer.
 
 \subsubsection{Matched internal-control results}
 
-The control matched the exact objective in 810/810 runs. Final fitness tied in 790 pairs and favored the control in 20.
+The matched internal sampling control matched the exact objective in 810/810 actual runs. Final fitness tied in 790 actual seed pairs, favored the control in 20, and favored GA in none. Both arms use the same essential precheck, initialization, decoder, repair and proposal budget. Their difference isolates the contribution of the evolutionary proposal operators in this implementation, not the contribution of repair alone. There is no V3 repair-versus-no-repair experiment here and no evidence that GA dominates other optimization methods.
 
 \subsubsection{GA misses and their gaps}
 
-All 20 misses occurred in moderate-budget H03 with extended approvals and the five-hour laptop cap. Twelve missed by 0.1786 percentage points of HAFI and eight by 0.3571, at the same energy as the reference.
+All 20 misses occurred in moderate-budget H03 with extended approvals and the five-hour laptop cap. Twelve missed by 0.1786 percentage points of HAFI and eight by 0.3571, at the same 2.855 kWh/day as the reference. The ten exact runs allocated eight cooling and three study hours; the other runs kept more study and less cooling. All still satisfied the essential bounds and budget. The experiment does not establish why search missed the optimum.
 
 \begin{figure}[htbp]
 \centering
@@ -431,61 +452,80 @@ All 20 misses occurred in moderate-budget H03 with extended approvals and the fi
 
 \subsection{Search work and runtime}
 
-Each arm made 4,800 new proposals. The GA averaged 297.0 decoder calls, 1,351.6 repair deletions, and 0.232 s. The control averaged 3,212.8 calls, 16,506.9 deletions, and 1.049 s. These timings describe the recorded setup.
+Each full run made 4,800 new proposals, excluding the 50 initial candidates. On actual runs only, GA averaged 297.0 decoder calls, 1,351.6 repair deletions, and 0.232 s; the control averaged 3,212.8 calls, 16,506.9 deletions, and 1.049 s (Table~\ref{tab:searchwork}). The measured mean control time was about 4.5 times the GA mean on this setup. Neither arm exceeded the declared five-second engineering target.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Final attainment and mean work per actual core run}\label{tab:searchwork}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\hline
+Metric & GA & Sampling control\\
+\hline
+Exact objective matches & 790/810 & 810/810\\
+Post-initial proposals & 4,800 & 4,800\\
+Decoder calls & 297.0 & 3,212.8\\
+Repair deletions & 1,351.6 & 16,506.9\\
+Mean elapsed (s) & 0.232 & 1.049\\
+Median elapsed (s) & 0.224 & 0.946\\
+\hline
+\end{tabular*}
+\end{table}
+
+Timing includes input validation and the complete planner, excluding file reading, metrics, provenance and export; the archived setup used Python 3.12.16 on an AMD EPYC host with one concurrent worker. Equal numbers of proposals do not imply equal work: the proposals can need different amounts of repair, decoding and cache reuse. This is a case-specific quality--work trade-off.
 
 \subsection{Sequential replanning results}
 
 \subsubsection{Static continuation}
 
-Of 90 traces, static completed 40. Ten finished over budget.
+Of 90 static trajectories, 30 completed within budget (33.33\%), ten completed over budget, and 50 stopped at an essential shortfall.
 
 \subsubsection{One update after day 10}
 
-One update completed 70 of 90. Ten finished over budget.
+With one update, 60 of 90 trajectories completed within budget (66.67\%), ten completed over budget, and 20 stopped at a shortfall.
 
 \subsubsection{Repeated updates after days 10 and 20}
 
-Repeated updates completed 70 of 90. All completed cycles stayed within budget.
+Repeated updates completed 70 of 90 trajectories within budget (77.78\%); none completed over budget and 20 stopped at a shortfall. The 100\% budget compliance rate applies only to its 70 completed cycles, not all 90 planned cycles.
 
 \subsubsection{Cycle completion, budget breaches, and essential shortfalls}
 
-Table~\ref{tab:cycles} and Fig.~\ref{fig:3} report all policy outcomes. Essential shortfalls stopped 50 static, 20 one-update, and 20 repeated-update traces.
+Table~\ref{tab:cycles} and Fig.~\ref{fig:3} use three mutually exclusive outcomes for each policy's 90 trajectories. Repeated planning yielded 40 more within-budget completions than static continuation and ten more than one update. Essential costs can still exceed remaining funds. Stopped traces are not budget-compliant completions; their partial expense and observed HAFI are not full-cycle outcomes.
 
 \begin{table}[htbp]
 \centering\footnotesize
-\caption{Sequential outcomes by policy}\label{tab:cycles}
+\caption{Mutually exclusive sequential outcomes, out of 90 per policy}\label{tab:cycles}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
 \hline
-Policy & Completed & Stopped & Over budget$^1$\\
+Policy & Within$^1$ & Over$^1$ & Stopped$^2$\\
 \hline
-Static & 40 & 50 & 10\\
-One update & 70 & 20 & 10\\
-Repeated & 70 & 20 & 0\\
+Static & 30 & 10 & 50\\
+One update & 60 & 10 & 20\\
+Repeated & 70 & 0 & 20\\
 \hline
 \end{tabular*}
-\par\raggedright $^1$ Among completed cycles. Stopped traces reached an essential shortfall.
+\par\raggedright $^1$ Completed 30 days, either within or over budget. $^2$ Stopped at an essential shortfall; not a completed cycle.
 \end{table}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/ktfig3.png}
-\caption{Simulated 30-day outcomes per 90 trajectories. Completed cycles include both budget categories. Essential shortfalls stopped the remaining trajectories.}\label{fig:3}
+\caption{Simulated outcomes for 90 trajectories per policy. Segments show completed within budget, completed over budget, or stopped at an essential shortfall; each trajectory contributes to exactly one segment.}\label{fig:3}
 \end{figure}
 
 \subsection{Checkpoint recovery and plan changes}
 
-At day 10, replanning restored projected affordability in all 30 rate cases and 30 expense cases. At day 20, a second expense left H02 and H03 short by PHP 8.30 and PHP 15.62. All ten H01 expense cases recovered with the second update. When the base rate returned, the H02 update raised remaining-plan HAFI by 34.38 percentage points and projected cost by PHP 41.40 relative to continuation, within budget. Its normalized activity and method changes were 34.38\% and 25.00\%.
+At day 10, the first replanning response shared by the two adaptive policies restored projected affordability in all 30 rate-shock and 30 expense-shock cases; it is counted once per matched state, not twice. At day 20, a second expense left H02 and H03 short by PHP 8.30 and PHP 15.62 respectively; all ten H01 expense cases recovered. When the base rate returned, the H02 update increased remaining-plan HAFI by 34.38 percentage points and projected cycle cost by PHP 41.40 relative to continuing the day-10 plan, within budget. Its normalized activity and method changes were 34.38\% and 25.00\%. Replanning can increase energy to restore fulfillment. Comparisons hold checkpoint ledger and rate fixed, without future-rate knowledge.
 
 \subsection{Supplementary catalog example}
 
-On the two-expense path, the repeated policy removed half an hour of optional AC use in the final interval and preserved four essential cooling hours. Its simulated expense was PHP 630.20, compared with PHP 658.10 for each other policy.
+On the two-expense path, the repeated policy removed half an hour of optional AC use in the final interval and preserved four essential cooling hours. Its simulated expense was PHP 630.20 within the PHP 650 budget, compared with PHP 658.10 for each other policy. This is one seed per path and policy; catalog ratings do not establish daily average draw or field effectiveness.
 
 \subsection{Time interval sensitivity}
 
-The 15-minute plans added 15 daily entertainment minutes in all three tight cases. Other activity durations were unchanged. HAFI rose by 2.78, 2.08, and 1.56 percentage points for H01, H02, and H03, respectively. Projected 30-day spending rose by PHP 6.30, 4.95, and 8.10 and stayed within budget. Exact HAFI and spending tied in the other five cases. The GA matched the exact objective in 73 of 80 runs at 30 minutes and 70 of 80 at 15 minutes. All three misses added by the finer grid occurred in the H03 moderate case with binding laptop capacity. This comparison covers the selected synthetic cases, and the GA comparison reflects both the finer grid and shorter mutation moves in minutes.
+The 15-minute plans added 15 daily entertainment minutes in all three tight cases. Other activity durations were unchanged. HAFI rose by 2.78, 2.08, and 1.56 percentage points for H01, H02, and H03, respectively. Projected 30-day spending rose by PHP 6.30, 4.95, and 8.10 and stayed within budget. Exact HAFI and spending tied in the other five cases. The GA matched the exact objective in 73 of 80 runs at 30 minutes and 70 of 80 at 15 minutes. All seven 30-minute misses and all ten 15-minute misses occurred in moderate H03 with binding laptop capacity. The finer grid expands the attainable set, but it also changes the number of possible activity vectors and halves the mutation distance in minutes. These runs do not isolate the effect of resolution on stochastic search or guarantee that refining a grid improves GA attainment.
 
 \subsection{Budget sensitivity}
-Across the 33 supplementary inputs, all 90 calls at $\alpha=-0.10$ returned essential shortfalls of PHP 15.41, 24.05, and 32.76 for H01--H03, respectively, before evolution. The remaining 900 GA runs were feasible and matched both components of the independent exact reference. At $\alpha=0$, HAFI equaled the essential floor (36.67\%, 40.00\%, and 37.50\%). Exact HAFI was nondecreasing across the tested allowances (Fig.~\ref{fig:budget}). All profiles attained full fulfillment at $\alpha=1.00$; H03 already reached it at the sampled level $0.85$ because the extended approval permits lower-energy entertainment. The original budget points agreed with the core exact references for the same configurations. These results show feasibility and objective attainment across a broader range of financial conditions, without establishing the empirical prevalence of any budget factor. The sweep retains loose laptop capacity, so its GA results do not replace the binding-capacity misses in the core study.
+Across the 33 supplementary inputs, all 90 calls at $\alpha=-0.10$ returned essential shortfalls of PHP 15.41, 24.05, and 32.76 for H01--H03, respectively, before evolution. The remaining 900 GA runs were feasible and matched both components of the independent exact reference. At $\alpha=0$, HAFI equaled the essential floor (36.67\%, 40.00\%, and 37.50\%). Exact HAFI was nondecreasing across the tested allowances (Fig.~\ref{fig:budget}). All profiles attained full fulfillment at $\alpha=1.00$; H03 first reached it at the sampled level $0.85$ because the extended approval permits lower-energy entertainment. These are sampled levels, not exact budget thresholds. The original budget points agreed with the core exact references for the same configurations. These results show feasibility and objective attainment across a broader range of financial conditions, without establishing the empirical prevalence of any budget factor. The sweep retains loose laptop capacity, so its GA results do not replace the binding-capacity misses in the core study.
 
 \begin{figure}[htbp]
 \centering
@@ -495,21 +535,27 @@ Across the 33 supplementary inputs, all 90 calls at $\alpha=-0.10$ returned esse
 
 \subsection{Discussion of findings and limitations}
 
-The matched cases show how substitution can improve attainable fulfillment and how shared capacity constrains that improvement. Repair and initialization already found many exact plans. Evolution improved some starting plans, and the control reached exact objectives more often at higher measured work. Replanning can restore affordability or activity hours while essentials remain affordable. Evidence comes from three synthetic profiles and declared loads, approvals, and financial paths. HAFI represents duration fulfillment. Research on Philippine cooling illustrates why comfort also depends on the method and building conditions~\cite{gonzaga}. The model allocates aggregate daily hours. Clock-time feasibility and measured bill effects require household data.
+\textit{Model contribution.} Matched exact comparisons separate approval and capacity effects from GA performance. Essential feasibility and sequential ledgers explain limits on recovery. This controlled proof of concept does not establish novelty of the feature combination or empirical budget-factor prevalence.
+
+\textit{Search contribution.} Evolution improves some initial plans and uses less measured work than the matched control, which attains more exact objectives. The comparison does not isolate repair or establish GA necessity.
+
+\textit{Service and external validity.} HAFI gives shorter targets greater marginal credit per interval. Essential minima are protected, but optional service can fall for an activity even as mean HAFI rises (binding H03). This is neither a fairness nor a welfare index. Approval assumes acceptability, not equivalent measured service quality. Research on Philippine cooling illustrates why comfort also depends on the method and building conditions~\cite{gonzaga}. The three synthetic profiles, power and availability assumptions, fixed loads, uniform effective rates and simulated financial paths do not represent a field sample. Clock-time feasibility, metered consumption, actual tariffs, appliance acceptance and measured service quality need household data.
+
+\textit{Reproducibility.} Repository inputs, reference witnesses, raw records and verifiers are mapped in the results-interpretation report. The historical sequential archive records publication commits and hashes but not its execution revision or environment. Archive checks establish internal consistency, not empirical validity.
 
 \section{CONCLUSION}
 
 \subsection{Answers to the research question}
 
-Additional appliance approvals can improve activity fulfillment within budget, subject to shared device capacity. The essential check identifies whether available devices or remaining funds prevent essential service.
+Approved alternatives can increase attainable fulfillment or reduce energy at equal fulfillment, subject to shared capacity. The essential precheck distinguishes physical failure from financial shortfall.
 
 \subsection{Main findings from the appliance, GA, and replanning experiments}
 
-Substitution raised attainable HAFI in eight matched cases. The GA reached the exact objective in 790 of 810 runs. Repeated replanning kept all 70 completed core cycles within budget, and the remaining 20 stopped at an essential shortfall.
+Substitution raised exact attainable HAFI in eight of 15 matched cases, with two further cases reducing energy at equal HAFI. The GA reached the exact lexicographic objective in 790/810 actual runs, compared with 810/810 for the matched internal control, using less measured work in this experiment. Repeated replanning completed 70/90 simulated cycles within budget; 20 stopped at an essential shortfall. These outcomes support the modeled approach and identify where it fails, but do not prove GA superiority or unconditional budget recovery.
 
 \subsection{Study limitations and future research}
 
-The simulated scenarios use assumed appliance power and preferences. Future work can collect household usage and bill records, test time-of-day feasibility, and measure comfort and service quality.
+GA duration search has no global guarantee; synthetic profiles are not metered observations. Future work should collect household use, tariff, preference and bill data, test clock-time feasibility and measure comfort. A separate repair-ablation study is needed to isolate repair's contribution.
 \begingroup
 \footnotesize
 \AddToHook{env/thebibliography/begin}{\interlinepenalty=10000}

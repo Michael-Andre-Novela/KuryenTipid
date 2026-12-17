@@ -1,0 +1,390 @@
+{
+  "budget_sensitivity": {
+    "calls": 990,
+    "counts": {
+      "ESSENTIAL_SHORTFALL": 90,
+      "FEASIBLE": 900
+    },
+    "essential_floor": {
+      "H01": "11/30",
+      "H02": "2/5",
+      "H03": "3/8"
+    },
+    "feasible_exact_matches": 900,
+    "file_sha256": {
+      "cases.json": "dee12ad0405653030749feb925a029a5496931c0621c012e92b9a14a3d0b635d",
+      "provenance.json": "09011b1ac52ac349606371d4e7bc98d41933a4e6b9ac41487d6ebb600cc2da4f",
+      "runs.jsonl": "78fcab3f3d3dafcbaebbd8ca955d503c7856fb5340e42820852ba8c4b64fc52d",
+      "summary.json": "b9a3718ea27b85b86472d0c48406539d400e059738e8645b3c25327e1d5c848f"
+    },
+    "first_sampled_full_fulfillment_factor": {
+      "H01": "1.00",
+      "H02": "1.00",
+      "H03": "0.85"
+    },
+    "inputs": 33,
+    "shortfalls_php": {
+      "H01": "1541/100",
+      "H02": "481/20",
+      "H03": "819/25"
+    }
+  },
+  "core": {
+    "actual_runs": 1620,
+    "archived_allocation_checks": 247914,
+    "archived_method_matrix_count": 310527,
+    "essential_projected_cost_by_profile": {
+      "H01": "5643/25",
+      "H02": "15003/25",
+      "H03": "4239/5"
+    },
+    "ga_energy_only_improved": 0,
+    "ga_hafi_improved": 93,
+    "ga_improved": 93,
+    "ga_improved_to_exact": 84,
+    "ga_initially_suboptimal_unchanged": 11,
+    "ga_misses": [
+      {
+        "energy_gap_kwh": "0",
+        "hafi_gap_pp": "5/14",
+        "scenario": "h03-moderate-binding-extended",
+        "seeds": 8
+      },
+      {
+        "energy_gap_kwh": "0",
+        "hafi_gap_pp": "5/28",
+        "scenario": "h03-moderate-binding-extended",
+        "seeds": 12
+      }
+    ],
+    "h03_moderate_witnesses": {
+      "h03-moderate-binding-extended": {
+        "cost": "5139/5",
+        "energy": "571/200",
+        "hafi": "113/140",
+        "hours": {
+          "cooling": "8",
+          "entertainment": "4",
+          "lighting": "7",
+          "study_work": "3"
+        }
+      },
+      "h03-moderate-binding-restricted": {
+        "cost": "5139/5",
+        "energy": "571/200",
+        "hafi": "45/56",
+        "hours": {
+          "cooling": "5",
+          "entertainment": "4",
+          "lighting": "7",
+          "study_work": "5"
+        }
+      },
+      "h03-moderate-loose-extended": {
+        "cost": "5139/5",
+        "energy": "571/200",
+        "hafi": "71/80",
+        "hours": {
+          "cooling": "11/2",
+          "entertainment": "4",
+          "lighting": "7",
+          "study_work": "7"
+        }
+      },
+      "h03-moderate-loose-restricted": {
+        "cost": "5139/5",
+        "energy": "571/200",
+        "hafi": "45/56",
+        "hours": {
+          "cooling": "5",
+          "entertainment": "4",
+          "lighting": "7",
+          "study_work": "5"
+        }
+      }
+    },
+    "initial_exact_pairs": 706,
+    "initial_improved_repair_pairs": 165,
+    "logical_cases": 15,
+    "logical_pairs": 900,
+    "logical_runs": 1800,
+    "manifest_files_verified": 38,
+    "matches": {
+      "ga": 790,
+      "random": 810
+    },
+    "model_effect_rows": [
+      {
+        "case": "h01-full_desired-none",
+        "equal_hafi_energy_saving_kwh": "0",
+        "hafi_gain_pp": "0"
+      },
+      {
+        "case": "h01-moderate-none",
+        "equal_hafi_energy_saving_kwh": "0",
+        "hafi_gain_pp": "0"
+      },
+      {
+        "case": "h01-tight-none",
+        "equal_hafi_energy_saving_kwh": "0",
+        "hafi_gain_pp": "0"
+      },
+      {
+        "case": "h02-full_desired-binding",
+        "equal_hafi_energy_saving_kwh": "0",
+        "hafi_gain_pp": "0"
+      },
+      {
+        "case": "h02-full_desired-loose",
+        "equal_hafi_energy_saving_kwh": "9/200",
+        "hafi_gain_pp": "0"
+      },
+      {
+        "case": "h02-moderate-binding",
+        "equal_hafi_energy_saving_kwh": null,
+        "hafi_gain_pp": "25/16"
+      },
+      {
+        "case": "h02-moderate-loose",
+        "equal_hafi_energy_saving_kwh": null,
+        "hafi_gain_pp": "25/16"
+      },
+      {
+        "case": "h02-tight-binding",
+        "equal_hafi_energy_saving_kwh": null,
+        "hafi_gain_pp": "5/2"
+      },
+      {
+        "case": "h02-tight-loose",
+        "equal_hafi_energy_saving_kwh": null,
+        "hafi_gain_pp": "5/2"
+      },
+      {
+        "case": "h03-full_desired-binding",
+        "equal_hafi_energy_saving_kwh": "0",
+        "hafi_gain_pp": "0"
+      },
+      {
+        "case": "h03-full_desired-loose",
+        "equal_hafi_energy_saving_kwh": "7/50",
+        "hafi_gain_pp": "0"
+      },
+      {
+        "case": "h03-moderate-binding",
+        "equal_hafi_energy_saving_kwh": null,
+        "hafi_gain_pp": "5/14"
+      },
+      {
+        "case": "h03-moderate-loose",
+        "equal_hafi_energy_saving_kwh": null,
+        "hafi_gain_pp": "235/28"
+      },
+      {
+        "case": "h03-tight-binding",
+        "equal_hafi_energy_saving_kwh": null,
+        "hafi_gain_pp": "225/56"
+      },
+      {
+        "case": "h03-tight-loose",
+        "equal_hafi_energy_saving_kwh": null,
+        "hafi_gain_pp": "75/14"
+      }
+    ],
+    "model_effects": {
+      "energy_saving_equal_hafi": 2,
+      "hafi_gain": 8,
+      "tie": 5
+    },
+    "pair_outcomes": {
+      "control_win": 20,
+      "tie": 790
+    },
+    "reference_witnesses_checked": 27,
+    "repair_only_exact_scenarios": 20,
+    "reused_labels": 180,
+    "unique_scenarios": 27,
+    "work_actual_only": {
+      "ga": {
+        "max_seconds": 0.664784861,
+        "mean_decoder_calls": 296.976543,
+        "mean_repair_deletions": 1351.638272,
+        "mean_seconds": 0.232321592,
+        "median_seconds": 0.224297482,
+        "target_misses": 0
+      },
+      "random": {
+        "max_seconds": 2.44337311,
+        "mean_decoder_calls": 3212.844444,
+        "mean_repair_deletions": 16506.882716,
+        "mean_seconds": 1.048697714,
+        "median_seconds": 0.946133586,
+        "target_misses": 0
+      }
+    }
+  },
+  "interval": {
+    "cases": 8,
+    "comparisons": [
+      {
+        "case": "h01-moderate-none",
+        "cost_delta_php": "0",
+        "hafi_gain_pp": "0",
+        "hour_changes": {},
+        "matches_15": 10,
+        "matches_30": 10
+      },
+      {
+        "case": "h01-tight-none",
+        "cost_delta_php": "63/10",
+        "hafi_gain_pp": "25/9",
+        "hour_changes": {
+          "entertainment": "1/4"
+        },
+        "matches_15": 10,
+        "matches_30": 10
+      },
+      {
+        "case": "h02-moderate-binding-extended",
+        "cost_delta_php": "0",
+        "hafi_gain_pp": "0",
+        "hour_changes": {},
+        "matches_15": 10,
+        "matches_30": 10
+      },
+      {
+        "case": "h02-tight-binding-extended",
+        "cost_delta_php": "99/20",
+        "hafi_gain_pp": "25/12",
+        "hour_changes": {
+          "entertainment": "1/4"
+        },
+        "matches_15": 10,
+        "matches_30": 10
+      },
+      {
+        "case": "h03-full_desired-loose-extended",
+        "cost_delta_php": "0",
+        "hafi_gain_pp": "0",
+        "hour_changes": {},
+        "matches_15": 10,
+        "matches_30": 10
+      },
+      {
+        "case": "h03-moderate-binding-extended",
+        "cost_delta_php": "0",
+        "hafi_gain_pp": "0",
+        "hour_changes": {},
+        "matches_15": 0,
+        "matches_30": 3
+      },
+      {
+        "case": "h03-moderate-loose-extended",
+        "cost_delta_php": "0",
+        "hafi_gain_pp": "0",
+        "hour_changes": {},
+        "matches_15": 10,
+        "matches_30": 10
+      },
+      {
+        "case": "h03-tight-binding-extended",
+        "cost_delta_php": "81/10",
+        "hafi_gain_pp": "25/16",
+        "hour_changes": {
+          "entertainment": "1/4"
+        },
+        "matches_15": 10,
+        "matches_30": 10
+      }
+    ],
+    "exact_matches_by_grid": {
+      "15": 70,
+      "30": 73
+    },
+    "ga_calls": 160
+  },
+  "scope": "Archived scalar reaggregation, reference and sweep witnesses, sequential ledger arithmetic and published hashes; no fresh search or exhaustive reference rerun.",
+  "sequential": {
+    "catalog": {
+      "control/once": {
+        "category": "complete_within_budget",
+        "cost": "6489/10"
+      },
+      "control/repeated": {
+        "category": "complete_within_budget",
+        "cost": "6489/10"
+      },
+      "control/static": {
+        "category": "complete_within_budget",
+        "cost": "5931/10"
+      },
+      "expense/once": {
+        "category": "complete_over_budget",
+        "cost": "6581/10"
+      },
+      "expense/repeated": {
+        "category": "complete_within_budget",
+        "cost": "3151/5"
+      },
+      "expense/static": {
+        "category": "complete_over_budget",
+        "cost": "6581/10"
+      },
+      "rate/once": {
+        "category": "complete_within_budget",
+        "cost": "28563/50"
+      },
+      "rate/repeated": {
+        "category": "complete_within_budget",
+        "cost": "31353/50"
+      },
+      "rate/static": {
+        "category": "complete_within_budget",
+        "cost": "15816/25"
+      }
+    },
+    "catalog_trajectories": 9,
+    "core_trajectories": 270,
+    "day20_repeated_expense_shortfalls": {
+      "H02": [
+        "83/10"
+      ],
+      "H03": [
+        "781/50"
+      ]
+    },
+    "distinct_outage_states": 2,
+    "h02_day20_rate_example": {
+      "activity_change_percent": "275/8",
+      "cost_delta_php": "207/5",
+      "hafi_gain_pp": "275/8",
+      "method_change_percent": "25"
+    },
+    "historical_execution_revision_recorded": false,
+    "optimizer_calls": 197,
+    "outage_records": 20,
+    "policies": {
+      "once": {
+        "complete_over_budget": 10,
+        "complete_within_budget": 60,
+        "stopped_shortfall": 20
+      },
+      "repeated": {
+        "complete_over_budget": 0,
+        "complete_within_budget": 70,
+        "stopped_shortfall": 20
+      },
+      "static": {
+        "complete_over_budget": 10,
+        "complete_within_budget": 30,
+        "stopped_shortfall": 50
+      }
+    },
+    "repeated_immediate_recoveries": {
+      "day10_expense": 30,
+      "day10_rate": 30,
+      "day20_expense": 10
+    },
+    "trajectories": 279
+  },
+  "status": "PASS"
+}
