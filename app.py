@@ -29,7 +29,10 @@ from kuryentipid_v3.search_cli import _summary as v3_summary
 ROOT = Path(__file__).resolve().parent
 WEB_ROOT = ROOT / "web"
 MAX_REQUEST_BYTES = 64 * 1024
-STATIC_ASSETS = frozenset({"index.html", "styles.css", "app.js", "api.js", "demo-data.js", "theme.js"})
+STATIC_ASSETS = frozenset({"index.html", "styles.css", "app.js", "api.js", "demo-data.js", "theme.js",
+                           "v3/ui.css", "v3/shell.js",
+                           "v3/fonts/inter-400.woff", "v3/fonts/inter-700.woff",
+                           "v3/fonts/space-grotesk-400.woff", "v3/fonts/space-grotesk-700.woff"})
 
 
 class ApiProblem(Exception):

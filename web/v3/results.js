@@ -116,9 +116,17 @@
           allocations.set(method.appliance_id, 0);
         }
       }
-      const entries = Array.from(allocations, ([id, hours]) => [
-        applianceLabel(id, input), hours > 0 ? `${hours} h/day` : "No hours allocated",
-      ]);
+      const entries = Array.from(allocations, ([id, hours]) => {
+        const label = applianceLabel(id, input);
+        if (!hours) return [label, "No hours allocated"];
+        const used = summary.positive_method_allocations.filter(m =>
+          m.activity_id === activity.activity_id && m.appliance_id === id);
+        const powers = used.map(m => input.methods.find(x => x.method_id === m.method_id)?.average_watts);
+        if (powers.some(w => w == null)) return [label, hours + " h/day"];
+        const energy = used.reduce((sum, m, i) => sum + m.hours_day * powers[i] / 1000, 0);
+        return [label, hours + " h/day · " + [...new Set(powers)].join(" / ") + " W · " +
+          dailyEnergy(energy) + " · " + money(energy * input.rate_php_per_kwh) + "/day"];
+      });
       const details = category(name(activity.activity_id), `${Number(activity.hours_day)} h/day`, entries, "No approved appliances.");
       if (showProgress) {
         const goal = input.activities.find(item => item.activity_id === activity.activity_id);
@@ -139,11 +147,11 @@
     const activities = Math.max(0, projected - spent - fixed - committed);
     const unspent = Math.max(0, budget - projected);
     const segments = [
-      ["Fixed load", fixed, "var(--green)"],
-      ["Activities", activities, "#a4c96c"],
-      ...(committed > 0 ? [["Committed use", committed, "#547bb1"]] : []),
-      ...(spent > 0 ? [["Already spent", spent, "#c79053"]] : []),
-      ["Unspent", unspent, "var(--track)"],
+      ["Fixed load", fixed, "var(--volt)"],
+      ["Activities", activities, "var(--teal)"],
+      ...(committed > 0 ? [["Committed use", committed, "var(--blue)"]] : []),
+      ...(spent > 0 ? [["Already spent", spent, "var(--amber)"]] : []),
+      ["Unspent", unspent, "var(--neutral)"],
     ];
     const section = node("section", null, "panel budget-panel");
     const heading = node("div", null, "panel-heading");
@@ -174,6 +182,7 @@
         caption.append(swatch);
       }
       caption.append(label);
+      row.title = label + " · " + money(amount);
       row.append(caption, node("strong", money(amount)));
       return row;
     }
@@ -191,23 +200,39 @@
     return section;
   }
 
-  function renderOverview(dashboard, record) {
+  function metrics(record) {
     const {input, output: {summary}} = record;
     const stats = node("div", null, "stats-grid");
     for (const [label, value, sub, image] of [
       ["Projected cycle cost", money(summary.projected_cost_php),
         "of " + money(input.budget_php) + " budget · " + input.remaining_days + " days", "wallet"],
-      ["Activity fulfillment", (100 * summary.hafi).toFixed(2) + "% HAFI",
-        "Essentials-only baseline: " + (100 * summary.hafi_floor).toFixed(2) + "%", "chart"],
-      ["Required minimums", "All met",
-        input.activities.filter(activity => Number(activity.essential_hours) > 0).length + " activities with required hours protected", "shield"],
+      ["Activity fulfillment", (100 * summary.hafi).toFixed(2) + "%",
+        "HAFI · Essential baseline " + (100 * summary.hafi_floor).toFixed(2) + "%", "chart"],
+      ["Budget left", money(input.budget_php - summary.projected_cost_php), "After planned use", "wallet"],
+      ["Daily energy", Number(summary.total_energy_kwh_day) + " kWh", money(input.rate_php_per_kwh) + "/kWh", "bolt"],
+      ["Essentials", "All met",
+        input.activities.filter(activity => Number(activity.essential_hours) > 0).length + " protected activities", "shield"],
     ]) {
       const card = node("section", null, "stat-card");
       const heading = node("div", label, "stat-heading");
       heading.append(icon(image));
       card.append(heading, node("p", value, "stat-number"), node("p", sub, "stat-sub"));
+      if (stats.childElementCount < 2) {
+        const track = node("div", null, "meter");
+        const fill = node("i");
+        const ratio = stats.childElementCount ? summary.hafi :
+          (Number(input.budget_php) ? summary.projected_cost_php / input.budget_php : 0);
+        fill.style.width = Math.min(100, ratio * 100) + "%";
+        track.append(fill);
+        card.append(track);
+      }
       stats.append(card);
     }
+    return stats;
+  }
+
+  function renderOverview(dashboard, record) {
+    const stats = metrics(record);
     const grid = node("div", null, "overview-grid");
     const activityPanel = node("section", null, "panel");
     const heading = node("div", null, "panel-heading");
@@ -241,22 +266,17 @@
     const {input, output} = record;
     const {summary} = output;
     if (output.status === "FEASIBLE") {
-      const cost = money(summary.projected_cost_php);
-      const grid = node("div", null, "stats-grid");
-      for (const [label, value] of [
-        ["Projected cost", cost],
-        ["Activity fulfillment", (100 * summary.hafi).toFixed(2) + "%"],
-        ["Daily energy", dailyEnergy(summary.total_energy_kwh_day)],
-      ]) {
-        const card = node("div", null, "stat-card");
-        card.append(node("div", label, "stat-heading"), node("strong", value, "stat-number"));
-        grid.append(card);
-      }
-      section.append(grid);
+      section.append(metrics(record));
       section.append(node("p", "Budget " + money(input.budget_php) + " · Spent " + money(input.incurred_php)
         + " · " + input.remaining_days + " days left at " + input.rate_php_per_kwh + " ₱/kWh"
         + " · " + (input.interval_minutes ?? 30) + "-minute intervals"));
-      appendActivities(section, record);
+      const grid = node("div", null, "overview-grid");
+      const allocation = node("div", null, "panel");
+      allocation.append(node("h2", "Daily allocation"));
+      appendActivities(allocation, record, true);
+      grid.append(allocation, budgetPanel(record));
+      section.append(grid);
+      return;
     } else {
       const messages = {
         ESSENTIAL_SHORTFALL: "The remaining budget cannot cover essential activities.",
@@ -265,7 +285,7 @@
         COMPLETED_CYCLE: "This billing cycle is complete.",
         BASELINE_ONLY_FEASIBLE: "Fixed and committed electricity use fits within the budget.",
       };
-      section.append(node("p", messages[output.status] || name(output.status)));
+      section.append(node("p", messages[output.status] || name(output.status), "notice " + output.status));
       if (Number(summary.shortfall_php) > 0) section.append(node("strong", `Additional funds needed: ${money(summary.shortfall_php)}`));
       if (summary.completed_cost_php != null) section.append(node("p", `Final cost ${money(summary.completed_cost_php)}`));
     }

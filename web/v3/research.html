@@ -3,19 +3,28 @@
 <div class="page-heading"><h1>{{ title }}</h1></div>
 <div class="research-grid">
   <section class="research-card">
-    <h2>What the planner optimizes</h2>
+    <h2>Activity fulfillment</h2>
+    <code>HAFI = (1/n) Σ (Aᵢ / Tᵢ)</code><p>Each activity contributes equally. Aᵢ is allocated time and Tᵢ is desired time.</p>
     <p>The genetic algorithm looks for the highest Household Activity Fulfillment Index (HAFI) within the budget and essential activity limits. For equal HAFI, it prefers the plan with lower daily energy use.</p>
     <a class="text-link" href="{{ source }}/MODEL.md">Read the mathematical model</a>
   </section>
   <section class="research-card">
     <h2>Appliance choices</h2>
+    <code>E = E₀ + Σᵢ Σⱼ Pᵢⱼ xᵢⱼ / 1000</code><p>Daily energy includes baseline use and the energy of each assigned appliance. Minimum-cost flow assigns the approved choices.</p>
     <p>An activity can use several approved appliances. The planner assigns daily hours and checks that activities sharing an appliance fit within its available time.</p>
     <a class="text-link" href="{{ source }}/STEP3_RESULTS.md">Read the household results</a>
   </section>
   <section class="research-card">
     <h2>Budget recovery</h2>
+    <code>Cₐ + D × R × E ≤ B</code><p>Spending to date plus the projected cost of the remaining days must fit the cycle budget.</p>
     <p>Replanning uses actual spending so far, the remaining days, and the rate for those days. The experiments use synthetic inputs and report modeled costs.</p>
     <a class="text-link" href="{{ source }}/STEP4_RESULTS.md">Read the recovery results</a>
   </section>
 </div>
+<section class="panel">
+  <h2>Research documentation</h2>
+  {% for file, label in [('GA_AND_REPAIR','Selection, crossover, mutation and repair'), ('EXPERIMENTAL_PROTOCOL','Scenarios and evaluation metrics'), ('INTERVAL_SENSITIVITY','Planning intervals'), ('SCOPE','Scope and limitations')] %}
+  <a class="resource" href="{{ source }}/{{ file }}.md">{{ label }} <span>↗</span></a>
+  {% endfor %}
+</section>
 {% endblock %}

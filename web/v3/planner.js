@@ -12,6 +12,8 @@ let records = [];
 let previous = null;
 let busy = false;
 
+let activeStep = 0;
+const references = new WeakMap();
 const defaultInterval = 30;
 const durationFields = new Set(["essential_hours", "desired_hours", "available_hours_per_unit",
   "reserved_device_hours", "max_hours_day"]);
@@ -25,10 +27,10 @@ const budgetFields = [
   ["committed_energy_kwh_day", "Other committed consumption (kWh/day)"],
 ];
 const sections = [
-  ["activities", "Activities", [
+  ["activities", "Household activities", [
     ["activity_id", "Activity ID"], ["essential_hours", "Essential hours/day"], ["desired_hours", "Desired hours/day"],
   ], () => ({activity_id: "", essential_hours: "0", desired_hours: "1"})],
-  ["appliances", "Appliances", [
+  ["appliances", "Appliance inventory", [
     ["appliance_id", "Appliance ID"], ["quantity", "Quantity"], ["available_hours_per_unit", "Available hours/day per unit"],
     ["reserved_device_hours", "Already reserved hours/day"],
   ], () => ({appliance_id: "", quantity: 1, available_hours_per_unit: "4", reserved_device_hours: "0"})],
@@ -87,12 +89,14 @@ function field(record, key, label) {
     const select = node("select");
     select.required = true;
     select.dataset.reference = key;
+    references.set(select, record);
     populateChoices(select, record[key]);
     select.onchange = () => { record[key] = select.value; };
     wrapper.append(select);
     return wrapper;
   }
   const input = node("input");
+  input.dataset.key = key;
   const value = record[key];
   if (typeof value === "boolean") {
     input.type = "checkbox";
@@ -116,8 +120,8 @@ function field(record, key, label) {
       const linked = scenario.methods.filter(method => record[key] && method[key] === record[key]);
       for (const method of linked) method[key] = input.value;
       record[key] = input.value;
-      document.querySelectorAll("select[data-reference=" + key + "]").forEach((select, index) => {
-        populateChoices(select, scenario.methods[index][key]);
+      document.querySelectorAll("select[data-reference=" + key + "]").forEach(select => {
+        populateChoices(select, references.get(select)[key]);
       });
       return;
     }
@@ -163,11 +167,66 @@ function renderFixedLoads() {
   return section;
 }
 
+function summarize() {
+  if (!form || !scenario) return;
+  const listed = fixedLoads.reduce((sum, item) => sum + Number(item.energy), 0);
+  byId("summary").textContent = money(scenario.budget_php) + " budget · " +
+    scenario.remaining_days + " days · " + scenario.activities.length + " activities";
+  if (page !== "setup") return;
+  byId("listed").textContent = Number(listed.toFixed(6)) + " of " +
+    scenario.fixed_energy_kwh_day + " kWh/day itemized. Listed appliances are included in the fixed total.";
+  for (const group of form.querySelectorAll("#configuration-activities fieldset")) {
+    const minimum = group.querySelector('[data-key="essential_hours"]');
+    const target = group.querySelector('[data-key="desired_hours"]');
+    const error = minimum.valueAsNumber > target.valueAsNumber ? "Desired hours must cover essential hours." : "";
+    target.setCustomValidity(error);
+    group.querySelector("small").textContent = error;
+  }
+}
+
+function showStep(index) {
+  activeStep = index;
+  form.querySelectorAll(".step").forEach((step, i) => { step.hidden = i !== index; });
+  form.querySelectorAll(".steps button").forEach((item, i) => {
+    if (i === index) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  });
+}
+
+function configureSteps() {
+  const panels = [form.querySelector("section"), ...byId("configuration").children];
+  const nav = node("nav", null, "steps");
+  nav.setAttribute("aria-label", "Setup sections");
+  ["Budget", "Fixed use", "Activities", "Inventory", "Choices"].forEach((label, i) => {
+    panels[i].classList.add("step");
+    nav.append(button((i + 1) + "  " + label, () => {
+      // Refresh group headings after edits without changing the submitted method order.
+      activeStep = i;
+      renderForm();
+      form.querySelectorAll(".steps button")[i].focus();
+    }));
+  });
+  form.querySelector(".steps")?.remove();
+  form.prepend(nav);
+  showStep(activeStep);
+}
+
+form?.addEventListener("input", summarize);
+form?.addEventListener("invalid", event => {
+  const step = event.target.closest(".step");
+  if (!step || form.querySelector(":invalid") !== event.target) return;
+  showStep([...form.querySelectorAll(".step")].indexOf(step));
+}, true);
+
 function renderForm() {
   const fields = page === "recovery" ? budgetFields.slice(2, 5) : budgetFields;
   byId("budget").replaceChildren(...fields.map(([key, label]) => field(scenario, key, label)));
   form.hidden = false;
+  byId("budget").append(node("p", page === "setup" ?
+    "Use the full cycle budget. Include earlier charges in spent so far. Enter fixed use only once." :
+    "Include any new charges in spending so far. The new rate applies to the remaining days.", "hint"));
   if (page === "recovery") {
+    summarize();
     byId("shock").hidden = scenario.scenario_id !== "catalog-v3-alternatives";
     return;
   }
@@ -176,6 +235,7 @@ function renderForm() {
     section.id = `configuration-${key}`;
     section.append(node("h2", title));
     if (key === "methods") section.append(node("p", "Choose one activity and appliance per row. Removing either also removes its linked choices.", "panel-subtitle"));
+    const groups = new Map();
     scenario[key].forEach((row, index) => {
       const group = node("fieldset", null, "form-grid mb-20");
       group.append(node("legend", `${title} · ${index + 1}`));
@@ -188,29 +248,81 @@ function renderForm() {
         scenario[key].splice(index, 1);
         renderForm();
       }));
-      section.append(group);
+      if (key === "activities") group.append(node("small"));
+      if (key === "methods") {
+        if (!groups.has(row.activity_id)) {
+          const block = node("div", null, "choices");
+          block.append(node("h3", name(row.activity_id) || "Choose an activity"));
+          groups.set(row.activity_id, block);
+          section.append(block);
+        }
+        groups.get(row.activity_id).append(group);
+        group.dataset.index = index;
+        group.querySelector("select").addEventListener("change", () => {
+          renderForm();
+          byId("configuration-methods").querySelector('[data-index="' + index + '"] select').focus();
+        });
+      } else section.append(group);
     });
     section.append(button({activities:"Add activity", appliances:"Add appliance", methods:"Add choice"}[key], () => {
       scenario[key].push(blank());
       renderForm();
       const added = byId(`configuration-${key}`).querySelectorAll("fieldset");
-      added[added.length - 1].querySelector("input").focus();
+      const last = key === "methods" ? byId("configuration-methods").querySelector('[data-index="' +
+        (added.length - 1) + '"]') : added[added.length - 1];
+      last.querySelector("input").focus();
     }));
     return section;
   });
-  byId("configuration").replaceChildren(renderFixedLoads(), ...panels);
+  const fixed = renderFixedLoads();
+  const listed = node("p", null, "hint");
+  listed.id = "listed";
+  fixed.append(listed);
+  byId("configuration").replaceChildren(fixed, ...panels);
+  configureSteps();
+  summarize();
 }
 
 function renderPlan(record) {
   const container = byId("result");
   const {summary} = record.output;
   const section = node("section", null, "panel plan-detail");
-  section.append(node("h2", "Plan results"));
+  section.append(node("h2", page === "recovery" ? "Starting plan" :
+    record.previousId ? "Revised plan" : "Plan results"));
   appendPlan(section, record);
   const original = records.find(item => item.id === record.previousId);
   if (original?.output.status === "FEASIBLE" && record.output.status === "FEASIBLE") {
-    section.append(node("h3", "Changes from the previous plan"));
-    section.append(node("p", `Projected cycle cost · ${money(original.output.summary.projected_cost_php)} → ${money(summary.projected_cost_php)}`));
+    const beforeSummary = original.output.summary;
+    const compare = node("section", null, "panel comparison");
+    compare.id = "comparison";
+    compare.append(node("h3", "Changes from the previous plan"));
+    function pair(label, left, right) {
+      const line = node("div", null, "pair");
+      const numeric = v => parseFloat(String(v).replace(/[₱,]/g, ""));
+      const delta = numeric(right) - numeric(left);
+      const direction = Number.isNaN(delta) ? "" : delta > 0 ? "↑ " : delta < 0 ? "↓ " : "= ";
+      line.append(node("span", label), node("strong", left), node("strong", direction + right));
+      compare.append(line);
+    }
+    const percent = value => (100 * value).toFixed(2) + "%";
+    pair("Measure", "Starting plan", "Revised plan");
+    pair("Projected cost", money(beforeSummary.projected_cost_php), money(summary.projected_cost_php));
+    pair("HAFI", percent(beforeSummary.hafi), percent(summary.hafi));
+    pair("Energy (kWh/day)", Number(beforeSummary.total_energy_kwh_day), Number(summary.total_energy_kwh_day));
+    pair("Budget left", money(original.input.budget_php - beforeSummary.projected_cost_php),
+      money(record.input.budget_php - summary.projected_cost_php));
+    pair("Essentials", "Met", "Met");
+    for (const activity of summary.activity_hours_day) {
+      const old = beforeSummary.activity_hours_day.find(a => a.activity_id === activity.activity_id);
+      if (old) pair(name(activity.activity_id), old.hours_day + " h", activity.hours_day + " h");
+    }
+    const continued = Number(record.input.incurred_php) + record.input.remaining_days *
+      record.input.rate_php_per_kwh * beforeSummary.total_energy_kwh_day;
+    const excess = continued - record.input.budget_php;
+    compare.append(node("p", "Estimated cost at the new rate and spending with unchanged use: " +
+      money(continued) + (excess > 0 ? " · " + money(excess) + " over budget" : " · within budget"), "hint"));
+    compare.append(node("h3", "Appliance changes"));
+    section.append(compare);
     // An activity can have multiple methods on one appliance.
     const totals = item => {
       const values = new Map();
@@ -228,7 +340,7 @@ function renderPlan(record) {
       const [activity, appliance] = JSON.parse(key);
       list.append(node("li", `${name(activity)} on ${applianceLabel(appliance, record.input)} · ${oldHours} → ${newHours} h/day`));
     }
-    section.append(list.childElementCount ? list : node("p", "Daily appliance allocations stayed the same."));
+    compare.append(list.childElementCount ? list : node("p", "Daily appliance allocations stayed the same."));
   }
   if (page !== "recovery" && record.input.remaining_days > 0) {
     const actions = node("div", null, "form-actions");
@@ -238,6 +350,7 @@ function renderPlan(record) {
     section.append(actions);
   }
   container.replaceChildren(section);
+  if (location.hash === "#comparison") byId("comparison")?.scrollIntoView();
 }
 
 function loadRecord(record) {
@@ -250,10 +363,22 @@ function loadRecord(record) {
 }
 
 function renderHistory() {
-  const actions = records.map(record => button(
-    `${new Date(record.created).toLocaleString()} · ${record.input.remaining_days} days left`, () => {
-      if (!busy) loadRecord(record);
-    }));
+  const actions = records.map(record => {
+    const {input, output: {summary, status}} = record;
+    const action = button("", () => {
+      if (!busy) {
+        loadRecord(record);
+        byId("result").scrollIntoView({block: "start"});
+      }
+    });
+    action.append(node("strong", new Date(record.created).toLocaleString()),
+      node("span", input.remaining_days + " days left · " + (input.interval_minutes ?? 30) + " min"),
+      node("span", (summary.projected_cost_php == null ? "—" : money(summary.projected_cost_php)) +
+        " / " + money(input.budget_php)),
+      node("span", summary.hafi == null ? "" : (100 * summary.hafi).toFixed(2) + "% HAFI"),
+      node("span", name(status).toLowerCase() + " ↗"));
+    return action;
+  });
   byId("history").replaceChildren(...(actions.length ? actions : [node("p", "No saved plans yet.")]));
 }
 
@@ -265,6 +390,7 @@ form?.addEventListener("submit", async event => {
   const fixedApplianceSnapshot = fixedLoads.map(load => ({name: load.name.trim(), energy: load.energy}));
   const fixedTotal = fixedApplianceSnapshot.reduce((sum, load) => sum + Number(load.energy), 0);
   if (fixedApplianceSnapshot.some(load => !load.name) || fixedTotal > Number(input.fixed_energy_kwh_day) + 1e-9) {
+    if (page === "setup") showStep(1);
     statusLine.textContent = "Name each fixed appliance and keep the listed consumption within your fixed total.";
     return;
   }
@@ -298,12 +424,14 @@ form?.addEventListener("submit", async event => {
     }
     records.unshift(record);
     previous = record;
+
     if (persisted) {
-      window.location.assign(`/v3/plan?plan=${encodeURIComponent(record.id)}`);
+      const anchor = page === "recovery" && output.status === "FEASIBLE" ? "#comparison" : "";
+      window.location.assign(`/v3/plan?plan=${encodeURIComponent(record.id)}${anchor}`);
       return;
     }
     renderPlan(record);
-    if (persisted) statusLine.textContent = "Updated plan saved in this browser.";
+
   } catch (error) {
     statusLine.textContent = error.message;
   } finally {
@@ -314,6 +442,7 @@ form?.addEventListener("submit", async event => {
 
 byId("example")?.addEventListener("click", () => {
   if (busy) return;
+  activeStep = 0;
   scenario = structuredClone(example);
   fixedLoads = fixedAppliances({input: example});
   previous = null;
@@ -381,4 +510,7 @@ async function initialize() {
     statusLine.textContent = error.message;
   }
 }
+statusLine && new MutationObserver(() => {
+  if (statusLine.textContent && form && !form.hidden) statusLine.scrollIntoView({block:"nearest"});
+}).observe(statusLine, {childList: true});
 initialize();

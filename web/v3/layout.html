@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }} · KuryenTipid V3</title>
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/v3/ui.css">
+  <script defer src="/v3/shell.js"></script>
   {% block scripts %}{% endblock %}
 </head>
 <body class="v3-planner" data-page="{{ page }}">
@@ -31,23 +32,24 @@
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></symbol>
   </svg>
 
-  <aside class="sidebar" aria-label="Application sidebar">
+  <aside class="sidebar" id="sidebar" aria-label="Application sidebar">
     <a class="brand" href="/" aria-label="KuryenTipid overview">
       <span class="brand-symbol"><svg class="icon"><use href="#i-bolt"/></svg></span>
-      <span>Kuryen<span class="brand-accent">Tipid</span><small>Everyday energy, thoughtfully planned.</small></span>
+      <span>Kuryen<span class="brand-accent">Tipid</span></span>
     </a>
     <div class="nav-caption">YOUR ENERGY PLAN</div>
     <nav class="navigation" aria-label="Main navigation">
       {% set icons = ['grid','home','sliders','refresh','clock','chart'] %}
       {% for id, label, path in navigation %}
-      <a href="{{ path }}"{% if id == page %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-{{ icons[loop.index0] }}"/></svg>{{ label }}</a>
+      <a aria-label="{{ label }}" title="{{ label }}" href="{{ path }}"{% if id == page %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-{{ icons[loop.index0] }}"/></svg><span>{{ label }}</span></a>
       {% endfor %}
     </nav>
   </aside>
   <div class="workspace">
   <header class="topbar">
+    <button type="button" id="menu" class="button" aria-controls="sidebar" aria-label="Toggle navigation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     <div class="breadcrumb">Workspace <span>/</span> <strong>{{ title }}</strong></div>
-    <button class="button button-secondary theme-toggle" type="button" id="theme-toggle" aria-pressed="false" hidden>Dark mode</button>
+    <button class="button button-secondary theme-toggle" type="button" id="theme-toggle" aria-pressed="false" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg>Dark mode</button>
   </header>
   <main id="main-content">
     {% block content %}{% endblock %}

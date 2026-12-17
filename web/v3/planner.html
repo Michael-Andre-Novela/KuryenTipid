@@ -13,14 +13,14 @@
 </div>
 <form id="planner" hidden>
   <section class="panel mb-20" aria-labelledby="budget-title">
-    <h2 id="budget-title">Electricity budget</h2>
+    <h2 id="budget-title">{{ "Updated financial conditions" if page == "recovery" else "Electricity budget" }}</h2>
     <div class="form-grid" id="budget"></div>
     {% if page == 'recovery' %}
-    <div class="form-actions"><button class="button button-secondary" type="button" id="shock" hidden>Enter the example’s day 20 expense shock</button></div>
+    <div class="form-actions"><button class="button button-secondary" type="button" id="shock" hidden>Demo · Apply day 20 expense change</button></div>
     {% endif %}
   </section>
   {% if page == 'setup' %}<div id="configuration"></div>{% endif %}
-  <button class="button button-primary" type="submit">{{ 'Calculate and save plan' if page == 'setup' else 'Recalculate and compare' }}</button>
+  <footer class="submit-bar"><span id="summary"></span><button class="button button-primary" type="submit">{{ 'Calculate and save plan' if page == 'setup' else 'Recalculate and compare' }}</button></footer>
 </form>
 <p id="status" class="pending-indicator" role="status"></p>
 <div id="result"></div>
