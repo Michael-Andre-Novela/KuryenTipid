@@ -76,7 +76,7 @@ Section II defines the model, algorithm, and experiments. Section III presents o
 
 \subsection{Genetic algorithm theoretical background}
 
-A GA evolves a population of candidate solutions. Selection favors fit candidates, crossover combines genes, mutation introduces variation, and elitism carries the strongest candidates forward~\cite{russell,katoch,chaudhary}, it uses a fixed generation limit. Its GA proposes activity durations and an exact minimum-cost flow decoder assigns approved appliances for those durations~\cite{korte}.
+A genetic algorithm (GA) evolves a population of candidate solutions. Selection favors fitter candidates, crossover combines genes, mutation introduces variation, and elitism carries the strongest candidates forward~\cite{russell,katoch,chaudhary}. V3 uses a fixed generation limit and integer activity-total chromosomes. An exact minimum-cost flow decoder assigns approved appliance methods for each requested duration vector~\cite{korte}. The GA is the heuristic duration search; the decoder and feasibility repair are problem-specific components. Adaptivity refers to replanning with updated financial state, not self-tuning genetic operators.
 
 \subsection{Household model}
 
@@ -176,15 +176,19 @@ Convert each declared $P_{ij}$ watts to $e_{ij}=P_{ij}\Delta/1000$ kWh per inter
 
 \subsubsection{Essential precheck}
 
-Decode the essential vector first. Return the physical or financial diagnosis when applicable, or retain the certified essential vector as a feasible seed.
+Decode the essential vector first. Return the physical or financial diagnosis when applicable, or retain the certified pair $(l,y^{\mathrm{ess}})$ as a feasible seed. The no-discretionary case returns this verified pair immediately. Failed computations stop with a distinct error rather than an infeasibility diagnosis or an unverified fallback.
 
-\subsubsection{GA population initialization}
+\subsubsection{GA initialization and evolutionary operators}
 
-Use 50 candidates: the essential seed, the repaired target vector, and 48 repaired random vectors. Apply tournaments of three, uniform crossover, and mutation with probability 0.18 per gene using steps of $\pm$1 or $\pm$2 interval units. Keep two elites and generate 48 proposals per generation for 100 generations.
+An individual stores a duration vector $z$ and its decoded method allocation $y$. Initialize with 50 candidates: evaluate the essential vector, repair the target vector $t$, and repair 48 independent samples, with each gene drawn uniformly from the integers $[l_i,t_i]$. The target repair and initial best are recorded before evolution. All retained individuals are feasible; duplicate chromosomes are allowed.
+
+For each offspring, select two parents by separate size-three tournaments drawn with replacement. Ties retain the first drawn winner. Uniform crossover independently copies each gene from either parent with probability $1/2$. Independently mutate each gene with probability $9/50=0.18$ by adding a uniformly selected step in $\{-2,-1,1,2\}$ interval units, then clip and repair. Carry the best two candidates into each of 100 generations and fill the other 48 slots with evaluated offspring. Thus a full run evaluates 50 initial proposals and 4,800 new proposals; it does not stop early at an apparently converged fitness. Boundary diagnostics may skip population search.
+
+These settings are fixed methodological choices inherited from V2 where applicable, not tuned optima for V3. Separate reproducible random streams for initialization and search are derived by SHA-256 from the master seed and role; core seeds are 0--29, interval and core sequential seeds 0--9. The role strings and stream seeds are recorded.
 
 \subsubsection{Flow decoding of appliance assignments}
 
-For a fixed $z$, request $M=\sum_i z_i$ units of flow. Capacities on source--activity, activity--method, method--resource, and resource--sink arcs are $z_i,u_{ij},u_{ij},c_k$, respectively. Charge $e_{ij}$ on activity--method arcs and zero on other arcs. A full flow saturates all source--activity arcs. Integral capacities admit integral minimum-cost assignments~\cite{williamson}; the implementation scales rational costs to integers exactly. Adding baseline energy gives $f(z)$.
+For a fixed $z$, request $M=\sum_i z_i$ units of flow. Capacities on source--activity, activity--method, method--resource, and resource--sink arcs are $z_i,u_{ij},u_{ij},c_k$, respectively. Charge $e_{ij}$ on activity--method arcs and zero on other arcs. A full flow saturates all source--activity arcs. Integral capacities admit integral minimum-cost assignments~\cite{williamson}; the implementation scales rational costs to integers using the least common multiple of their denominators. Successive shortest augmenting paths use Bellman--Ford on the residual network. Flow capacity, conservation, cost, and residual optimality are checked; failed full flow supplies a minimum-cut certificate. Adding baseline energy gives $f(z)$. Decoding is cached within a run by complete scenario and vector, with a 10,000-entry least-recently-used limit. A new scenario or experimental arm starts a cold decoder cache; precheck is counted separately.
 
 Replacing any physically feasible allocation by the cheapest assignment of its same totals preserves HAFI and weakly lowers energy and expense. Every affordable decoded vector is itself a feasible allocation. Therefore the best attainable lexicographic objective is unchanged by using activity-total chromosomes:
 \[
@@ -195,11 +199,19 @@ The exact guarantee covers assignment conditional on $z$, not the GA's search fo
 
 \subsubsection{Repair of capacity and budget violations}
 
-Clip the gene bounds first. When assignment fails, use the limiting cut to identify activities and remove a discretionary interval with the smallest HAFI loss. When cost exceeds budget, favor the smallest loss per guaranteed positive energy saving, with a smallest-loss fallback if necessary. Each deletion preserves essentials. Losing an interval of activity $i$ reduces HAFI by $g_i=\Delta/(nT_i)=1/(nt_i)$.
+Clip integer genes to $[l_i,t_i]$. Let $I=\{i:z_i>l_i\}$ denote activities with optional demand. Deleting one interval loses $g_i=1/(nt_i)$ HAFI. If flow is incomplete, restrict deletion to activities in $I$ on the source side of the failed cut and minimize $g_i$. At least one such activity exists: the essential demand fits the cut but the requested demand does not.
+
+If the full flow is over budget, define the guaranteed direct energy saving for each $i\in I$ as
+\[
+ q_i=\max\bigl(\{e_{ij}:y_{ij}>0\}\cup\{0\}\bigr).
+\]
+Among activities with $q_i>0$, delete one interval from the activity minimizing $g_i/q_i$. Removing that allocated method interval produces a feasible assignment to the reduced vector; re-decoding may save still more energy. If no $q_i$ is positive, select the smallest $g_i$ instead; releasing a zero-energy interval may free capacity for a cheaper method elsewhere. All repair ties use stable activity IDs. Re-decode after each deletion.
+
+The number of optional intervals $\sum_i(z_i-l_i)$ falls by one per deletion. Since the essential vector was certified affordable, normal repair must terminate at or before it, in at most the initial optional count plus one decoder request. This demonstrates feasibility restoration, not globally optimal repair. Unexpected statuses, missing certificates, or a contradiction of the essential witness are computation failures.
 
 \subsubsection{Fitness evaluation and independent verification}
 
-Rank feasible candidates by HAFI and energy. Recompute final allocations, bounds, appliance capacity, energy, HAFI, and projected cost from the returned plan.
+Rank only feasible candidates by the exact pair $(V,-f)$. Retention orders equal-fitness candidates by the duration vector and then the method allocation in stable identifier order; this adds no preference objective. Elitism makes the best retained fitness nondecreasing. Independently recompute activity totals, approval and capacity bounds, energy, HAFI, and projected cost from the selected allocation. Return a plan only after verification. Retain raw, clipped and repaired proposals, repair reasons, initial and final fitness, first attainment of final fitness, cache statistics, and elapsed time. A proposal may require multiple decoder requests; actual invocations equal precheck decoder calls plus cache misses, not the proposal count.
 
 \subsubsection{Updating accrued expense, remaining days, and prospective rate}
 
@@ -207,43 +219,55 @@ Let $s$ be elapsed billing days and $N$ the cycle length, so $D_s=N-s$. After a 
 \[
  C_{a,s+1}=C_{a,s}+R_s^{\mathrm{act}}E_s^{\mathrm{act}}+b_s.
 \]
-An expense observed before planning is added before that decision and never charged again. Replan only at the policy's checkpoints, assuming the currently observed prospective rate for remaining days; accrued expense is not repriced. This is repeated planning without foresight, not stochastic control.
+An expense observed before planning is added before that decision and never charged again. Replan only at the policy's checkpoints, assuming the observed rate for remaining days; accrued expense is not repriced. Each simulation checkpoint performs the essential precheck even for the static policy. If essentials fail, halt that trajectory; if feasible, an update uses a verified GA plan, while a non-update retains the prior plan and records any projected breach. Each policy accrues its own simulated expense. This is repeated planning without foresight, not stochastic control; the static policy is an experimental continuation, not a recommendation to exceed the budget.
 
 \par\smallskip\noindent\begin{minipage}{\linewidth}\footnotesize\raggedright\hrule\smallskip
-\textbf{Algorithm 1 planning and adaptive updates}\par
-\hspace*{0.0em}\textbf{PLAN(household, spending, days, rate)}\par
-\hspace*{1.4em}Validate inputs and normalize units\par
-\hspace*{1.4em}If days = 0, return final ledger status\par
-\hspace*{1.4em}If no activities, return baseline affordability\par
-\hspace*{1.4em}Set $l$ and $t$ to minimum and target interval totals\par
-\hspace*{1.4em}$e_y\gets$ MinCostFlow($l$) over approved appliances\par
-\hspace*{1.4em}If flow incomplete, return physical infeasibility\par
-\hspace*{1.4em}cost $\gets$ spending + days $\times$ rate $\times$ dailyEnergy($e_y$)\par
-\hspace*{1.4em}If cost $>$ budget, return shortfall(cost $-$ budget)\par
-\hspace*{1.4em}If $l=t$, verify and return the essential plan\par
-\hspace*{1.4em}$P\gets$ [$(l,e_y)$, Evaluate($t$)] plus 48 evaluated random vectors\par
-\hspace*{1.4em}Repeat 100 generations\par
-\hspace*{4.2em}Q $\gets$ best 2 of P by (HAFI, $-$energy)\par
-\hspace*{4.2em}Repeat 48 times\par
-\hspace*{7.0em}a, b $\gets$ two tournament winners from P (size 3)\par
-\hspace*{7.0em}z $\gets$ uniform crossover of activity totals a, b\par
-\hspace*{7.0em}Mutate each gene with probability 0.18\par
-\hspace*{9.8em}by a uniform step in $\{-2,-1,+1,+2\}$\par
-\hspace*{7.0em}Append Evaluate(z) to Q\par
-\hspace*{4.2em}P $\gets$ Q\par
-\hspace*{1.4em}Independently verify best(P) and return its plan\par
-\hspace*{0.0em}\textbf{EVALUATE(z)}\par
-\hspace*{1.4em}Clip activity totals to $[l,t]$\par
-\hspace*{1.4em}Repeat\par
-\hspace*{4.2em}y $\gets$ MinCostFlow(z) over approved appliances\par
-\hspace*{4.2em}If full and affordable, return (z, y) ranked by\par
-\hspace*{7.0em}maximum HAFI, then minimum daily energy\par
-\hspace*{4.2em}If flow incomplete, select a cut-limited activity\par
-\hspace*{7.0em}with least HAFI loss above its minimum\par
-\hspace*{4.2em}Else select by the budget repair rule in II.D.7\par
-\hspace*{4.2em}Remove one discretionary interval and retry\par
-\hspace*{0.0em}\textbf{UPDATE(household, ledger, days left, current rate)}\par
-\hspace*{1.4em}Return PLAN(household, ledger.spent, days left, current rate)\par
+\textbf{Algorithm 1. GA planning (primary settings)}\par
+\textbf{PLAN}(scenario, seed)\par
+\hspace*{1em}Validate input; normalize $l,t,u,c$, power and ledger\par
+\hspace*{1em}If $D=0$, return completed ledger status\par
+\hspace*{1em}If $n=0$, return baseline affordability\par
+\hspace*{1em}$d_{\mathrm{ess}}\gets$ Decode($l$)\par
+\hspace*{1em}If computation fails, return computation failure\par
+\hspace*{1em}If flow incomplete, return physical diagnosis and cut\par
+\hspace*{1em}If $C_{\mathrm{ess}}>B$, return shortfall $C_{\mathrm{ess}}-B$\par
+\hspace*{1em}If $l=t$, verify and return $(l,y^{\mathrm{ess}})$\par
+\hspace*{1em}Initialize cold decoder cache and separate RNG streams\par
+\hspace*{1em}$P\gets$ [Repair($l$), Repair($t$)]\par
+\hspace*{1em}Append Repair(sample($l,t$)) 48 times\par
+\hspace*{1em}Record repaired target and initial best\par
+\hspace*{1em}\textbf{For} generation $=1,\ldots,100$:\par
+\hspace*{2em}$Q\gets$ best two candidates in $P$\par
+\hspace*{2em}\textbf{Repeat} 48 times:\par
+\hspace*{3em}$p_1,p_2\gets$ independent size-three tournaments\par
+\hspace*{3em}$z\gets$ uniform per-gene crossover of $p_1,p_2$\par
+\hspace*{3em}For each gene, mutate with probability $9/50$\par
+\hspace*{4em}by uniform step in $\{-2,-1,1,2\}$\par
+\hspace*{3em}Append Repair($z$) to $Q$\par
+\hspace*{2em}$P\gets Q$; record generation best and work\par
+\hspace*{1em}Verify best($P$) independently; return verified plan\par
+\textit{Any repair or verification failure aborts with a computation error; no fallback is counted as success.}\par
+\smallskip\hrule\end{minipage}\par\smallskip
+
+\noindent\begin{minipage}{\linewidth}\footnotesize\raggedright\hrule\smallskip
+\textbf{Algorithm 2. Feasibility repair}\par
+\textbf{REPAIR}($z$) with certified essential decode\par
+\hspace*{1em}Clip $z_i$ to $[l_i,t_i]$; record raw and clipped vectors\par
+\hspace*{1em}\textbf{Repeat} until feasible or computation failure:\par
+\hspace*{2em}$d\gets$ cached Decode($z$)\par
+\hspace*{2em}If computation failure, abort\par
+\hspace*{2em}$I\gets\{i:z_i>l_i\}$\par
+\hspace*{2em}\textbf{If} physically infeasible:\par
+\hspace*{3em}Restrict $I$ to source-side activities in failed cut\par
+\hspace*{3em}Choose $i\in I$ with smallest $g_i$\par
+\hspace*{2em}\textbf{Else if} full and affordable: return $(z,y)$\par
+\hspace*{2em}\textbf{Else if} full and over budget:\par
+\hspace*{3em}Calculate $q_i$ from positive method allocations\par
+\hspace*{3em}If any $q_i>0$, choose minimum $g_i/q_i$\par
+\hspace*{3em}Otherwise choose minimum $g_i$ over $I$\par
+\hspace*{2em}If no valid choice, abort with computation error\par
+\hspace*{2em}Break ties by stable ID; set $z_i\gets z_i-1$\par
+\hspace*{2em}Log deletion and retry\par
 \smallskip\hrule\end{minipage}\par
 
 \subsection{Experimental design}
@@ -306,7 +330,7 @@ Compare original and extended approvals at three budgets per profile. H02 and H0
 
 \subsubsection{Exact references and GA attribution control}
 
-Enumerate activity totals with exact appliance assignment and independently enumerate method allocations to check the references. Use seeds 0--29 on each input. The control shares initialization, decoder, repair, and 4,800 proposals with the GA, and independently samples subsequent duration vectors. Repeated seeds measure search variability on the same inputs.
+Enumerate activity totals with exact appliance assignment and independently enumerate method allocations to check the references. Do not inject reference optima into GA populations or caches. Use seeds 0--29 on each input. The matched internal control shares initialization, decoder, repair, and 4,800 new proposals with the GA, replacing selection, crossover, and mutation with independent bounded sampling and retaining the best candidates. It isolates the contribution of the evolutionary operators, not the contribution of repair alone, since both arms use repair. Equal proposal counts do not imply equal decoder work. Repeated seeds measure search variability on the same inputs.
 
 \subsubsection{Sequential financial-change policies and event paths}
 

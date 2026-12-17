@@ -2,7 +2,7 @@
 
 The `kuryentipid_v3` package now runs the GA specified in the [Phase 4.4 algorithm](ALGORITHM.md). It searches activity-duration totals and uses the independently checked decoder for appliance assignment. A matched no-evolution control uses the same initialization, decoder, repair and proposal budget. The [step 2 audit](STEP2_AUDIT.md) records tests and a bounded example run.
 
-This is the search implementation step. The declared household experiment matrix, repeated financial-update experiment, web interface and saved-record integration are later steps. The existing V2 app and archived study remain separately identifiable. The earlier [input/decoder guide](INPUT_AND_DECODER.md) remains the schema and diagnostic-command reference.
+This guide documents the search implementation step; interval-aware methodology clarifications were added 17 December 2026. The declared household experiment matrix and repeated financial-update experiment are now documented in [core results](STEP3_RESULTS.md) and [sequential results](STEP4_RESULTS.md). The existing V2 app and archived study remain separately identifiable. The earlier [input/decoder guide](INPUT_AND_DECODER.md) remains the schema and diagnostic-command reference.
 
 ## 1. Run a GA plan
 
@@ -34,14 +34,14 @@ The new CLI defaults to the primary settings; it exposes no hidden early stoppin
 
 | Stage | Transformation | Retained evidence |
 |---|---|---|
-| Input validation | Raw JSON becomes immutable, sorted records with integer half-hours and exact rational quantities. | Original input text and hash, normalized input and scenario hash |
+| Input validation | Raw JSON becomes immutable, sorted records with integer interval counts and exact rational quantities. | Original input text and hash, normalized input and scenario hash |
 | Essential precheck | Decode the minimum-duration vector and calculate its projected cost. | Essential assignment, floor, capacity certificate or exact shortfall |
-| Initialization | Include essentials, repair the desired vector, then repair 48 independently sampled vectors. | All 50 initial candidates, raw/clipped/repaired totals and repair steps |
+| Initialization | Evaluate essentials using the cold run cache, repair the desired vector, then repair 48 independently sampled vectors. | All 50 initial candidates, raw/clipped/repaired totals and repair steps |
 | GA proposals | Select two parents, cross activity genes, mutate, then clip/decode/repair. | Parent vectors and every proposal's transformations |
 | Retention | Keep the two best candidates and 48 new candidates for each generation. | Generation-best candidate, objective and work counters |
 | Final verification | Recompute service, approvals, device use, energy and expense from the selected method allocation. | Verified final plan or explicit computation failure |
 
-The input model and exact accounting remain as derived in [MODEL.md](MODEL.md). Fixed and committed energy is charged once; it earns no HAFI. The GA changes duration totals, while the decoder finds the minimum-energy approved assignment for those totals. Conditional decoder optimality does not certify globally optimal duration totals.
+The input model supports 15- and 30-minute intervals; the primary core and sequential experiments use 30 minutes. Mutation steps remain fixed in interval counts. The input model and exact accounting remain as derived in [MODEL.md](MODEL.md). Fixed and committed energy is charged once; it earns no HAFI. The GA changes duration totals, while the decoder finds the minimum-energy approved assignment for those totals. Conditional decoder optimality does not certify globally optimal duration totals.
 
 ## 3. Primary settings and repeatability
 
@@ -52,7 +52,7 @@ The input model and exact accounting remain as derived in [MODEL.md](MODEL.md). 
 | Elites | 2 |
 | Parent selection | Tournament of 3, with replacement |
 | Crossover | Uniform, each parent selected with probability 1/2 for each gene |
-| Mutation | Independent probability 9/50 per gene; uniformly chosen step from -2, -1, +1, +2 half-hours |
+| Mutation | Independent probability 9/50 per gene; uniformly chosen step from -2, -1, +1, +2 interval units |
 | New proposals | 48 per generation; 4,800 after initialization |
 | Fitness | Exact lexicographic pair `(HAFI, -daily_energy)` |
 | Cache | Run-local least-recently-used cache, at most 10,000 results |
@@ -61,19 +61,19 @@ Fitness ties keep the first drawn tournament winner. Retained candidates use a d
 
 Initialization and post-initialization search use separate local `random.Random` instances. Integer stream seeds come from SHA-256 of `kuryentipid.v3.rng/1|<master seed>|<role>`, where the roles are `initialization`, `ga` and `random`. All derived seeds are recorded. The primary research seeds remain 0–29; the API and CLI accept unsigned 64-bit master seeds.
 
-The fixed proposal budget continues after the final fitness is first reached. The explicit boundary exceptions are completed cycles, baseline-only cases, physical/financial essential failure, and no discretionary duration. When every minimum equals its target, the affordable certified essential plan is returned without population creation. Software failure stops the run visibly.
+The 50 initial evaluations are counted separately from 4,800 post-initial proposals. The fixed proposal budget continues after the final fitness is first reached. The explicit boundary exceptions are completed cycles, baseline-only cases, physical/financial essential failure, and no discretionary duration. When every minimum equals its target, the affordable certified essential plan is returned without population creation. Software failure stops the run visibly.
 
 ## 4. Repair and its limitations
 
-Repair first clips integer proposals to their essential/desired bounds. It then removes one optional half-hour at a time:
+Repair first clips integer proposals to their essential/desired bounds. It then removes one optional interval at a time:
 
 - **Physical failure:** use activities identified by the decoder's capacity cut, removing the smallest HAFI loss with stable ID tie-breaking.
 - **Budget failure:** among optional activities with positive allocated energy, minimize exact HAFI loss divided by guaranteed direct energy saving.
 - **Zero-saving case:** remove the smallest-loss optional duration. Releasing shared capacity can enable a cheaper reassignment elsewhere even when the deleted activity itself used zero energy.
 
-For activity `i`, deleting one half-hour loses `g_i = 1/(n*t_i)` HAFI. The budget rule uses the largest per-half-hour energy of a positively allocated method for that activity as `q_i`. It is a guaranteed direct saving, not a claim to know the exact marginal saving after reassignment. The [algorithm specification](ALGORITHM.md#4-repair-procedure-and-termination) gives the derivation and termination argument.
+For activity `i`, deleting one interval loses `g_i = 1/(n*t_i)` HAFI. The budget rule uses the largest per-interval energy `P_ij Delta/1000` of a positively allocated method for that activity as `q_i`, with zero when none is positive. It is a guaranteed direct saving, not a claim to know the exact marginal saving after reassignment. The [algorithm specification](ALGORITHM.md#4-repair-procedure-and-termination) gives the derivation and termination argument.
 
-Every deletion reduces optional demand by one. Repair can legitimately reach the essential vector; an emergency replacement after an error is never silently treated as success. It restores feasibility but can bias the search and need not find the highest-HAFI plan. Each deletion is retained with its reason, activity, before/after count, HAFI loss and guaranteed saving when applicable.
+Every deletion reduces optional demand by one, so the number of decoder requests per repair is at most the initial clipped optional-count sum plus one. Repair can legitimately reach the essential vector; an emergency replacement after an error is never silently treated as success. It restores feasibility but can bias the search and need not find the highest-HAFI plan. Each deletion is retained with its reason, activity, before/after count, HAFI loss and guaranteed saving when applicable.
 
 ## 5. Reading the audit JSON
 
@@ -131,3 +131,5 @@ python -m unittest discover -s tests -p "test_v3_*.py" -v
 ```
 
 The [audit](STEP2_AUDIT.md) reports 152 passing tests and explains the limits of the [single paired shared-laptop check](STEP2_SMOKE.json). Tiny exact references are test support; the search never reads them or inserts their optima into a population.
+
+For the complete planner and repair pseudocode, see [ALGORITHM.md](ALGORITHM.md). The [methodology replay results](GA_METHODOLOGY_VERIFICATION.json) record independent tiny fixture enumeration and replay of initialization, RNG, repair, elitism, final fitness and cache counts with primary settings. They are correctness tests, not new household outcomes or evidence of GA superiority.
