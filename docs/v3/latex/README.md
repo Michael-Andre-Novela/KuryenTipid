@@ -1,6 +1,6 @@
 # KuryenTipid V3 paper (Draft)
 
-Open this folder in Code-OSS. Build from this directory with pdfLaTeX and BibTeX via latexmk.
+Open this folder in Code-OSS. Build from this directory with pdfLaTeX via latexmk.
 
 ~~~sh
 latexmk -pdf main.tex
@@ -14,6 +14,6 @@ On Arch Linux the following packages cover the engine, fonts and build tools.
 sudo pacman -S --needed texlive-latex texlive-latexrecommended texlive-fontsrecommended texlive-binextra
 ~~~
 
-Edit the title and author placeholders in main.tex, the manuscript in body.tex, and Introduction C–G in related_work.tex. The article class follows the supplied A4 two-column layout. BibTeX uses unsrt to number references.bib in citation order. Changes here do not sync with Google Docs.
+Edit the title, authors, manuscript, and references directly in main.tex. The article class follows the supplied A4 two-column layout. The bibliography uses thebibliography and bibitem in citation order. No separate BibTeX file is required. Keep the figures/ directory beside main.tex. Changes here do not sync with Google Docs.
 
 The three figures use the repository archives v3_results/core/model_comparison.csv, v3_results/core/actual_runs.csv and v3_results/sequential/summary.json, respectively. The last figure excludes the supplementary catalog runs. Over-budget completions are a subset of all completions.
