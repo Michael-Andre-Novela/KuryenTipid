@@ -208,12 +208,41 @@ Carry forward the expense already recorded, reduce the remaining days, and apply
 
 \subsubsection{Synthetic profiles and input assumptions}
 
-Three synthetic profiles (H01--H03) declare appliance powers, fixed energy, activity targets and minimums, and a base effective rate of PHP 12/kWh. Each core cycle starts with zero accrued expense and committed energy and spans 30 days. Let $E_{\min}^{(0)}$ and $E_{\mathrm{des}}^{(0)}$ denote the essential and full-desired daily energy of the original restricted profile, including fixed consumption. Budgets are calculated in PHP and rounded to cents:
+The 2023 Philippine Household Energy Consumption Survey reported electricity use in 94.8\% of households, about 26.47 million households~\cite{psahecs2025}. This provides national context; it does not determine the experimental parameters. The three core profiles are synthetic cases inherited from archived input tables, not household observations or income strata. H01 (basic) has three adjustable activities, H02 (student) adds study, and H03 (family) includes study/work and higher assumed fixed energy. Their fixed loads are 0.40, 1.20, and 1.85 kWh/day, respectively, representing aggregate illustrative consumption outside the adjustable activities. No measured component breakdown is available.
+
+Table~\ref{tab:householdinputs} lists the original approved methods. Positive essential durations protect cooling, lighting, and study/work within the assumed preferences; entertainment has zero essential hours to permit deferral. Targets, average power, and availability are illustrative inputs rather than empirical norms or recommended durations. All original appliances have quantity one and zero reserved hours. The archived H03 laundry placeholder is excluded because weekly cycle energy requires separate modeling. Fixed energy is counted once per day without adjustable service credit.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Frozen original activity and appliance inputs}\label{tab:householdinputs}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrr@{}}
+\hline
+ID & Activity & Method & W & $L/T$ & $U$\\
+\hline
+H01 & Cooling & Fan & 50 & 4/8 & 12\\
+ & Lighting & LED & 9 & 3/5 & 8\\
+ & Entertainment & TV & 70 & 0/3 & 5\\
+\hline
+H02 & Cooling & Fan & 55 & 4/8 & 12\\
+ & Lighting & LED & 9 & 3/5 & 8\\
+ & Entertainment & TV & 70 & 0/3 & 5\\
+ & Study & Laptop & 55 & 4/8 & 10\\
+\hline
+H03 & Cooling & Fan & 60 & 5/10 & 14\\
+ & Lighting & LED & 10 & 4/7 & 10\\
+ & Entertainment & TV & 90 & 0/4 & 6\\
+ & Study/work & Laptop & 55 & 3/7 & 10\\
+\hline
+\end{tabular*}
+\par\raggedright $L/T$: essential/desired hours per day; $U$: original method availability (hours/day). W: assumed mean input watts.
+\end{table}
+
+Each core cycle uses an assumed effective rate of PHP 12/kWh, starts with zero accrued expense and committed energy, and spans 30 days. The rate is held constant for matched comparisons rather than used as a measured tariff. Let $E_{\min}^{(0)}$ and $E_{\mathrm{des}}^{(0)}$ denote the essential and full-desired daily energy of the original restricted profile, including fixed consumption. Budgets are calculated in PHP and rounded to cents:
 \[
  B(\alpha)=DR\left[E_{\min}^{(0)}+
  \alpha(E_{\mathrm{des}}^{(0)}-E_{\min}^{(0)})\right].
 \]
-The archived essential/desired energies (kWh/day) are 0.627/1.055, 1.667/2.335, and 2.355/3.265 for H01--H03. The factor $\alpha$ is the fraction of the energy gap between essentials and desired activities made affordable beyond essentials. The original experimental levels are 0.18 (tight), 0.55 (moderate), and 1.10 (full-desired plus a margin of 10\% of the gap). These are illustrative sensitivity settings, not empirical income categories or measured household budgets. V3 retains the archived budget amounts (Table~\ref{tab:budgets}) for both approval models and all capacity regimes; a binding capacity can prevent full fulfillment even when the corresponding financial allowance is sufficient.
+The archived restricted-profile essential/desired energies (kWh/day), calculated as fixed energy plus $\sum_i P_iL_i/1000$ or $\sum_i P_iT_i/1000$ using each original method wattage $P_i$, are 0.627/1.055, 1.667/2.335, and 2.355/3.265 for H01--H03. For example, H01 requires $0.40+50(4)/1000+9(3)/1000=0.627$ kWh/day at essentials. The factor $\alpha$ is the fraction of the energy gap between essentials and desired activities made affordable beyond essentials. The original experimental levels are 0.18 (tight), 0.55 (moderate), and 1.10 (full-desired plus a margin of 10\% of the gap). These are illustrative sensitivity settings, not empirical income categories or measured household budgets. V3 retains the archived budget amounts (Table~\ref{tab:budgets}) for both approval models and all capacity regimes; a binding capacity can prevent full fulfillment even when the corresponding financial allowance is sufficient.
 
 \begin{table}[htbp]
 \centering\footnotesize
@@ -231,7 +260,7 @@ H03 & 906.77 & 1,027.98 & 1,208.16\\
 
 \subsubsection{Matched appliance-approval cases}
 
-Compare original and extended approvals at three budgets per profile. H02 uses 11 or 6 laptop hours per day and H03 uses 11 or 5. Their extension approves the existing 55 W laptop for entertainment alongside TV. H01 is unchanged. Fifteen pairs yield 30 labeled cells and 27 distinct inputs.
+Compare original and extended approvals at three budgets per profile. H02 and H03 each have one laptop; the loose device capacity is the study plus entertainment target ($8+3$ and $7+4$, both 11 hours/day). The binding capacity is the study minimum plus half of its discretionary target ($4+(8-4)/2=6$ and $3+(7-3)/2=5$ hours/day). The 10-hour original study method cap remains in both regimes; other device capacities equal the original method availabilities. The extension approves the existing 55 W laptop for entertainment alongside TV, capped at its entertainment target (3 or 4 hours/day), without adding hardware. Both approval arms use the same physical capacity. H01 is unchanged. Fifteen pairs yield 30 labeled cells and 27 distinct inputs.
 
 \subsubsection{Exact references and GA attribution control}
 
@@ -247,7 +276,7 @@ After day 10, remove laptop capacity in H02 and H03, where essential study uses 
 
 \subsubsection{Supplementary six-appliance catalog example}
 
-Run each policy and path once at seed 0 with catalog-based appliance inputs, a PHP 650 budget, and 0.54 kWh/day of fixed refrigerator use. Treat usage and financial changes as simulated.
+Run each policy and path once at seed 0 with the archived catalog-based inputs: 55 W fan, 465 W window AC, 9 W LED, 70 W TV, 400 W rice cooker, and 0.54 kWh/day fixed refrigerator energy. The fan and AC each have a four-hour resource cap. Essential/desired hours are 4/8 for cooling, 3/5 for lighting, 0/3 for entertainment, and 0.5/1 for rice cooking. Use a PHP 650 budget and PHP 12/kWh rate. Catalog ratings are constant-input estimates; usage, approvals, capacity, and financial changes are assumed. The example is separate from the three core profiles and is not field validation.
 
 \subsubsection{Time interval sensitivity}
 
@@ -528,6 +557,13 @@ D.~P. Williamson.
 \newblock {\em {Network Flow Algorithms}}.
 \newblock Cambridge University Press, 2019.
 \newblock chs. 2 and 5, doi: \url{10.1017/9781316888568}.
+
+\bibitem{psahecs2025}
+Philippine Statistics Authority.
+\newblock Percentage of households using electricity increased.
+\newblock 2023 Household Energy Consumption Survey, Ref. no. 2025-101,
+  May 27, 2025.
+\newblock \url{https://psa.gov.ph/content/percentage-households-using-electricity-increased}.
 
 \bibitem{gonzaga}
 M.~C.~E. Gonzaga and T.~Ihara.

@@ -1,0 +1,37 @@
+{
+  "logical_cells_checked": 30,
+  "manifest_sha256": "5ae89ed2136922743e33f7d6ce0822640728e8fb677bcecd4367097f5e86c26a",
+  "profiles": {
+    "H01": {
+      "activities": 3,
+      "desired_kwh_day": "211/200",
+      "essential_cost_php": "5643/25",
+      "essential_hafi": "11/30",
+      "essential_kwh_day": "627/1000",
+      "fixed_kwh_day": "2/5"
+    },
+    "H02": {
+      "activities": 4,
+      "desired_kwh_day": "467/200",
+      "essential_cost_php": "15003/25",
+      "essential_hafi": "2/5",
+      "essential_kwh_day": "1667/1000",
+      "fixed_kwh_day": "6/5"
+    },
+    "H03": {
+      "activities": 4,
+      "desired_kwh_day": "653/200",
+      "essential_cost_php": "4239/5",
+      "essential_hafi": "3/8",
+      "essential_kwh_day": "471/200",
+      "fixed_kwh_day": "37/20"
+    }
+  },
+  "source_sha256": {
+    "inputs/activity_methods.csv": "ed757b986012dd2fa3756cc8bfee807cff4ca206831f805a2e674fe002b99625",
+    "inputs/households.csv": "b8562bfa3f6cb7bff38c3f9b602d1b4585130d016ab26b2beac44b16c3f73171",
+    "results/scenarios.csv": "ae15065c43e032e7c456d3e8a6715de07c788d417d81c5f5ca9efe8cd1651b6b"
+  },
+  "status": "PASS",
+  "unique_scenarios_checked": 27
+}
